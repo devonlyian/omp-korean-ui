@@ -1,0 +1,183 @@
+import type { AnyUiMetadata, SubmenuOption } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
+import type { TspPrefsControl, TspPrefsProps, TspPrefsRow, TspPrefsSection } from "@oh-my-pi/pi-wire";
+import { exact, mapChanged, type DisplayRule } from "./display";
+import appearance from "./settings-appearance.json";
+import models from "./settings-models.json";
+import tools from "./settings-tools.json";
+import workflow from "./settings-workflow.json";
+
+interface ChoiceCopy { label: string; detail?: string }
+interface SettingCopy { label: string; description: string; warning?: string; options?: Readonly<Record<string, ChoiceCopy>> }
+const catalog: Readonly<Record<string, SettingCopy>> = { ...appearance, ...models, ...tools, ...workflow };
+
+// These descriptions interpolate the active key style. Capture from the source
+// getter so a theme or platform change does not freeze the displayed binding.
+const keyRules: Readonly<Record<string, readonly [RegExp, ...string[]]>> = {
+  "tui.screen": [/triple-click a line\. (.+?)\+drag \(Option\+drag in iTerm2\) bypasses omp selection$/u, "⇧"],
+  "tui.codexResetFireworks": [/overlay that remains until (.+)$/u, "⎋"],
+  "tui.mouse": [/Native text selection becomes (.+?)\+drag while on/u, "⇧"],
+  "tui.vimMode": [/^Modal prompt editing\. (.+?) leaves Insert mode;/u, "⎋"],
+  "composer.recallClearedDrafts": [/^Keep drafts cleared with (.+?) in local (.+?) history until exit;/u, "⌃C", "↑/↓"],
+  doubleEscapeAction: [/^What pressing (.+?) twice with an empty editor does:/u, "⎋"],
+  "spelling.autocomplete": [/as inline hints: (.+?) accepts with a space, (.+?) without$/u, "⇥", "→"],
+  "composer.predictions": [/empty composer; (.+?) or (.+?) inserts it without sending\./u, "⇥", "→"],
+  "composer.predictionAlternatives": [/after inserting one, press (.+?) again to pick another\./u, "⇥"],
+  "retry.waitForUsageReset": [/Waits are abortable \((.+?)\) but also hold subagents/u, "⎋"],
+};
+
+function localizeDescription(id: string, original: string, korean: string): string {
+  const rule = keyRules[id];
+  if (!rule) return korean;
+  const [pattern, ...slots] = rule;
+  const match = pattern.exec(original);
+  if (!match) return original;
+  let text = korean;
+  for (let i = 0; i < slots.length; i++) text = text.replace(slots[i]!, () => match[i + 1]!);
+  return text;
+}
+
+export function localizeSettingMetadata(id: string, original: AnyUiMetadata): AnyUiMetadata {
+  if (!Object.hasOwn(catalog, id)) return original;
+  const copy = catalog[id]!;
+  const options = original.options;
+  let localizedOptions = options;
+  if (options && options !== "runtime" && copy.options) {
+    localizedOptions = mapChanged(options, (option: SubmenuOption) => {
+      const entry = copy.options?.[option.value];
+      if (!entry) return option;
+      const description = option.description && (entry.detail ?? option.description);
+      return entry.label === option.label && description === option.description ? option : { ...option, label: entry.label, description };
+    });
+  }
+  const warning = original.warning && (copy.warning ?? original.warning);
+  return {
+    ...original, label: copy.label, description: localizeDescription(id, original.description, copy.description),
+    ...(warning !== original.warning ? { warning } : {}), ...(localizedOptions !== options ? { options: localizedOptions } : {}),
+  };
+}
+
+const pages: Readonly<Record<string, readonly [english: string, korean: string]>> = {
+  appearance: ["Appearance", "모양"], model: ["Model", "모델"], interaction: ["Interaction", "상호작용"],
+  context: ["Context", "컨텍스트"], memory: ["Memory", "메모리"], files: ["Files", "파일"], shell: ["Shell", "셸"],
+  tools: ["Tools", "도구"], tasks: ["Tasks", "작업"], providers: ["Providers", "공급자"], plugins: ["Installed", "설치됨"],
+};
+const group = exact({
+  General: "일반", Theme: "테마", Composer: "입력창", "Status Line": "상태 표시줄", Display: "화면 표시", Images: "이미지",
+  Thinking: "추론", Sampling: "샘플링", Prompt: "프롬프트", "Retry & Fallback": "재시도 및 대체", Advisor: "어드바이저",
+  Prewalk: "Prewalk", Vision: "이미지 인식", Input: "입력", Approvals: "승인", Notifications: "알림", Speech: "음성",
+  Collab: "협업", Stream: "스트림", "Magic Keywords": "특수 키워드", "Startup & Updates": "시작 및 업데이트", Power: "전원",
+  Agent: "에이전트", Git: "Git", Skills: "스킬", Compaction: "압축", "Rules (TTSR)": "규칙(TTSR)", Experimental: "실험 기능",
+  "Auto-Learn": "자동 학습", Editing: "편집", Reading: "읽기", "Read Summaries": "읽기 요약", LSP: "LSP",
+  Bash: "Bash", "Eval & Runtimes": "Eval 및 런타임", "Available Tools": "사용 가능한 도구", Todos: "할 일",
+  "Grep & Browser": "Grep 및 브라우저", Find: "검색", Computer: "컴퓨터", Disassembler: "디스어셈블러", GitHub: "GitHub",
+  "Output Limits": "출력 제한", Execution: "실행", "Discovery & MCP": "검색 및 MCP", Extensions: "확장", Developer: "개발자",
+  Modes: "모드", Subagents: "하위 에이전트", Isolation: "격리", "Commands & Skills": "명령 및 스킬", Services: "서비스",
+  "Tiny Model": "소형 모델", Protocol: "프로토콜", Timeouts: "시간 제한", Privacy: "개인정보 보호", Installed: "설치된 플러그인",
+});
+const lead = exact({
+  "Theme, composer, status line and how the transcript renders.": "테마, 입력창, 상태 표시줄, 대화 기록 표시 방식을 설정합니다.",
+  "Thinking, sampling, the system prompt, retries and the helper models.": "추론, 샘플링, 시스템 프롬프트, 재시도, 보조 모델을 설정합니다.",
+  "Input, approvals, notifications, speech and what happens at startup.": "입력, 승인, 알림, 음성, 시작 시 동작을 설정합니다.",
+  "What the model sees, and when and how the conversation compacts.": "모델에 제공하는 정보와 대화 압축 시점 및 방식을 설정합니다.",
+  "What omp remembers across sessions and where it keeps it.": "omp가 세션 간에 기억하는 내용과 저장 위치를 설정합니다.",
+  "How files are read, summarized and edited, and the language servers.": "파일 읽기, 요약, 편집 방식과 언어 서버를 설정합니다.",
+  "The bash tool and the eval runtimes.": "bash 도구와 eval 런타임을 설정합니다.",
+  "Which tools the model has, their limits and the external integrations.": "모델이 사용할 도구, 사용 한도, 외부 연동을 설정합니다.",
+  "Modes, subagents, isolation and custom commands.": "모드, 하위 에이전트, 격리, 사용자 지정 명령을 설정합니다.",
+  "Services, provider protocols, timeouts and privacy.": "서비스, 공급자 프로토콜, 시간 제한, 개인정보 보호를 설정합니다.",
+  "Loading installed plugins…": "설치된 플러그인 불러오는 중…",
+  "Plugins installed for you and this project. Configure one to turn it or its features on and off.": "사용자와 이 프로젝트에 설치된 플러그인입니다. 각 플러그인과 기능을 켜거나 끌 수 있습니다.",
+  "No plugins installed. Install one with omp plugin install <package>, or <name>@<marketplace>.": "설치된 플러그인이 없습니다. omp plugin install <package> 또는 omp plugin install <name>@<marketplace>로 설치합니다.",
+  "Turn the plugin and its features on and off, and change its settings.": "플러그인과 기능을 켜거나 끄고, 설정을 바꿉니다.",
+});
+const pluginEnabledHint = exact({
+  "Enable or disable this plugin; running sessions keep it until restart": "플러그인을 켜거나 끕니다. 실행 중인 세션에는 다시 시작할 때 적용합니다.",
+  "Enable or disable this marketplace plugin; running sessions keep it until restart": "마켓플레이스 플러그인을 켜거나 끕니다. 실행 중인 세션에는 다시 시작할 때 적용합니다.",
+});
+const envNote = / (Unset, it falls back to (\$[A-Z0-9_]+)\.|(\$[A-Z0-9_]+) overrides this setting while it is set\.)$/u;
+
+function localizeControl(control: TspPrefsControl, copy: SettingCopy): TspPrefsControl {
+  if (control.k === "action" && control.act === "edit" && control.label === "Edit…") return { ...control, label: "편집…" };
+  if (!copy.options) return control;
+  if (control.k === "choice" || control.k === "multi") {
+    const options = mapChanged(control.options, option => {
+      const localized = copy.options?.[option.value];
+      if (!localized) return option;
+      const detail = option.detail && (localized.detail ?? option.detail);
+      return option.label === localized.label && option.detail === detail ? option : { ...option, label: localized.label, detail };
+    });
+    return options === control.options ? control : { ...control, options };
+  }
+  if (control.k === "number" && control.labels) {
+    let labels: Record<string, string> | undefined;
+    for (const [value, label] of Object.entries(control.labels)) {
+      const localized = copy.options[value === "-1" ? "default" : value]?.label;
+      if (localized !== undefined && localized !== label) (labels ??= { ...control.labels })[value] = localized;
+    }
+    if (labels) return { ...control, labels };
+  }
+  return control;
+}
+
+function localizeRow(row: TspPrefsRow): TspPrefsRow {
+  if (!Object.hasOwn(catalog, row.id)) return row;
+  const copy = catalog[row.id]!;
+  const control = localizeControl(row.control, copy);
+  const hint = row.hint?.replace(envNote, (_match, _text, fallback: string | undefined, override: string | undefined) =>
+    fallback ? ` 이 설정이 비어 있으면 ${fallback} 값을 사용합니다.` : ` ${override} 변수가 설정되어 있으면 이 설정보다 우선합니다.`);
+  const defaultLabel = row.defaultLabel === undefined ? undefined :
+    control.k === "switch" ? (row.defaultLabel === "On" ? "켜짐" : row.defaultLabel === "Off" ? "꺼짐" : row.defaultLabel) :
+      control.k === "multi" && row.defaultLabel === "none" ? "없음" :
+        control.k === "multi" && row.defaultLabel === "default" ? "기본값" :
+          control.k === "choice" ? (copy.options?.[row.defaultLabel]?.label ?? row.defaultLabel) : row.defaultLabel;
+  return control === row.control && hint === row.hint && defaultLabel === row.defaultLabel ? row : { ...row, control, hint, defaultLabel };
+}
+
+function localizePluginRow(row: TspPrefsRow, section: string): TspPrefsRow {
+  if (section === "installed" && row.control.k === "action" && row.control.act === "open" && row.control.label === "Configure") {
+    const hint = row.hint
+      ?.replace(/^(Enabled|Disabled)( · )/u, (_match, state: string, separator: string) => `${state === "Enabled" ? "사용 중" : "사용 안 함"}${separator}`)
+      .replace(/( · )(\d+\/\d+) features$/u, "$1기능 $2개");
+    const warning = row.warning?.replace(/^Shadowed by the (user|project) install$/u, "$1 범위에 설치한 플러그인이 우선합니다.");
+    return { ...row, hint, warning, control: { ...row.control, label: "설정" } };
+  }
+  if (section === "plugin" && row.id === "__enabled__" && row.label === "Enabled") {
+    const hint = row.hint === undefined ? undefined : String(pluginEnabledHint(row.hint));
+    return { ...row, label: "사용", hint };
+  }
+  return row;
+}
+
+const localizePages = (value: unknown): unknown => {
+  if (!Array.isArray(value)) return value;
+  // These entries belong to the built-in SettingsWindow's `prefs.pages`.
+  const list: TspPrefsProps["pages"] = value;
+  return mapChanged(list, page => {
+    const entry = pages[page.id];
+    if (!entry || page.label !== entry[0]) return page;
+    return { ...page, label: entry[1], ...(page.group === "Plugins" ? { group: "플러그인" } : {}) };
+  });
+};
+
+function localizeSections(value: unknown): unknown {
+  if (!Array.isArray(value)) return value;
+  const sections: readonly TspPrefsSection[] = value;
+  return mapChanged(sections, section => {
+    const plugin = section.id === "installed" || section.id === "plugin";
+    const title = section.id === "plugin" ? section.title : String(group(section.title));
+    const rows = mapChanged(section.rows, row => plugin ? localizePluginRow(row, section.id) : localizeRow(row));
+    return title === section.title && rows === section.rows ? section : { ...section, title, rows };
+  });
+}
+
+export const settingsRules: readonly DisplayRule[] = [
+  {
+    kind: "prefs", when: node => {
+      const props = node.props();
+      return "title" in props && props.title === "omp settings";
+    }, fields: {
+      title: exact({ "omp settings": "omp 설정" }), pages: localizePages, sections: localizeSections, lead,
+    }
+  },
+  { kind: "input", role: "omp.prefs.search", key: "search", fields: { placeholder: exact({ "Search settings": "설정 검색" }) } },
+];

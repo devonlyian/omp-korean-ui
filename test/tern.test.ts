@@ -1,0 +1,354 @@
+import { expect, test } from "bun:test";
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
+import { $ } from "bun";
+import { TempDir } from "@oh-my-pi/pi-utils";
+
+interface Element {
+  text?: string;
+  title?: string;
+  rect: [number, number, number, number];
+}
+interface Reply {
+  ok: boolean;
+  error?: string;
+  nodes?: Element[];
+}
+
+const plugin = path.resolve(import.meta.dir, "..");
+const binary = Bun.which("omp");
+const tern = Bun.which("tern");
+const selectAll = process.platform === "darwin" ? "Meta+a" : "Ctrl+a";
+const quoteArg = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
+
+const probePrompt = "Request the isolated read fixture.";
+const probeId = "call_korean_read_probe";
+
+interface ApprovalFixture {
+  server: { url: URL; stop(closeActiveConnections?: boolean): void | Promise<void> };
+  reply: Promise<string>;
+  requests: readonly string[];
+}
+
+function approvalFixture(): ApprovalFixture {
+  const reply = Promise.withResolvers<string>();
+  let proposed = false;
+  const requests: string[] = [];
+  const server = Bun.serve({
+    hostname: "127.0.0.1", port: 0,
+    async fetch(request) {
+      if (new URL(request.url).pathname !== "/v1/chat/completions") return new Response(null, { status: 404 });
+      const body: { model: string; messages: { role: string; content: unknown; tool_call_id?: string }[]; tools?: { function?: { name: string } }[] } = await request.json();
+      const result = body.messages.find(message => message.role === "tool" && message.tool_call_id === probeId);
+      if (result) reply.resolve(typeof result.content === "string" ? result.content : JSON.stringify(result.content));
+      const submitted = body.messages.some(message => message.role === "user" && JSON.stringify(message.content)?.includes(probePrompt));
+      const offered = body.tools?.some(tool => tool.function?.name === "probe_read") === true;
+      requests.push(`submitted=${submitted} offered=${offered} result=${Boolean(result)}`);
+      const needsTool = !proposed && submitted && offered;
+      if (needsTool) proposed = true;
+      const delta = needsTool ? {
+        role: "assistant", tool_calls: [{
+          index: 0, id: probeId, type: "function", function: {
+            name: "probe_read", arguments: JSON.stringify({ path: "Deny.txt" }),
+          }
+        }]
+      } : { role: "assistant", content: "Fixture complete." };
+      const event = (change: object, finish: string | null) => `data: ${JSON.stringify({
+        id: "korean-test", object: "chat.completion.chunk", model: body.model, created: 1,
+        choices: [{ index: 0, delta: change, finish_reason: finish }],
+      })}\n\n`;
+      return new Response(event(delta, null) + event({}, needsTool ? "tool_calls" : "stop") + "data: [DONE]\n\n", {
+        headers: { "Content-Type": "text/event-stream" },
+      });
+    },
+  });
+  return { server, reply: reply.promise, requests };
+}
+
+async function withTern(run: (harness: {
+  ctl: (...args: string[]) => Promise<Reply>;
+  enterText: (text: string) => Promise<Reply>;
+  click: (element: Element) => Promise<Reply>;
+  visible: (selector: string, match: (node: Element) => boolean, description: string) => Promise<Element>;
+  hidden: (selector: string, description: string) => Promise<void>;
+  launch: (args: readonly string[], relaunchMarker?: string) => Promise<void>;
+  env: Record<string, string>;
+  cwd: string;
+}, approval?: ApprovalFixture) => Promise<void>, withApproval = false): Promise<void> {
+  if (!tern || !binary) throw new Error("Tern and omp 19.3.0 must be on PATH");
+  await using dir = await TempDir.create("@omp-ko-tern-");
+  const socket = dir.join("control.sock");
+  const home = dir.join("home");
+  const agent = dir.join("agent");
+  const cwd = dir.join("workspace");
+  const approval = withApproval ? approvalFixture() : undefined;
+  const executionLog = dir.join("read-executions.txt");
+  await fs.mkdir(home);
+  await fs.mkdir(cwd);
+  const transpilerCache = dir.join("transpiler-cache");
+  await fs.mkdir(transpilerCache);
+  const env = {
+    PATH: process.env.PATH ?? "",
+    LANG: "en_US.UTF-8",
+    SHELL: "/bin/sh",
+    HOME: home,
+    TERN_CONFIG_DIR: dir.join("tern"),
+    PI_CONFIG_DIR: dir.join("config"),
+    PI_CODING_AGENT_DIR: agent,
+    PI_TEST_RUNTIME: "1",
+    BUN_RUNTIME_TRANSPILER_CACHE_PATH: transpilerCache,
+    OMP_KO_TEST_EXECUTIONS: executionLog,
+    OMP_SKIP_SETUP: "1",
+    TERM: "xterm-256color",
+    TERM_PROGRAM: "tern",
+  };
+  await Bun.write(path.join(agent, "models.yml"), JSON.stringify({
+    providers: {
+      smoke: {
+        baseUrl: approval ? `${approval.server.url.origin}/v1` : "http://127.0.0.1:1/v1", apiKey: "unused", api: "openai-completions",
+        models: ["alpha", "beta"].map(id => ({
+          id, name: `Smoke ${id}`, reasoning: true, input: ["text"], contextWindow: 32768, maxTokens: 4096,
+        })),
+      }
+    },
+  }));
+  await Bun.write(path.join(agent, "config.yml"), JSON.stringify({
+    modelRoles: { default: "smoke/alpha" },
+    composer: { predictions: false },
+    ...(withApproval ? { tools: { approval: { probe_read: "prompt" } } } : {}),
+    startup: { checkUpdate: false },
+  }));
+  if (approval) {
+    await Bun.write(path.join(agent, "tools", "probe-read", "index.ts"), Bun.file(path.join(import.meta.dir, "fixtures", "probe-read.ts")));
+    await Bun.write(executionLog, "");
+  }
+  const log = Bun.file(dir.join("tern.log"));
+  const server = Bun.spawn([tern, "serve", "--control", socket, "--out", dir.path()], {
+    cwd, env, stdin: "ignore", stdout: "ignore", stderr: log, timeout: 80_000,
+  });
+
+  async function ctl(...args: string[]): Promise<Reply> {
+    const result = await $`${tern} ctl --control ${socket} ${args}`.env(env).quiet();
+    const reply = result.json() as Reply;
+    if (!reply.ok) throw new Error(`${args[0]}: ${reply.error}`);
+    return reply;
+  }
+  const enterText = (text: string) => ctl("type", JSON.stringify(text));
+  const click = ({ rect: [x, y, w, h] }: Element) => ctl("click", String(x + w / 2), String(y + h / 2));
+  async function visible(selector: string, match: (node: Element) => boolean, description: string) {
+    const deadline = performance.now() + 8_000;
+    let last: Element[] = [];
+    let previous: Element | undefined;
+    do {
+      last = (await ctl("tree", selector)).nodes ?? [];
+      const node = last.find(match);
+      if (node && previous && node.rect.every((edge, i) => Math.abs(edge - previous!.rect[i]!) < 1)) return node;
+      previous = node;
+      // Tern publishes the DOM on a separate process's clock.
+      await Bun.sleep(25);
+    } while (performance.now() < deadline && server.exitCode === null);
+    throw new Error(`Expected ${description}; ${selector}: ${JSON.stringify(last).slice(0, 1600)}`);
+  }
+  async function hidden(selector: string, description: string): Promise<void> {
+    const deadline = performance.now() + 8_000;
+    while ((await ctl("tree", selector)).nodes?.some(node => node.rect[2] > 0 && node.rect[3] > 0)) {
+      if (performance.now() >= deadline) throw new Error(`Still visible: ${description}`);
+      // Tern publishes dismissal on its own clock.
+      await Bun.sleep(25);
+    }
+  }
+  async function launch(args: readonly string[], relaunchMarker?: string): Promise<void> {
+    const argv = ["env", "-i", ...Object.entries(env).map(([name, value]) => `${name}=${value}`), binary!, ...args];
+    const command = argv.map(quoteArg).join(" ");
+    const run = relaunchMarker ? `{ ${command}; printf ready > ${quoteArg(relaunchMarker)}; ${command}; }` : command;
+    await enterText(`cd ${quoteArg(cwd)} && ${run}`);
+    await ctl("key", "Enter");
+  }
+
+  try {
+    const deadline = performance.now() + 8_000;
+    while (!(await fs.stat(socket).catch(() => undefined))) {
+      if (performance.now() >= deadline || server.exitCode !== null) throw new Error("Tern control socket unavailable");
+      // Tern binds the socket on startup in the separate process.
+      await Bun.sleep(25);
+    }
+    await ctl("size", "1200", "800", "2");
+    await ctl("reduce-motion", "on");
+    await ctl("ready");
+    await run({ ctl, enterText, click, visible, hidden, launch, env, cwd }, approval);
+  } catch (error) {
+    if (await log.exists()) console.error((await log.text()).slice(-2000));
+    if (approval) console.error(`Local model calls: ${approval.requests.join(", ")}`);
+    const diagnostic = await ctl("tree", ".sf-text, .sf-editor, .sf-row.sf-act, .sf-prefs, [data-role='omp.prefs.search']").catch(() => undefined);
+    console.error(JSON.stringify(diagnostic?.nodes ?? []).slice(0, 5000));
+    throw error;
+  } finally {
+    if (server.exitCode === null) await ctl("quit").catch(() => server.kill());
+    await server.exited;
+    await approval?.server.stop(true);
+  }
+}
+
+test("an explicitly loaded extension redraws the native composer without changing the draft", async () => {
+  await withTern(async ({ ctl, click, enterText, visible, launch }) => {
+    await launch(["--no-extensions", "-e", plugin, "--no-session", "--model", "smoke/alpha"]);
+    const composer = '[data-role="omp.editor"]';
+    const modelChip = (name: string) => visible(".sf-row.sf-act", node => node.text === `Smoke ${name}`, `model ${name}`);
+    await visible(composer, node => node.rect[2] > 0, "startup composer");
+    await enterText("Deny 한글");
+    await visible(".sf-editor", node => node.text === "Deny 한글", "unchanged draft");
+    await click(await modelChip("alpha"));
+    await visible(".sf-layer > .sf-picker", node => node.rect[2] > 0, "model picker");
+    await enterText("smoke/beta");
+    await visible(".pk-search", node => node.text === "smoke/beta", "model query");
+    await click(await visible(".pk-row.sel", node => node.text?.includes("beta") === true, "beta model option"));
+    await modelChip("beta");
+    const deadline = performance.now() + 8_000;
+    while ((await ctl("tree", ".sf-layer > .sf-picker")).nodes?.length) {
+      if (performance.now() >= deadline) throw new Error("model picker did not close");
+      await Bun.sleep(25);
+    }
+    await visible(".sf-editor", node => node.text === "Deny 한글", "draft after model switch");
+    await ctl("key", selectAll);
+    await ctl("key", "BackSpace");
+    await visible(composer, node => node.text?.includes("무엇을 도와드릴까요?") === true, "Korean composer placeholder");
+    await visible('[data-role="omp.welcome.tip-text"]', node => /[가-힣]/u.test(node.text ?? ""), "Korean welcome tip");
+    await enterText("/settings");
+    await visible('[data-role="omp.autocomplete"] .sf-item', node => node.text?.includes("설정을 엽니다.") === true, "Korean slash completion description");
+  });
+}, 25_000);
+
+test("a linked extension searches and persists the same typed preference across launches", async () => {
+  await withTern(async ({ ctl, click, enterText, visible, launch, env, cwd }) => {
+    await $`${binary!} plugin link ${plugin}`.env(env).cwd(cwd).quiet();
+    const editor = '[data-role="omp.editor"]';
+    const search = '[data-role="omp.prefs.search"]';
+    const label = "마우스 클릭으로 포커스 이동";
+    const command = async (text: string) => {
+      await enterText(text);
+      await ctl("key", "Enter");
+    };
+    const isSetting = (node: Element) => node.text === label && node.rect[2] > 0;
+    const openSettings = async () => {
+      await command("/settings");
+      return visible(search, node => node.rect[2] > 0, "settings search field");
+    };
+    const lookup = async (query: string) => {
+      await click(await visible(search, node => node.rect[2] > 0, "active search field"));
+      await ctl("key", selectAll);
+      await enterText(query);
+      await visible(search, node => node.text === query, `settings query ${query}`);
+      return visible(".sf-prefs .pf-row *", isSetting, `mouse setting for ${query}`);
+    };
+    const relaunch = path.join(env.PI_CODING_AGENT_DIR!, "relaunched");
+    await launch([], relaunch);
+    await visible(editor, node => node.rect[2] > 0, "first linked launch prepaint");
+    await enterText("Deny 한글");
+    await visible('[data-role="omp.welcome.tip-text"]', node => /[가-힣]/u.test(node.text ?? ""), "Korean tip after startup redraw");
+    await visible(".sf-editor", node => node.text === "Deny 한글", "draft kept through startup");
+    await ctl("key", selectAll);
+    await ctl("key", "BackSpace");
+    await visible(editor, node => node.text?.includes("무엇을 도와드릴까요?") === true, "Korean composer on first linked launch");
+    await openSettings();
+    await visible(".sf-prefs", node => node.text?.includes("omp 설정") === true && node.text.includes("모양"), "Korean settings page");
+    await lookup(label);
+    const row = await lookup("tui.mouse");
+    const isMouseSwitch = (node: Element) => node.rect[2] > 0 && Math.abs(node.rect[1] + node.rect[3] / 2 - (row.rect[1] + row.rect[3] / 2)) < 20;
+    const toggle = await visible('.pf-row [role="switch"]', isMouseSwitch, "mouse focus switch",
+    );
+    await click(toggle);
+    await visible('.pf-row [role="switch"].on', isMouseSwitch, "mouse focus enabled in Tern");
+    const config = Bun.file(path.join(env.PI_CODING_AGENT_DIR!, "config.yml"));
+    const persisted = performance.now() + 4_000;
+    while (!/^\s+mouse: true\s*$/mu.test(await config.text())) {
+      if (performance.now() >= persisted) throw new Error("mouse focus change was not persisted");
+      // omp debounces the atomic settings write in the separate process.
+      await Bun.sleep(25);
+    }
+    const result = await $`${binary!} config get tui.mouse --json`.env(env).cwd(cwd).quiet();
+    expect(result.json()).toMatchObject({ key: "tui.mouse", type: "boolean", value: true, description: expect.stringContaining("Capture mouse clicks") });
+    await click(await visible(".pf-close", node => node.rect[2] > 0, "close settings button"));
+    await visible(editor, node => node.rect[2] > 0, "composer after closing settings");
+    await openSettings();
+    expect((await ctl("tree", ".sf-prefs")).nodes?.length).toBe(1);
+    await click(await visible(".pf-close", node => node.rect[2] > 0, "close settings button"));
+    const cache = env.BUN_RUNTIME_TRANSPILER_CACHE_PATH!;
+    const cached = (await fs.readdir(cache)).sort();
+    expect(cached.length).toBeGreaterThan(0);
+    await command("/quit");
+    const deadline = performance.now() + 8_000;
+    while (!(await Bun.file(relaunch).exists())) {
+      if (performance.now() >= deadline) throw new Error("shell did not start the second omp process");
+      await Bun.sleep(25);
+    }
+    await visible(editor, node => node.text?.includes("무엇을 도와드릴까요?") === true, "Korean composer on cached launch");
+    await openSettings();
+    await lookup("tui.mouse");
+    expect((await $`${binary!} config get tui.mouse --json`.env(env).cwd(cwd).quiet()).json()).toMatchObject({ key: "tui.mouse", value: true });
+    expect((await fs.readdir(cache)).sort()).toEqual(cached);
+  });
+}, 50_000);
+
+test("Git and shortcuts retain their actions across pane sizes", async () => {
+  await withTern(async ({ ctl, click, enterText, hidden, visible, launch, env, cwd }) => {
+    await $`git init --initial-branch=main`.env(env).cwd(cwd).quiet();
+    await Bun.write(path.join(cwd, ".git", "info", "exclude"), "/.omp/\n");
+    await Bun.write(path.join(cwd, "Deny.txt"), "Original English first file\n");
+    await Bun.write(path.join(cwd, "Next.txt"), "Original English next file\n");
+    await $`git add Deny.txt Next.txt`.env(env).cwd(cwd).quiet();
+    await $`git -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit -m Fixture`.env(env).cwd(cwd).quiet();
+    await Bun.write(path.join(cwd, "Deny.txt"), "Deny\nEnglish first change\n");
+    await Bun.write(path.join(cwd, "Next.txt"), "English next change\n");
+    await $`${binary!} plugin link ${plugin}`.env(env).cwd(cwd).quiet();
+    await launch([]);
+    await visible(".sf-row.sf-act", node => node.text === "Smoke alpha", "active local fixture model");
+    const command = async (text: string) => {
+      await ctl("key", selectAll);
+      await enterText(text);
+      await ctl("key", "Enter");
+    };
+    await command("/git");
+    const first = (node: Element) => node.text?.includes("Deny.txt") === true && node.rect[2] > 0;
+    const diff = '[data-role="omp.app.git.diff"]';
+    await click(await visible('[data-role^="omp.app.git.file-d"]', first, "Deny.txt in Git"));
+    await visible(diff, node => node.text?.includes("English first change") === true, "unchanged English diff");
+    await ctl("key", "?");
+    const help = '[data-role="omp.overlay.hotkeys"]';
+    await visible(help, node => node.text?.includes("다음·이전 변경사항") === true, "Korean Git shortcuts");
+    await ctl("key", "?");
+    await hidden(help, "Git shortcuts after pressing ?");
+    await click(await visible('[title^="다음 변경사항"]', node => node.rect[2] > 0, "next change tooltip"));
+    await visible(diff, node => node.text?.includes("English next change") === true, "next changed file");
+    await ctl("size", "780", "900", "2");
+    await visible('[data-role="omp.app.git-narrow"]', node => node.rect[2] > 0, "narrow Git layout");
+    await click(await visible('[title^="이전 변경사항"]', node => node.rect[2] > 0, "previous change at narrow width"));
+    await visible(diff, node => node.text?.includes("English first change") === true, "narrow hunk navigation");
+    await visible('[data-role^="omp.app.git.file-d"]', node => node.text?.includes("Next.txt") === true && node.rect[3] > 0, "next file row at narrow width");
+    await ctl("key", "]");
+    await visible(diff, node => node.text?.includes("English next change") === true, "selection at narrow width");
+    await click(await visible('[title^="닫기 ("]', node => node.rect[2] > 0, "close narrow Git button"));
+    await hidden(diff, "Git after clicking Close");
+    await command("/hotkeys");
+    await visible(`${help} .sf-table`, node => node.text?.includes("메시지 보내기") === true && /enter|↵|⏎/iu.test(node.text), "Korean hotkeys with Enter binding");
+    await ctl("key", "Escape");
+    await hidden(help, "hotkeys after Escape");
+  });
+}, 35_000);
+
+test("clicking the Korean deny button closes approval without executing the read", async () => {
+  await withTern(async ({ ctl, click, enterText, hidden, visible, launch, env, cwd }, approval) => {
+    await Bun.write(path.join(cwd, "Deny.txt"), "This must not be read.\n");
+    await $`${binary!} plugin link ${plugin}`.env(env).cwd(cwd).quiet();
+    await launch(["--no-title"]);
+    await visible(".sf-row.sf-act", node => node.text === "Smoke alpha", "active local fixture model");
+    await enterText(probePrompt);
+    await ctl("key", "Enter");
+    const dialog = '[data-role="omp.editor.ask.approval"]';
+    await click(await visible(`${dialog} button`, node => node.text?.includes("거부") === true, "Korean deny button"));
+    await hidden(dialog, "approval after denial");
+    // The tool result crosses both the Tern control socket and the local HTTP fixture.
+    const response = await Promise.race([approval!.reply, Bun.sleep(4000).then(() => { throw new Error("missing denied tool result"); })]);
+    expect(response).toContain("Tool call denied by user: probe_read");
+    expect(await Bun.file(env.OMP_KO_TEST_EXECUTIONS!).text()).toBe("");
+  }, true);
+}, 25_000);
