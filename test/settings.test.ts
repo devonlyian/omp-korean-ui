@@ -7,7 +7,6 @@ import { parseInternalUrl } from "@oh-my-pi/pi-coding-agent/internal-urls/parse"
 import { SelectorController } from "@oh-my-pi/pi-coding-agent/modes/controllers/selector-controller";
 import type { InteractiveModeContext } from "@oh-my-pi/pi-coding-agent/modes/types";
 import type { ToolSession } from "@oh-my-pi/pi-coding-agent/tools";
-import type { Host } from "@oh-my-pi/pi-tui/host";
 import { jsx } from "@oh-my-pi/pi-tui/jsx-runtime";
 import { Reconciler } from "@oh-my-pi/pi-tui/native/reconcile";
 import { createSurface } from "@oh-my-pi/pi-tui/surface";
@@ -39,16 +38,14 @@ test("Korean labels fit the settings metadata while schema metadata keeps its ca
 test("cfg metadata stays English in asynchronous work started by the settings selector", async () => {
   const settings = Settings.isolated({ "tui.mouse": true });
   const session = { settings } as ToolSession;
-  // Only identity is read until the selector starts its deferred extension work.
-  const host = {} as Host;
-  const stop = installSettingsScope(host)!;
   const themes = spyOn(themeLoader, "listThemes").mockResolvedValue([]);
   const read = new CfgProtocolHandler();
   const uri = parseInternalUrl("cfg://tui.mouse");
   const preventMount = new Error("stop after starting the deferred read");
   let fromSelector: Promise<{ content: unknown }> | undefined;
   const ctx = {
-    shell: { host },
+    shell: { host: { native: true } },
+    sessionManager: { getSessionId: () => "settings-test" },
     session: {
       hasPendingDeferredExtensions: true,
       loadDeferredExtensions() {
@@ -57,6 +54,7 @@ test("cfg metadata stays English in asynchronous work started by the settings se
       },
     },
   } as unknown as InteractiveModeContext;
+  const stop = installSettingsScope(ctx.sessionManager)!;
   try {
     expect(() => new SelectorController(ctx).showSettingsSelector()).toThrow(preventMount);
     const inside = await fromSelector!;

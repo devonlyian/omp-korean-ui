@@ -225,15 +225,15 @@
     }
   },
   "todo.enabled": {
-    "label": "할 일",
+    "label": "Todos",
     "description": "작업 진행을 추적하는 todo 도구를 사용합니다."
   },
   "todo.reminders": {
-    "label": "할 일 알림",
+    "label": "Todo 알림",
     "description": "에이전트가 멈추기 전에 남은 할 일을 완료하도록 알립니다."
   },
   "todo.remindersMax": {
-    "label": "할 일 알림 한도",
+    "label": "Todo 알림 한도",
     "description": "할 일 알림을 보낼 최대 횟수를 설정합니다.",
     "options": {
       "1": {
@@ -251,7 +251,7 @@
     }
   },
   "todo.midRunNudges": {
-    "label": "작업 중 할 일 갱신 알림",
+    "label": "작업 중 Todo 갱신 알림",
     "description": "응답이 길어지고 변경이 계속될 때 할 일 목록을 갱신하라는 알림의 빈도를 설정합니다.",
     "options": {
       "off": {
@@ -269,7 +269,7 @@
     }
   },
   "todo.eager": {
-    "label": "할 일 자동 생성",
+    "label": "Todo 자동 생성",
     "description": "첫 메시지 이후에 할 일 목록을 자동으로 만들도록 얼마나 적극적으로 유도할지 설정합니다.",
     "options": {
       "default": {
@@ -287,11 +287,11 @@
     }
   },
   "todo.backend": {
-    "label": "할 일 백엔드",
+    "label": "Todo 백엔드",
     "description": "할 일 목록을 동기화할 확장을 선택합니다. Native를 선택하면 목록을 세션에만 보관합니다."
   },
   "tasks.todoClearDelay": {
-    "label": "할 일 자동 정리 대기 시간",
+    "label": "Todo 자동 정리 대기 시간",
     "description": "완료하거나 포기한 할 일을 위젯에서 지울 때까지 기다리는 시간을 설정합니다.",
     "options": {
       "0": {

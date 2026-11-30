@@ -189,7 +189,7 @@ async function withTern(run: (harness: {
   }
 }
 
-test("an explicitly loaded extension redraws the native composer without changing the draft", async () => {
+test("explicit loading keeps conversation UI and slash command descriptions English", async () => {
   await withTern(async ({ ctl, click, enterText, visible, launch }) => {
     await launch(["--no-extensions", "-e", plugin, "--no-session", "--model", "smoke/alpha"]);
     const composer = '[data-role="omp.editor"]';
@@ -211,10 +211,12 @@ test("an explicitly loaded extension redraws the native composer without changin
     await visible(".sf-editor", node => node.text === "Deny 한글", "draft after model switch");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
-    await visible(composer, node => node.text?.includes("무엇을 도와드릴까요?") === true, "Korean composer placeholder");
-    await visible('[data-role="omp.welcome.tip-text"]', node => /[가-힣]/u.test(node.text ?? ""), "Korean welcome tip");
+    await visible(composer, node => node.text?.includes("What are we cooking?") === true, "English composer placeholder");
+    await visible('[data-role="omp.welcome.tip-text"]', node => /[a-z]/iu.test(node.text ?? "") && !/[가-힣]/u.test(node.text ?? ""), "English welcome tip");
     await enterText("/settings");
-    await visible('[data-role="omp.autocomplete"] .sf-item', node => node.text?.includes("설정을 엽니다.") === true, "Korean slash completion description");
+    await visible('[data-role="omp.autocomplete"] .sf-item', node => node.text?.includes("Open settings menu") === true, "original slash command description");
+    await ctl("key", "Enter");
+    await visible('[data-role="omp.prefs.search"]', node => node.text === "설정 검색", "Korean settings search");
   });
 }, 25_000);
 
@@ -244,11 +246,11 @@ test("a linked extension searches and persists the same typed preference across 
     await launch([], relaunch);
     await visible(editor, node => node.rect[2] > 0, "first linked launch prepaint");
     await enterText("Deny 한글");
-    await visible('[data-role="omp.welcome.tip-text"]', node => /[가-힣]/u.test(node.text ?? ""), "Korean tip after startup redraw");
+    await visible(".sf-row.sf-act", node => node.text === "Smoke alpha", "first linked session ready");
     await visible(".sf-editor", node => node.text === "Deny 한글", "draft kept through startup");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
-    await visible(editor, node => node.text?.includes("무엇을 도와드릴까요?") === true, "Korean composer on first linked launch");
+    await visible(editor, node => node.text?.includes("What are we cooking?") === true, "English composer on first linked launch");
     await openSettings();
     await visible(".sf-prefs", node => node.text?.includes("omp 설정") === true && node.text.includes("모양"), "Korean settings page");
     await lookup(label);
@@ -281,7 +283,7 @@ test("a linked extension searches and persists the same typed preference across 
       if (performance.now() >= deadline) throw new Error("shell did not start the second omp process");
       await Bun.sleep(25);
     }
-    await visible(editor, node => node.text?.includes("무엇을 도와드릴까요?") === true, "Korean composer on cached launch");
+    await visible(".sf-row.sf-act", node => node.text === "Smoke alpha", "second linked session ready");
     await openSettings();
     await lookup("tui.mouse");
     expect((await $`${binary!} config get tui.mouse --json`.env(env).cwd(cwd).quiet()).json()).toMatchObject({ key: "tui.mouse", value: true });
@@ -289,7 +291,7 @@ test("a linked extension searches and persists the same typed preference across 
   });
 }, 50_000);
 
-test("Git and shortcuts retain their actions across pane sizes", async () => {
+test("Git and shortcuts keep English controls and their actions across pane sizes", async () => {
   await withTern(async ({ ctl, click, enterText, hidden, visible, launch, env, cwd }) => {
     await $`git init --initial-branch=main`.env(env).cwd(cwd).quiet();
     await Bun.write(path.join(cwd, ".git", "info", "exclude"), "/.omp/\n");
@@ -314,28 +316,28 @@ test("Git and shortcuts retain their actions across pane sizes", async () => {
     await visible(diff, node => node.text?.includes("English first change") === true, "unchanged English diff");
     await ctl("key", "?");
     const help = '[data-role="omp.overlay.hotkeys"]';
-    await visible(help, node => node.text?.includes("다음·이전 변경사항") === true, "Korean Git shortcuts");
+    await visible(`${help} .sf-table *`, node => node.text === "Next or previous change", "English Git shortcut description");
     await ctl("key", "?");
     await hidden(help, "Git shortcuts after pressing ?");
-    await click(await visible('[title^="다음 변경사항"]', node => node.rect[2] > 0, "next change tooltip"));
+    await click(await visible('[title^="Next change ("]', node => node.rect[2] > 0, "next change tooltip"));
     await visible(diff, node => node.text?.includes("English next change") === true, "next changed file");
     await ctl("size", "780", "900", "2");
     await visible('[data-role="omp.app.git-narrow"]', node => node.rect[2] > 0, "narrow Git layout");
-    await click(await visible('[title^="이전 변경사항"]', node => node.rect[2] > 0, "previous change at narrow width"));
+    await click(await visible('[title^="Previous change ("]', node => node.rect[2] > 0, "previous change at narrow width"));
     await visible(diff, node => node.text?.includes("English first change") === true, "narrow hunk navigation");
     await visible('[data-role^="omp.app.git.file-d"]', node => node.text?.includes("Next.txt") === true && node.rect[3] > 0, "next file row at narrow width");
     await ctl("key", "]");
     await visible(diff, node => node.text?.includes("English next change") === true, "selection at narrow width");
-    await click(await visible('[title^="닫기 ("]', node => node.rect[2] > 0, "close narrow Git button"));
+    await click(await visible('[title^="Close ("]', node => node.rect[2] > 0, "close narrow Git button"));
     await hidden(diff, "Git after clicking Close");
     await command("/hotkeys");
-    await visible(`${help} .sf-table`, node => node.text?.includes("메시지 보내기") === true && /enter|↵|⏎/iu.test(node.text), "Korean hotkeys with Enter binding");
+    await visible(`${help} .sf-table`, node => node.text?.includes("Send message") === true && /enter|↵|⏎/iu.test(node.text), "English hotkeys with Enter binding");
     await ctl("key", "Escape");
     await hidden(help, "hotkeys after Escape");
   });
 }, 35_000);
 
-test("clicking the Korean deny button closes approval without executing the read", async () => {
+test("the English Deny button closes approval without executing the read", async () => {
   await withTern(async ({ ctl, click, enterText, hidden, visible, launch, env, cwd }, approval) => {
     await Bun.write(path.join(cwd, "Deny.txt"), "This must not be read.\n");
     await $`${binary!} plugin link ${plugin}`.env(env).cwd(cwd).quiet();
@@ -344,7 +346,7 @@ test("clicking the Korean deny button closes approval without executing the read
     await enterText(probePrompt);
     await ctl("key", "Enter");
     const dialog = '[data-role="omp.editor.ask.approval"]';
-    await click(await visible(`${dialog} button`, node => node.text?.includes("거부") === true, "Korean deny button"));
+    await click(await visible(`${dialog} button`, node => node.text?.includes("Deny") === true, "English Deny button"));
     await hidden(dialog, "approval after denial");
     // The tool result crosses both the Tern control socket and the local HTTP fixture.
     const response = await Promise.race([approval!.reply, Bun.sleep(4000).then(() => { throw new Error("missing denied tool result"); })]);

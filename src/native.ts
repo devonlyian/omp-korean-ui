@@ -1,7 +1,5 @@
-import type { AutocompleteProviderFactory, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
-import * as interactive from "@oh-my-pi/pi-coding-agent/modes/interactive-mode";
+import type { ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import * as tui from "@oh-my-pi/pi-tui";
-import type { Host } from "@oh-my-pi/pi-tui/host";
 import * as renderer from "@oh-my-pi/pi-tui/native/reconcile";
 import { VERSION } from "@oh-my-pi/pi-utils";
 import { projectFrame } from "./project-frame";
@@ -11,15 +9,14 @@ const bindingKey = Symbol.for("omp-korean-ui.native.v1");
 interface Binding {
   owner?: object;
   warned: boolean;
-  redrawn: WeakSet<Host>;
 }
 const globals = globalThis as typeof globalThis & { [bindingKey]?: Binding };
-const binding = globals[bindingKey] ??= { warned: false, redrawn: new WeakSet() };
+const binding = globals[bindingKey] ??= { warned: false };
 
 function warn(ctx: ExtensionContext): undefined {
   if (!binding.warned) {
     binding.warned = true;
-    ctx.ui.notify("한국어 UI를 적용할 수 없습니다. 지원 버전은 omp 19.3.0입니다.", "warning");
+    ctx.ui.notify("Korean settings require omp 19.3.0 in Tern.", "warning");
   }
   return undefined;
 }
@@ -28,10 +25,7 @@ export function isMainTui(ctx: ExtensionContext): boolean {
   return ctx.mode === "tui" && ctx.hasUI && ctx.agent.kind === "main";
 }
 
-export async function activateNative(
-  ctx: ExtensionContext,
-  autocomplete: AutocompleteProviderFactory,
-): Promise<(() => void) | undefined> {
+export function activateNative(ctx: ExtensionContext): (() => void) | undefined {
   if (!isMainTui(ctx) || binding.owner) return;
   if (typeof tui.nativeRendering !== "function" || VERSION !== "19.3.0") {
     if (process.env.TERM_PROGRAM === "tern") warn(ctx);
@@ -39,26 +33,12 @@ export async function activateNative(
   }
   if (!tui.nativeRendering()) return;
 
-  const mode = interactive.InteractiveMode?.prototype;
   const target = renderer.Reconciler?.prototype;
   const reconcile = target?.reconcile;
-  const addAutocomplete = mode?.addAutocompleteProvider;
-  if (!mode || !target || typeof addAutocomplete !== "function" || typeof reconcile !== "function"
+  if (!target || typeof reconcile !== "function"
     || typeof target.resolve !== "function" || typeof target.idOf !== "function") return warn(ctx);
 
-  let host: Host | undefined;
-  const capture: typeof addAutocomplete = function(this: interactive.InteractiveMode, factory) {
-    if (factory === autocomplete) host = this.shell.host;
-    addAutocomplete.call(this, factory);
-  };
-  mode.addAutocompleteProvider = capture;
-  try {
-    ctx.ui.addAutocompleteProvider(autocomplete);
-  } finally {
-    if (mode.addAutocompleteProvider === capture) mode.addAutocompleteProvider = addAutocomplete;
-  }
-  if (!host?.native || typeof host.suspend !== "function") return warn(ctx);
-  const releaseSettings = installSettingsScope(host);
+  const releaseSettings = installSettingsScope(ctx.sessionManager);
   if (!releaseSettings) return warn(ctx);
 
   const token = {};
@@ -68,20 +48,10 @@ export async function activateNative(
   };
   binding.owner = token;
   target.reconcile = wrapper;
-  const release = () => {
+  return () => {
     if (binding.owner !== token) return;
     if (target.reconcile === wrapper) target.reconcile = reconcile;
     releaseSettings();
     binding.owner = undefined;
   };
-  try {
-    if (!binding.redrawn.has(host)) {
-      await host.suspend(async () => { });
-      binding.redrawn.add(host);
-    }
-  } catch {
-    release();
-    return warn(ctx);
-  }
-  return release;
 }

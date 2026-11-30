@@ -1,14 +1,15 @@
+import type { ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as registry from "@oh-my-pi/pi-coding-agent/config/registry";
 import type { AnyUiMetadata } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import * as factory from "@oh-my-pi/pi-coding-agent/config/settings-ui";
 import * as selector from "@oh-my-pi/pi-coding-agent/modes/controllers/selector-controller";
-import type { Host } from "@oh-my-pi/pi-tui/host";
+import type { InteractiveModeContext } from "@oh-my-pi/pi-coding-agent/modes/types";
 import { localizeSettingMetadata } from "./ko/settings";
 
 const settingsSelector = new AsyncLocalStorage<object>();
 
-export function installSettingsScope(host: Host): (() => void) | undefined {
+export function installSettingsScope(sessionManager: ExtensionContext["sessionManager"]): (() => void) | undefined {
   const selectors = selector.SelectorController?.prototype;
   const settings = registry.Setting?.prototype;
   const show = selectors?.showSettingsSelector;
@@ -25,12 +26,9 @@ export function installSettingsScope(host: Host): (() => void) | undefined {
   let active = true;
   const localizedShow: typeof show = function(this: selector.SelectorController) {
     // 19.3.0 keeps the mode on TypeScript-private `ctx` (an ordinary runtime field).
-    const ctx: unknown = Reflect.get(this, "ctx");
-    if (active && ctx && typeof ctx === "object" && "shell" in ctx) {
-      const shell = ctx.shell;
-      if (shell && typeof shell === "object" && "host" in shell && shell.host === host) {
-        return settingsSelector.run(owner, () => show.call(this));
-      }
+    const mode: InteractiveModeContext | undefined = Reflect.get(this, "ctx");
+    if (active && mode?.shell.host?.native && mode.sessionManager === sessionManager) {
+      return settingsSelector.run(owner, () => show.call(this));
     }
     return show.call(this);
   };

@@ -1,6 +1,7 @@
 import type { AnyUiMetadata, SubmenuOption } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
+import type { UiNode } from "@oh-my-pi/pi-tui/node";
 import type { TspPrefsControl, TspPrefsProps, TspPrefsRow, TspPrefsSection } from "@oh-my-pi/pi-wire";
-import { exact, mapChanged, type DisplayRule } from "./display";
+import { exact, mapChanged, type Translate } from "./display";
 import appearance from "./settings-appearance.json";
 import models from "./settings-models.json";
 import tools from "./settings-tools.json";
@@ -68,7 +69,7 @@ const group = exact({
   Collab: "협업", Stream: "스트림", "Magic Keywords": "특수 키워드", "Startup & Updates": "시작 및 업데이트", Power: "전원",
   Agent: "에이전트", Git: "Git", Skills: "스킬", Compaction: "압축", "Rules (TTSR)": "규칙(TTSR)", Experimental: "실험 기능",
   "Auto-Learn": "자동 학습", Editing: "편집", Reading: "읽기", "Read Summaries": "읽기 요약", LSP: "LSP",
-  Bash: "Bash", "Eval & Runtimes": "Eval 및 런타임", "Available Tools": "사용 가능한 도구", Todos: "할 일",
+  Bash: "Bash", "Eval & Runtimes": "Eval 및 런타임", "Available Tools": "사용 가능한 도구",
   "Grep & Browser": "Grep 및 브라우저", Find: "검색", Computer: "컴퓨터", Disassembler: "디스어셈블러", GitHub: "GitHub",
   "Output Limits": "출력 제한", Execution: "실행", "Discovery & MCP": "검색 및 MCP", Extensions: "확장", Developer: "개발자",
   Modes: "모드", Subagents: "하위 에이전트", Isolation: "격리", "Commands & Skills": "명령 및 스킬", Services: "서비스",
@@ -170,14 +171,46 @@ function localizeSections(value: unknown): unknown {
   });
 }
 
-export const settingsRules: readonly DisplayRule[] = [
-  {
-    kind: "prefs", when: node => {
-      const props = node.props();
-      return "title" in props && props.title === "omp settings";
-    }, fields: {
-      title: exact({ "omp settings": "omp 설정" }), pages: localizePages, sections: localizeSections, lead,
-    }
-  },
-  { kind: "input", role: "omp.prefs.search", key: "search", fields: { placeholder: exact({ "Search settings": "설정 검색" }) } },
-];
+const prefs = { title: exact({ "omp settings": "omp 설정" }), pages: localizePages, sections: localizeSections, lead };
+const search = { placeholder: exact({ "Search settings": "설정 검색" }) };
+const composerPrompt = { placeholder: exact({ "Ask anything, edit files, run tools": "질문하거나 파일을 편집하고 도구를 실행합니다." }) };
+const previewCaption = { spans: exact({ "Preview:": "미리 보기:" }) };
+const sampleLoading = { label: exact({ "rendering sample…": "예시 렌더링 중…" }) };
+const sampleFailure = { spans: exact({ "(sample render failed)": "예시 렌더링 실패" }) };
+
+function isSettingsWindow(node: UiNode): boolean {
+  if (node.kind !== "prefs") return false;
+  const props = node.props();
+  return "title" in props && props.title === "omp settings";
+}
+
+type Fields = Readonly<Record<string, unknown>>;
+
+export function projectSettingsFields(fields: Fields, path: readonly UiNode[]): Fields {
+  const leaf = path.at(-1);
+  const window = path.findLast(isSettingsWindow);
+  if (!leaf || !window) return fields;
+
+  const parent = path.at(-2);
+  const parentRole = parent?.props().role;
+  let copy: Readonly<Record<string, Translate>> | undefined;
+  if (leaf === window) copy = prefs;
+  else if (leaf.kind === "input" && leaf.key() === "search" && leaf.props().role === "omp.prefs.search") copy = search;
+  else if (parentRole === "omp.preview.composer-shape") {
+    if (leaf.kind === "editor") copy = composerPrompt;
+    else if (leaf.kind === "text" && parent?.children()[0] === leaf) copy = previewCaption;
+  } else if (parentRole === "omp.preview.snapcompact-shape") {
+    if (leaf.kind === "spinner") copy = sampleLoading;
+    else if (leaf.kind === "text") copy = sampleFailure;
+  }
+  if (!copy) return fields;
+
+  let next: Record<string, unknown> | undefined;
+  for (const [field, translate] of Object.entries(copy)) {
+    if (!Object.hasOwn(fields, field)) continue;
+    const before = fields[field];
+    const after = translate(before);
+    if (after !== before) (next ??= { ...fields })[field] = after;
+  }
+  return next ?? fields;
+}

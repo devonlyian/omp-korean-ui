@@ -1,16 +1,4 @@
-import type { UiKind, UiNode } from "@oh-my-pi/pi-tui/node";
-
-export type Translate = (value: unknown, source?: UiNode) => unknown;
-
-export interface DisplayRule {
-  readonly kind: UiKind;
-  readonly role?: string | RegExp;
-  readonly key?: string | RegExp;
-  readonly within?: string | RegExp;
-  readonly withinKey?: string | RegExp;
-  readonly when?: (node: UiNode, path: readonly UiNode[]) => boolean;
-  readonly fields: Readonly<Record<string, Translate>>;
-}
+export type Translate = (value: unknown) => unknown;
 
 export function mapChanged<T>(values: T[], map: (value: T) => T): T[];
 export function mapChanged<T>(values: readonly T[], map: (value: T) => T): readonly T[];
@@ -43,20 +31,3 @@ export function exact(entries: Readonly<Record<string, string>>): Translate {
   return value => textRuns(value, source => Object.hasOwn(entries, source) ? entries[source]! : source);
 }
 
-export function phrase(pattern: RegExp, replacement: string): Translate {
-  return value => textRuns(value, source => source.replace(pattern, replacement));
-}
-
-export function alternatives(...translators: readonly Translate[]): Translate {
-  return value => {
-    for (const translate of translators) {
-      const next = translate(value);
-      if (next !== value) return next;
-    }
-    return value;
-  };
-}
-
-export function matches(pattern: string | RegExp | undefined, value: unknown): boolean {
-  return pattern === undefined || (typeof value === "string" && (typeof pattern === "string" ? pattern === value : pattern.test(value)));
-}
