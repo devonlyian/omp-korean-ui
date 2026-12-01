@@ -5,7 +5,7 @@ import { TempDir } from "@oh-my-pi/pi-utils";
 
 const plugin = path.resolve(import.meta.dir, "..");
 
-test("omp settings and Korean search work in a plain terminal", async () => {
+test("omp slash commands and Korean settings work in a plain terminal", async () => {
   const omp = Bun.which("omp");
   if (!omp) throw new Error("omp must be on PATH");
   await using dir = await TempDir.create("@omp-ko-pty-");
@@ -66,8 +66,16 @@ test("omp settings and Korean search work in a plain terminal", async () => {
 
   try {
     await waitFor("Smoke alpha");
-    terminal.write("/settings");
-    await waitFor("Open settings menu");
+    terminal.write("/models");
+    await waitFor("모델: smoke/alpha");
+    const subcommand = output.length;
+    terminal.write("\x15/session inf");
+    await waitFor("세션 정보와 통계 보기", subcommand);
+    const memory = output.length;
+    terminal.write("\x15/memory mm");
+    await waitFor("현재 저장소의 멘탈 모델 목록 보기", memory);
+    terminal.write("\x15/settings");
+    await waitFor("설정 메뉴 열기");
     terminal.write("\r");
     const settings = await waitFor("omp 설정");
     expect(settings).toContain("모양");

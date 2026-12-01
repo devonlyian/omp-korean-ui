@@ -189,7 +189,7 @@ async function withTern(run: (harness: {
   }
 }
 
-test("explicit loading keeps conversation UI and slash command descriptions English", async () => {
+test("explicit loading shows Korean slash descriptions in the composer", async () => {
   await withTern(async ({ ctl, click, enterText, visible, launch }) => {
     await launch(["--no-extensions", "-e", plugin, "--no-session", "--model", "smoke/alpha"]);
     const composer = '[data-role="omp.editor"]';
@@ -213,8 +213,25 @@ test("explicit loading keeps conversation UI and slash command descriptions Engl
     await ctl("key", "BackSpace");
     await visible(composer, node => node.text?.includes("What are we cooking?") === true, "English composer placeholder");
     await visible('[data-role="omp.welcome.tip-text"]', node => /[a-z]/iu.test(node.text ?? "") && !/[가-힣]/u.test(node.text ?? ""), "English welcome tip");
+    const suggestions = '[data-role="omp.autocomplete"] .sf-item';
+    await enterText("/models");
+    await visible(suggestions, node => node.text?.includes("models") === true &&
+      node.text.includes("이 세션의 모델 전환") && node.text.includes("smoke/beta"), "translated alias description and active model");
+    await ctl("key", selectAll);
+    await ctl("key", "BackSpace");
+    await enterText("/slow");
+    await visible(suggestions, node => node.text?.includes("slow") === true &&
+      node.text.includes("저속 모드 전환") && node.text.includes("꺼짐"), "translated static description and live mode state");
+    await ctl("key", selectAll);
+    await ctl("key", "BackSpace");
+    await enterText("/session inf");
+    await visible(suggestions, node => node.text?.includes("info") === true &&
+      node.text.includes("세션 정보와 통계 보기"), "translated subcommand description");
+    await ctl("key", selectAll);
+    await ctl("key", "BackSpace");
     await enterText("/settings");
-    await visible('[data-role="omp.autocomplete"] .sf-item', node => node.text?.includes("Open settings menu") === true, "original slash command description");
+    await visible(suggestions, node => node.text?.includes("settings") === true &&
+      node.text.includes("설정 메뉴 열기"), "translated slash command description");
     await ctl("key", "Enter");
     await visible('[data-role="omp.prefs.search"]', node => node.text === "설정 검색", "Korean settings search");
   });
