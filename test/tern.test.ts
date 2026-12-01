@@ -224,9 +224,20 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
       node.text.includes("저속 모드 전환") && node.text.includes("꺼짐"), "translated static description and live mode state");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
+    await enterText("/loop 3 --until 'true # ready, now'");
+    await ctl("key", "Enter");
+    await visible(".sf-editor", node => !node.text?.includes("/loop"), "empty composer after enabling the loop");
+    await enterText("/loop");
+    await visible(suggestions, node => node.text?.includes("총 3회 중 3회 남음") === true &&
+      node.text.includes("true # ready, now` 성공 시 종료"), "localized loop count and condition");
+    await ctl("key", "Enter");
+    await visible(".sf-editor", node => !node.text?.includes("/loop"), "empty composer after disabling the loop");
+    await ctl("size", "780", "900", "2");
     await enterText("/session inf");
     await visible(suggestions, node => node.text?.includes("info") === true &&
       node.text.includes("세션 정보와 통계 보기"), "translated subcommand description");
+    await ctl("key", "Tab");
+    await visible(".sf-editor", node => node.text?.trim() === "/session info", "command syntax after Tab completion");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
     await enterText("/settings");

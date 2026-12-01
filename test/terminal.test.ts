@@ -74,6 +74,13 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     const memory = output.length;
     terminal.write("\x15/memory mm");
     await waitFor("현재 저장소의 멘탈 모델 목록 보기", memory);
+    terminal.write("\x15/loop 90s\r");
+    await waitFor("Loop mode enabled.", memory);
+    const loop = output.length;
+    terminal.write("/loop");
+    await waitFor("반복 모드: 켜짐 (90초 제한)", loop);
+    terminal.write("\r");
+    await waitFor("Loop mode disabled", loop);
     terminal.write("\x15/settings");
     await waitFor("설정 메뉴 열기");
     terminal.write("\r");

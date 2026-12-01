@@ -11,10 +11,12 @@ interface Suggestions {
 }
 
 const translations: Readonly<Record<string, string>> = descriptions;
+const loopState = /^Loop: on \((?:(?<remaining>\d+) of (?<total>\d+) iterations? remaining|(?<duration>\d+) (?<unit>hour|minute|second)s? limit)?(?:, )?(?:(?<condition>until|while) (?<command>`.*`) succeeds)?\)$/u;
+const loopUnits: Readonly<Record<string, string>> = { hour: "시간", minute: "분", second: "초" };
 
 const commandText: readonly (readonly [RegExp, string])[] = [
   [/^Toggle loop mode\. While enabled, .+\. (.+) suspends the ongoing loop; \/loop again to disable\.$/u,
-    "반복 모드 전환. 다음 프롬프트를 반복하며 횟수, 시간, --while 또는 --until로 범위를 정할 수 있습니다. $1로 일시 정지하고 /loop로 끕니다."],
+    "반복 모드 전환. 횟수나 시간으로 제한하거나 --while과 --until로 실행 조건을 지정합니다. $1로 일시 정지하고 /loop로 끕니다."],
   [/^Switch model for this session \(same as (.+)\); accepts fuzzy ids, provider\/id, @role, :level$/u,
     "이 세션의 모델 전환 ($1). 유사 ID, provider/id, @role, :level 사용 가능"],
   [/^Set reasoning effort \(thinking level, intelligence\) for this session; (.+) cycles levels$/u,
@@ -25,7 +27,6 @@ const commandText: readonly (readonly [RegExp, string])[] = [
   [/^Goal: active (\(.*\))$/u, "목표: 진행 중 $1"],
   [/^Goal: paused (\(.*\))$/u, "목표: 일시 정지 $1"],
   [/^Goal: completed (\(.*\))$/u, "목표: 완료 $1"],
-  [/^Loop: on (\(.*\))$/u, "반복 모드: 켜짐 $1"],
   [/^Advisor: on \((\d+) advisors\)$/u, "자문 모델: 켜짐 ($1개)"],
   [/^Advisor: on (\(.*\))$/u, "자문 모델: 켜짐 $1"],
   [/^Collab: hosting \((\d+) guests\)$/u, "협업: 호스팅 중 (게스트 $1명)"],
@@ -43,6 +44,16 @@ const commandText: readonly (readonly [RegExp, string])[] = [
 
 function translate(source: string): string {
   if (Object.hasOwn(translations, source)) return translations[source]!;
+  const loop = loopState.exec(source);
+  if (loop?.groups) {
+    const { remaining, total, duration, unit, condition, command } = loop.groups;
+    const bounds: string[] = [];
+    if (remaining !== undefined) bounds.push(`총 ${total}회 중 ${remaining}회 남음`);
+    if (unit !== undefined) bounds.push(`${duration}${loopUnits[unit]} 제한`);
+    if (condition === "until") bounds.push(`${command} 성공 시 종료`);
+    if (condition === "while") bounds.push(`${command} 성공 시 계속`);
+    return `반복 모드: 켜짐 (${bounds.join(", ")})`;
+  }
   for (const [pattern, replacement] of commandText) {
     const text = source.replace(pattern, replacement);
     if (text !== source) return text;
