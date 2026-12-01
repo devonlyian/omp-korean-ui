@@ -30,10 +30,10 @@ const keyRules: Readonly<Record<string, readonly [RegExp, ...string[]]>> = {
 // These descriptions changed in omp 19.4. Keep matching the wording from the host.
 const revisedDescriptions: Readonly<Record<string, string>> = {
   "Cache forge overviews and diffs in ~/.omp/cache/github-cache.db": "Git 호스팅 서비스의 개요와 diff를 `~/.omp/cache/github-cache.db`에 캐시합니다.",
-  "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read": "지정한 초가 지나면 캐시된 Git 호스팅 서비스의 개요를 다시 확인합니다. diff는 원격에서 읽을 때마다 리비전을 확인합니다.",
+  "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read": "캐시된 개요를 지정한 초가 지나면 재검증합니다. diff는 원격 조회마다 리비전을 확인합니다.",
   "Maximum age of cached forge rows and retained diff snapshots (seconds; default 7 days)": "Git 호스팅 서비스의 캐시 항목과 diff 스냅샷을 보관하는 최대 시간입니다. 단위는 초이며 기본값은 7일입니다.",
-  "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in non-interactive runs (print, RPC, ACP)": "에이전트가 멈출 때 bash 호출에서 백그라운드로 남겨 둔 프로세스(`cmd &`, `nohup`)를 알립니다. 세션 종료 시 서비스로 등록하지 않은 `&` 프로세스를 종료합니다. print, RPC, ACP에서는 끕니다.",
-  "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.": "턴이 끝나면 omp가 연 헤드리스 Chromium 탭을 일시 정지해 유휴 상태에서 CPU와 GPU를 사용하지 않도록 합니다. WebKit 탭은 닫히거나 `browser.idleCloseSec`에 따라 정리될 때까지 계속 움직입니다. 다음 사용 시 자동으로 재개되며, 탭을 열 때 `persist:true`를 지정하면 일시 정지 대상에서 제외합니다.",
+  "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in non-interactive runs (print, RPC, ACP)": "작업이 멈추면 bash가 남긴 프로세스(`cmd &`, `nohup`)를 에이전트에게 알려 줍니다. 세션 종료 시 서비스로 등록되지 않은 `&` 프로세스를 종료합니다. print, RPC, ACP에서는 꺼집니다.",
+  "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.": "턴 종료 시 omp의 헤드리스 Chromium 탭을 정지해 CPU/GPU를 절약합니다. 다시 쓰면 자동 재개합니다. `persist:true` 탭은 제외합니다. WebKit은 탭 종료나 `browser.idleCloseSec`까지 계속 재생합니다.",
 };
 
 function localizeDescription(id: string, original: string, korean: string): string {
@@ -74,7 +74,7 @@ const pages: Readonly<Record<string, readonly [english: string, korean: string]>
 };
 const group = exact({
   General: "일반", Theme: "테마", Composer: "입력창", "Status Line": "상태 표시줄", Display: "화면 표시", Images: "이미지",
-  Thinking: "추론", Sampling: "샘플링", Prompt: "프롬프트", "Retry & Fallback": "재시도 및 대체", Advisor: "어드바이저",
+  Thinking: "추론", Sampling: "샘플링", Prompt: "프롬프트", "Retry & Fallback": "재시도 및 대체", Advisor: "자문",
   Prewalk: "Prewalk", Vision: "이미지 인식", Input: "입력", Approvals: "승인", Notifications: "알림", Speech: "음성",
   Collab: "협업", Stream: "스트림", "Magic Keywords": "특수 키워드", "Startup & Updates": "시작 및 업데이트", Power: "전원",
   Agent: "에이전트", Git: "Git", Skills: "스킬", Compaction: "압축", "Rules (TTSR)": "규칙(TTSR)", Experimental: "실험 기능",
@@ -82,7 +82,7 @@ const group = exact({
   Bash: "Bash", "Eval & Runtimes": "Eval 및 런타임", "Available Tools": "사용 가능한 도구",
   "Grep & Browser": "Grep 및 브라우저", Find: "검색", Computer: "컴퓨터", Disassembler: "디스어셈블러", GitHub: "GitHub",
   "Output Limits": "출력 제한", Execution: "실행", "Discovery & MCP": "검색 및 MCP", Extensions: "확장", Developer: "개발자",
-  Modes: "모드", Subagents: "하위 에이전트", Isolation: "격리", "Commands & Skills": "명령 및 스킬", Services: "서비스",
+  Modes: "모드", Subagents: "서브에이전트", Isolation: "격리", "Commands & Skills": "명령 및 스킬", Services: "서비스",
   "Tiny Model": "소형 모델", Protocol: "프로토콜", Timeouts: "시간 제한", Privacy: "개인정보 보호", Installed: "설치된 플러그인",
 });
 const lead = exact({
@@ -94,7 +94,7 @@ const lead = exact({
   "How files are read, summarized and edited, and the language servers.": "파일 읽기, 요약, 편집 방식과 언어 서버를 설정합니다.",
   "The bash tool and the eval runtimes.": "bash 도구와 eval 런타임을 설정합니다.",
   "Which tools the model has, their limits and the external integrations.": "모델이 사용할 도구, 사용 한도, 외부 연동을 설정합니다.",
-  "Modes, subagents, isolation and custom commands.": "모드, 하위 에이전트, 격리, 사용자 지정 명령을 설정합니다.",
+  "Modes, subagents, isolation and custom commands.": "모드, 서브에이전트, 격리, 사용자 지정 명령을 설정합니다.",
   "Services, provider protocols, timeouts and privacy.": "서비스, 공급자 프로토콜, 시간 제한, 개인정보 보호를 설정합니다.",
   "Loading installed plugins…": "설치된 플러그인 불러오는 중…",
   "Plugins installed for you and this project. Configure one to turn it or its features on and off.": "사용자와 이 프로젝트에 설치된 플러그인입니다. 각 플러그인과 기능을 켜거나 끌 수 있습니다.",
@@ -102,8 +102,8 @@ const lead = exact({
   "Turn the plugin and its features on and off, and change its settings.": "플러그인과 기능을 켜거나 끄고, 설정을 바꿉니다.",
 });
 const pluginEnabledHint = exact({
-  "Enable or disable this plugin; running sessions keep it until restart": "플러그인을 켜거나 끕니다. 실행 중인 세션에는 다시 시작할 때 적용합니다.",
-  "Enable or disable this marketplace plugin; running sessions keep it until restart": "마켓플레이스 플러그인을 켜거나 끕니다. 실행 중인 세션에는 다시 시작할 때 적용합니다.",
+  "Enable or disable this plugin; running sessions keep it until restart": "플러그인을 켜거나 끕니다. 실행 중인 세션은 재시작할 때까지 기존 상태를 유지합니다.",
+  "Enable or disable this marketplace plugin; running sessions keep it until restart": "마켓플레이스 플러그인을 켜거나 끕니다. 실행 중인 세션은 재시작할 때까지 기존 상태를 유지합니다."
 });
 const envNote = / (Unset, it falls back to (\$[A-Z0-9_]+)\.|(\$[A-Z0-9_]+) overrides this setting while it is set\.)$/u;
 

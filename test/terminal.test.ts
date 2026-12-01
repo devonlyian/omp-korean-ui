@@ -26,7 +26,7 @@ test("omp settings and Korean search work in a plain terminal", async () => {
   let onOutput: (() => void) | undefined;
   const decoder = new TextDecoder();
   await using terminal = new Bun.Terminal({
-    cols: 160,
+    cols: 80,
     rows: 45,
     data(_terminal, bytes) {
       output += decoder.decode(bytes, { stream: true });
@@ -75,6 +75,22 @@ test("omp settings and Korean search work in a plain terminal", async () => {
     const search = output.length;
     terminal.write("\x1b[200~마우스 클릭으로 포커스 이동\x1b[201~");
     await waitFor("메인 세션에서 마우스 클릭", search);
+
+    const closeMouseSearch = output.length;
+    terminal.write("\x1b");
+    await waitFor("Type to search", closeMouseSearch);
+    const description = output.length;
+    terminal.write("\x1b[200~snapcompact.systemPrompt\x1b[201~");
+    await waitFor("캐시되지 않습니다.", description);
+
+    const closeDescriptionSearch = output.length;
+    terminal.write("\x1b");
+    await waitFor("Type to search", closeDescriptionSearch);
+    const backends = output.length;
+    terminal.write("\x1b[200~images.urls.backends\x1b[201~");
+    await waitFor("1 match", backends);
+    terminal.write("\r\x1b[F");
+    await waitFor("Cloudflare 지정 터널", backends);
   } finally {
     if (process.exitCode === null) process.kill();
     await process.exited;
