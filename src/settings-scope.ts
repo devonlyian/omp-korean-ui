@@ -27,11 +27,11 @@ export function installSettingsScope(sessionManager: ExtensionContext["sessionMa
   let active = true;
   let releaseTerminalProjection: (() => void) | undefined;
   const localizedShow: typeof show = function(this: selector.SelectorController) {
-    // The supported versions keep the mode on TypeScript-private `ctx`.
+    // omp keeps the interactive mode on TypeScript-private `ctx`.
     const mode: InteractiveModeContext | undefined = Reflect.get(this, "ctx");
-    if (active && mode?.shell.host && mode.sessionManager === sessionManager) {
-      if (!mode.shell.host.native && !releaseTerminalProjection) {
-        const overlays = mode.shell.overlays;
+    if (active && mode?.shell?.host && mode.sessionManager === sessionManager) {
+      const overlays = mode.shell.overlays;
+      if (!mode.shell.host.native && !releaseTerminalProjection && typeof overlays?.show === "function") {
         const previous = Object.getOwnPropertyDescriptor(overlays, "show");
         const mount = overlays.show;
         const localize: typeof mount = function(factory, options) {
@@ -42,12 +42,13 @@ export function installSettingsScope(sessionManager: ExtensionContext["sessionMa
             return view;
           }, options);
         };
-        overlays.show = localize;
-        releaseTerminalProjection = () => {
-          if (overlays.show !== localize) return;
-          if (previous) Object.defineProperty(overlays, "show", previous);
-          else Reflect.deleteProperty(overlays, "show");
-        };
+        if (Reflect.set(overlays, "show", localize)) {
+          releaseTerminalProjection = () => {
+            if (overlays.show !== localize) return;
+            if (previous) Object.defineProperty(overlays, "show", previous);
+            else Reflect.deleteProperty(overlays, "show");
+          };
+        }
       }
       return settingsSelector.run(owner, () => show.call(this));
     }
@@ -64,12 +65,12 @@ export function installSettingsScope(sessionManager: ExtensionContext["sessionMa
     if (!call || (call !== hostName && call !== compiledName)) return original;
     return localizeSettingMetadata(this.id, original);
   }
+  if (!Reflect.set(selectors, "showSettingsSelector", localizedShow)) return;
   Object.defineProperty(settings, "ui", { ...descriptor, get: localizedUi });
-  selectors.showSettingsSelector = localizedShow;
   return () => {
     active = false;
     releaseTerminalProjection?.();
-    if (selectors.showSettingsSelector === localizedShow) selectors.showSettingsSelector = show;
+    if (selectors.showSettingsSelector === localizedShow) Reflect.set(selectors, "showSettingsSelector", show);
     if (Object.getOwnPropertyDescriptor(settings, "ui")?.get === localizedUi) Object.defineProperty(settings, "ui", descriptor);
   };
 }

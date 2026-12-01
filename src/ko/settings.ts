@@ -27,7 +27,7 @@ const keyRules: Readonly<Record<string, readonly [RegExp, ...string[]]>> = {
   "retry.waitForUsageReset": [/Waits are abortable \((.+?)\) but also hold subagents/u, "⎋"],
 };
 
-// The two supported omp releases have different English descriptions for these rows.
+// These descriptions changed in omp 19.4. Keep matching the wording from the host.
 const revisedDescriptions: Readonly<Record<string, string>> = {
   "Cache forge overviews and diffs in ~/.omp/cache/github-cache.db": "Git 호스팅 서비스의 개요와 diff를 `~/.omp/cache/github-cache.db`에 캐시합니다.",
   "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read": "지정한 초가 지나면 캐시된 Git 호스팅 서비스의 개요를 다시 확인합니다. diff는 원격에서 읽을 때마다 리비전을 확인합니다.",
@@ -228,7 +228,7 @@ const terminalPrefs = {
 export function localizeTerminalSettings(root: UiNode): void {
   if (root.kind !== "overlay" || root.key() !== "settings") return;
   const window = root.children().find(isSettingsWindow);
-  if (!window) return;
+  if (!window || !Object.getOwnPropertyDescriptor(window, "props")?.configurable) return;
 
   // Keep the mounted node identity for focus, scrolling, hits and event dispatch.
   // Only the renderer-facing snapshots change. The host's source props stay intact.
