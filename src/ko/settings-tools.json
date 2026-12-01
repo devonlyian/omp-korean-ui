@@ -802,6 +802,15 @@
     "label": "확장의 대화 기록 표시",
     "description": "확장이 도구 호출 같은 대화 기록 블록을 전체 표시하거나 한 줄로 줄이거나 숨길 수 있게 합니다. 세션, 내보낸 자료, 모델 문맥은 그대로 유지합니다."
   },
+  "act.enabled": {
+    "label": "동작 대상 자동 선택",
+    "description": "브라우저의 tab.act와 tab.expect, 컴퓨터의 win.act와 win.expect를 사용합니다. judge 역할의 모델이 요청에 맞는 요소를 선택하거나 화면을 확인합니다. 자동 모드에서는 사용 가능한 첫 번째 judge가 네이티브일 때 켭니다.",
+    "options": {
+      "auto": { "label": "자동", "detail": "사용 가능한 첫 번째 judge가 네이티브일 때 켭니다." },
+      "on": { "label": "켜기", "detail": "judge 역할에 지정된 모델에 관계없이 켭니다." },
+      "off": { "label": "끄기", "detail": "자동 동작 도우미를 끕니다." }
+    }
+  },
   "browser.enabled": {
     "label": "브라우저",
     "description": "스크립트로 브라우저를 자동화하는 browser eval 기능을 사용합니다."

@@ -75,7 +75,7 @@ async function withTern(run: (harness: {
   env: Record<string, string>;
   cwd: string;
 }, approval?: ApprovalFixture) => Promise<void>, withApproval = false): Promise<void> {
-  if (!tern || !binary) throw new Error("Tern and omp 19.3.0 must be on PATH");
+  if (!tern || !binary) throw new Error("Tern and a supported omp must be on PATH");
   await using dir = await TempDir.create("@omp-ko-tern-");
   const socket = dir.join("control.sock");
   const home = dir.join("home");
@@ -230,7 +230,7 @@ test("a linked extension searches and persists the same typed preference across 
       await enterText(text);
       await ctl("key", "Enter");
     };
-    const isSetting = (node: Element) => node.text === label && node.rect[2] > 0;
+    const isSetting = (node: Element) => node.text?.startsWith(label) === true && node.rect[2] > 0;
     const openSettings = async () => {
       await command("/settings");
       return visible(search, node => node.rect[2] > 0, "settings search field");
@@ -240,7 +240,7 @@ test("a linked extension searches and persists the same typed preference across 
       await ctl("key", selectAll);
       await enterText(query);
       await visible(search, node => node.text === query, `settings query ${query}`);
-      return visible(".sf-prefs .pf-row *", isSetting, `mouse setting for ${query}`);
+      return visible(".sf-prefs .pf-row", isSetting, `mouse setting for ${query}`);
     };
     const relaunch = path.join(env.PI_CODING_AGENT_DIR!, "relaunched");
     await launch([], relaunch);
@@ -255,20 +255,25 @@ test("a linked extension searches and persists the same typed preference across 
     await visible(".sf-prefs", node => node.text?.includes("omp 설정") === true && node.text.includes("모양"), "Korean settings page");
     await lookup(label);
     const row = await lookup("tui.mouse");
-    const isMouseSwitch = (node: Element) => node.rect[2] > 0 && Math.abs(node.rect[1] + node.rect[3] / 2 - (row.rect[1] + row.rect[3] / 2)) < 20;
-    const toggle = await visible('.pf-row [role="switch"]', isMouseSwitch, "mouse focus switch",
-    );
+    const isMouseSwitch = (node: Element) => {
+      const center = node.rect[1] + node.rect[3] / 2;
+      return node.rect[2] > 0 && center >= row.rect[1] && center <= row.rect[1] + row.rect[3];
+    };
+    const toggle = await visible('.pf-row [role="switch"]', isMouseSwitch, "mouse focus switch");
     await click(toggle);
     await visible('.pf-row [role="switch"].on', isMouseSwitch, "mouse focus enabled in Tern");
-    const config = Bun.file(path.join(env.PI_CODING_AGENT_DIR!, "config.yml"));
     const persisted = performance.now() + 4_000;
-    while (!/^\s+mouse: true\s*$/mu.test(await config.text())) {
-      if (performance.now() >= persisted) throw new Error("mouse focus change was not persisted");
-      // omp debounces the atomic settings write in the separate process.
+    const readMouseSetting = async (): Promise<{ key: string; value: unknown }> => {
+      const response = await $`${binary!} config get tui.mouse --json`.env(env).cwd(cwd).quiet();
+      return response.json();
+    };
+    let result = await readMouseSetting();
+    while (result.value !== true && performance.now() < persisted) {
+      // omp debounces the settings write in the separate process.
       await Bun.sleep(25);
+      result = await readMouseSetting();
     }
-    const result = await $`${binary!} config get tui.mouse --json`.env(env).cwd(cwd).quiet();
-    expect(result.json()).toMatchObject({ key: "tui.mouse", type: "boolean", value: true, description: expect.stringContaining("Capture mouse clicks") });
+    expect(result).toMatchObject({ key: "tui.mouse", type: "boolean", value: true, description: expect.stringContaining("Capture mouse clicks") });
     await click(await visible(".pf-close", node => node.rect[2] > 0, "close settings button"));
     await visible(editor, node => node.rect[2] > 0, "composer after closing settings");
     await openSettings();

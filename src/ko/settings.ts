@@ -1,5 +1,6 @@
 import type { AnyUiMetadata, SubmenuOption } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import type { UiNode } from "@oh-my-pi/pi-tui/node";
+import { computed } from "@oh-my-pi/pi-tui";
 import type { TspPrefsControl, TspPrefsProps, TspPrefsRow, TspPrefsSection } from "@oh-my-pi/pi-wire";
 import { exact, mapChanged, type Translate } from "./display";
 import appearance from "./settings-appearance.json";
@@ -26,9 +27,18 @@ const keyRules: Readonly<Record<string, readonly [RegExp, ...string[]]>> = {
   "retry.waitForUsageReset": [/Waits are abortable \((.+?)\) but also hold subagents/u, "⎋"],
 };
 
+// The two supported omp releases have different English descriptions for these rows.
+const revisedDescriptions: Readonly<Record<string, string>> = {
+  "Cache forge overviews and diffs in ~/.omp/cache/github-cache.db": "Git 호스팅 서비스의 개요와 diff를 `~/.omp/cache/github-cache.db`에 캐시합니다.",
+  "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read": "지정한 초가 지나면 캐시된 Git 호스팅 서비스의 개요를 다시 확인합니다. diff는 원격에서 읽을 때마다 리비전을 확인합니다.",
+  "Maximum age of cached forge rows and retained diff snapshots (seconds; default 7 days)": "Git 호스팅 서비스의 캐시 항목과 diff 스냅샷을 보관하는 최대 시간입니다. 단위는 초이며 기본값은 7일입니다.",
+  "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in non-interactive runs (print, RPC, ACP)": "에이전트가 멈출 때 bash 호출에서 백그라운드로 남겨 둔 프로세스(`cmd &`, `nohup`)를 알립니다. 세션 종료 시 서비스로 등록하지 않은 `&` 프로세스를 종료합니다. print, RPC, ACP에서는 끕니다.",
+  "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.": "턴이 끝나면 omp가 연 헤드리스 Chromium 탭을 일시 정지해 유휴 상태에서 CPU와 GPU를 사용하지 않도록 합니다. WebKit 탭은 닫히거나 `browser.idleCloseSec`에 따라 정리될 때까지 계속 움직입니다. 다음 사용 시 자동으로 재개되며, 탭을 열 때 `persist:true`를 지정하면 일시 정지 대상에서 제외합니다.",
+};
+
 function localizeDescription(id: string, original: string, korean: string): string {
   const rule = keyRules[id];
-  if (!rule) return korean;
+  if (!rule) return Object.hasOwn(revisedDescriptions, original) ? revisedDescriptions[original]! : korean;
   const [pattern, ...slots] = rule;
   const match = pattern.exec(original);
   if (!match) return original;
@@ -204,7 +214,30 @@ export function projectSettingsFields(fields: Fields, path: readonly UiNode[]): 
     else if (leaf.kind === "text") copy = sampleFailure;
   }
   if (!copy) return fields;
+  return projectFields(fields, copy);
+}
 
+const terminalPrefs = {
+  ...prefs,
+  term(value: unknown): unknown {
+    if (!value || typeof value !== "object" || !("title" in value) || value.title !== "Settings") return value;
+    return { ...value, title: "omp 설정" };
+  },
+};
+
+export function localizeTerminalSettings(root: UiNode): void {
+  if (root.kind !== "overlay" || root.key() !== "settings") return;
+  const window = root.children().find(isSettingsWindow);
+  if (!window) return;
+
+  // Keep the mounted node identity for focus, scrolling, hits and event dispatch.
+  // Only the renderer-facing snapshots change. The host's source props stay intact.
+  const original = window.props;
+  const display = computed(() => projectFields(original() as Fields, terminalPrefs));
+  Object.defineProperty(window, "props", { value: display });
+}
+
+function projectFields(fields: Fields, copy: Readonly<Record<string, Translate>>): Fields {
   let next: Record<string, unknown> | undefined;
   for (const [field, translate] of Object.entries(copy)) {
     if (!Object.hasOwn(fields, field)) continue;

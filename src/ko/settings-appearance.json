@@ -32,6 +32,10 @@
     "label": "색각 보정 모드",
     "description": "diff에서 추가된 내용을 초록색 대신 파란색으로 표시합니다."
   },
+  "composer.providerIcon": {
+    "label": "공급자 아이콘",
+    "description": "네이티브 입력창 표시줄에서 모델 이름 앞에 공급자 아이콘을 표시합니다. /model에서 지정한 아이콘(models.yml의 providerIcons)을 우선 사용하며, 없으면 Tern의 공급자 로고를 사용합니다."
+  },
   "composer.shape": {
     "label": "입력창 모양",
     "description": "입력 편집기와 상태 표시줄의 배치를 선택합니다.",
@@ -130,6 +134,10 @@
       "inline": { "label": "인라인", "detail": "셸 프롬프트 아래에 표시하고 완료된 출력을 터미널 스크롤백에 남깁니다." },
       "fullscreen": { "label": "전체 화면", "detail": "대체 화면의 하단에 입력창을 고정하고 omp에서 대화 기록을 스크롤합니다." }
     }
+  },
+  "tui.codeFrame": {
+    "label": "코드 블록에 테두리 표시",
+    "description": "일반 터미널에서 들여쓴 블록을 포함한 코드 블록을 백틱 구분선 대신 점선 테두리로 표시합니다. 위쪽 테두리에 언어 이름을 표시합니다. 코드 줄만 선택하면 코드가 복사되며, 블록 전체를 선택하면 테두리도 복사됩니다."
   },
   "tui.copyOnSelect": {
     "label": "전체 화면에서 선택 즉시 복사",

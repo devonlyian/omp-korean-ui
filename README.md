@@ -1,18 +1,24 @@
 # omp-korean-ui
 
-Tern에서 실행하는 `omp`의 `/settings` 화면을 한국어로 표시하는 TypeScript 플러그인입니다. 설정 이름과 설명을 한국어로 검색할 수 있습니다. 입력창, 대화 화면, 도구, 추론 상태, 슬래시 명령 설명은 omp의 영어 표시를 그대로 사용합니다.
+`omp`의 `/settings` 화면을 한국어로 표시하는 TypeScript 플러그인입니다. Tern과 일반 터미널에서 설정 이름과 설명을 한국어로 검색할 수 있습니다. 입력창, 대화 화면, 도구, 추론 상태, 슬래시 명령 설명은 omp의 영어 표시를 그대로 사용합니다.
 
-지원 환경은 **Tern의 네이티브 대화 세션과 omp 19.3.0**입니다. `omp --version`으로 버전을 확인할 수 있습니다.
+지원하는 `omp` 버전은 **19.4.0 및 19.3.0**입니다. `omp --version`으로 버전을 확인할 수 있습니다. Tern의 `omp` 화면은 Tern 0.9.40에서 확인했습니다. Tern 앱 자체의 언어는 Tern에서 관리합니다.
 
 ## 설치와 실행
 
-Tern 터미널에서 `omp 19.3.0`과 `git`을 실행할 수 있다면, 다음 명령으로 설치합니다.
+터미널에서 `omp`와 `git`을 실행할 수 있다면, 다음 한 줄로 설치합니다.
 
 ```sh
 omp plugin install github:devonlyian/omp-korean-ui
 ```
 
-설치가 끝나면 Tern에서 `omp`를 새로 실행하고 `/settings`를 엽니다. `마우스 클릭으로 포커스 이동`이나 `tui.mouse`를 검색하면 같은 설정을 찾을 수 있습니다.
+설치가 끝나면 `omp`를 새로 실행하고 `/settings`를 엽니다. `마우스 클릭으로 포커스 이동`이나 `tui.mouse`를 검색하면 같은 설정을 찾을 수 있습니다.
+
+GitHub에서 설치한 플러그인은 아래 명령으로 업데이트한 뒤 `omp`를 다시 시작합니다.
+
+```sh
+omp plugin upgrade omp-korean-ui
+```
 
 ## 셸에서 사용하는 명령
 
@@ -50,11 +56,11 @@ omp git -C ~/projects/app
 
 ## 검증
 
-Bun과 Tern, `omp 19.3.0`을 설치하고 `tern`과 `omp`를 `PATH`에서 실행할 수 있는지 확인합니다. 테스트는 임시 사용자 디렉터리와 로컬 모델 응답을 사용합니다.
+Bun과 `omp 19.4.0`이 필요합니다. Tern 테스트를 실행하려면 `tern`도 `PATH`에 추가합니다. 테스트는 임시 사용자 디렉터리를 사용합니다.
 
 ```sh
 bun install --frozen-lockfile
-bun test test/project-frame.test.ts test/settings.test.ts test/tern.test.ts
+bun test test/project-frame.test.ts test/settings.test.ts test/terminal.test.ts test/tern.test.ts
 ```
 
 ## 라이선스

@@ -16,7 +16,7 @@ const binding = globals[bindingKey] ??= { warned: false };
 function warn(ctx: ExtensionContext): undefined {
   if (!binding.warned) {
     binding.warned = true;
-    ctx.ui.notify("Korean settings require omp 19.3.0 in Tern.", "warning");
+    ctx.ui.notify("Korean settings require omp 19.3.0 or 19.4.0.", "warning");
   }
   return undefined;
 }
@@ -25,32 +25,29 @@ export function isMainTui(ctx: ExtensionContext): boolean {
   return ctx.mode === "tui" && ctx.hasUI && ctx.agent.kind === "main";
 }
 
-export function activateNative(ctx: ExtensionContext): (() => void) | undefined {
+export function activateSettings(ctx: ExtensionContext): (() => void) | undefined {
   if (!isMainTui(ctx) || binding.owner) return;
-  if (typeof tui.nativeRendering !== "function" || VERSION !== "19.3.0") {
-    if (process.env.TERM_PROGRAM === "tern") warn(ctx);
-    return;
-  }
-  if (!tui.nativeRendering()) return;
+  if (typeof tui.nativeRendering !== "function" || (VERSION !== "19.3.0" && VERSION !== "19.4.0")) return warn(ctx);
 
-  const target = renderer.Reconciler?.prototype;
+  const native = tui.nativeRendering();
+  const target = native ? renderer.Reconciler?.prototype : undefined;
   const reconcile = target?.reconcile;
-  if (!target || typeof reconcile !== "function"
-    || typeof target.resolve !== "function" || typeof target.idOf !== "function") return warn(ctx);
+  if (native && (!target || typeof reconcile !== "function"
+    || typeof target.resolve !== "function" || typeof target.idOf !== "function")) return warn(ctx);
 
   const releaseSettings = installSettingsScope(ctx.sessionManager);
   if (!releaseSettings) return warn(ctx);
 
   const token = {};
-  const wrapper: typeof reconcile = function(this: renderer.Reconciler) {
+  const wrapper = reconcile && function(this: renderer.Reconciler) {
     const frame = reconcile.call(this);
     return binding.owner === token ? tui.untrack(() => projectFrame(frame, this)) : frame;
   };
   binding.owner = token;
-  target.reconcile = wrapper;
+  if (target && wrapper) target.reconcile = wrapper;
   return () => {
     if (binding.owner !== token) return;
-    if (target.reconcile === wrapper) target.reconcile = reconcile;
+    if (target && reconcile && target.reconcile === wrapper) target.reconcile = reconcile;
     releaseSettings();
     binding.owner = undefined;
   };

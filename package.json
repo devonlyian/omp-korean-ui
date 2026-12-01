@@ -1,14 +1,14 @@
 {
   "name": "omp-korean-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
   "license": "MIT",
   "omp": { "extensions": ["./src/index.ts"] },
   "devDependencies": {
-    "@oh-my-pi/pi-coding-agent": "19.3.0",
-    "@oh-my-pi/pi-tui": "19.3.0",
-    "@oh-my-pi/pi-utils": "19.3.0",
-    "@oh-my-pi/pi-wire": "19.3.0"
+    "@oh-my-pi/pi-coding-agent": "19.4.0",
+    "@oh-my-pi/pi-tui": "19.4.0",
+    "@oh-my-pi/pi-utils": "19.4.0",
+    "@oh-my-pi/pi-wire": "19.4.0"
   }
 }

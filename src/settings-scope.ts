@@ -5,7 +5,8 @@ import type { AnyUiMetadata } from "@oh-my-pi/pi-coding-agent/config/settings-de
 import * as factory from "@oh-my-pi/pi-coding-agent/config/settings-ui";
 import * as selector from "@oh-my-pi/pi-coding-agent/modes/controllers/selector-controller";
 import type { InteractiveModeContext } from "@oh-my-pi/pi-coding-agent/modes/types";
-import { localizeSettingMetadata } from "./ko/settings";
+import { isUiNode } from "@oh-my-pi/pi-tui/node";
+import { localizeSettingMetadata, localizeTerminalSettings } from "./ko/settings";
 
 const settingsSelector = new AsyncLocalStorage<object>();
 
@@ -24,10 +25,30 @@ export function installSettingsScope(sessionManager: ExtensionContext["sessionMa
 
   const owner = {};
   let active = true;
+  let releaseTerminalProjection: (() => void) | undefined;
   const localizedShow: typeof show = function(this: selector.SelectorController) {
-    // 19.3.0 keeps the mode on TypeScript-private `ctx` (an ordinary runtime field).
+    // The supported versions keep the mode on TypeScript-private `ctx`.
     const mode: InteractiveModeContext | undefined = Reflect.get(this, "ctx");
-    if (active && mode?.shell.host?.native && mode.sessionManager === sessionManager) {
+    if (active && mode?.shell.host && mode.sessionManager === sessionManager) {
+      if (!mode.shell.host.native && !releaseTerminalProjection) {
+        const overlays = mode.shell.overlays;
+        const previous = Object.getOwnPropertyDescriptor(overlays, "show");
+        const mount = overlays.show;
+        const localize: typeof mount = function(factory, options) {
+          if (!active || settingsSelector.getStore() !== owner) return mount.call(this, factory, options);
+          return mount.call(this, () => {
+            const view = factory();
+            if (isUiNode(view)) localizeTerminalSettings(view);
+            return view;
+          }, options);
+        };
+        overlays.show = localize;
+        releaseTerminalProjection = () => {
+          if (overlays.show !== localize) return;
+          if (previous) Object.defineProperty(overlays, "show", previous);
+          else Reflect.deleteProperty(overlays, "show");
+        };
+      }
       return settingsSelector.run(owner, () => show.call(this));
     }
     return show.call(this);
@@ -47,6 +68,7 @@ export function installSettingsScope(sessionManager: ExtensionContext["sessionMa
   selectors.showSettingsSelector = localizedShow;
   return () => {
     active = false;
+    releaseTerminalProjection?.();
     if (selectors.showSettingsSelector === localizedShow) selectors.showSettingsSelector = show;
     if (Object.getOwnPropertyDescriptor(settings, "ui")?.get === localizedUi) Object.defineProperty(settings, "ui", descriptor);
   };

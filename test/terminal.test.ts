@@ -1,0 +1,82 @@
+import { expect, test } from "bun:test";
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
+import { TempDir } from "@oh-my-pi/pi-utils";
+
+const plugin = path.resolve(import.meta.dir, "..");
+
+test("omp settings and Korean search work in a plain terminal", async () => {
+  const omp = Bun.which("omp");
+  if (!omp) throw new Error("omp must be on PATH");
+  await using dir = await TempDir.create("@omp-ko-pty-");
+  const home = dir.join("home");
+  const agent = dir.join("agent");
+  await fs.mkdir(home);
+  await Bun.write(path.join(agent, "models.yml"), JSON.stringify({
+    providers: {
+      smoke: {
+        baseUrl: "http://127.0.0.1:1/v1", apiKey: "unused", api: "openai-completions",
+        models: [{ id: "alpha", name: "Smoke alpha", input: ["text"], contextWindow: 32768, maxTokens: 4096 }],
+      }
+    },
+  }));
+  await Bun.write(path.join(agent, "config.yml"), JSON.stringify({ startup: { checkUpdate: false } }));
+
+  let output = "";
+  let onOutput: (() => void) | undefined;
+  const decoder = new TextDecoder();
+  await using terminal = new Bun.Terminal({
+    cols: 160,
+    rows: 45,
+    data(_terminal, bytes) {
+      output += decoder.decode(bytes, { stream: true });
+      onOutput?.();
+    },
+  });
+  const process = Bun.spawn([omp, "--no-extensions", "-e", plugin, "--no-session", "--no-title", "--model", "smoke/alpha"], {
+    terminal, cwd: dir.path(), timeout: 12_000,
+    env: {
+      PATH: Bun.env.PATH,
+      HOME: home,
+      PI_CONFIG_DIR: dir.join("config"),
+      PI_CODING_AGENT_DIR: agent,
+      PI_TEST_RUNTIME: "1",
+      OMP_SKIP_SETUP: "1",
+      TERM: "xterm-256color",
+      LANG: "en_US.UTF-8",
+      SHELL: "/bin/sh",
+    },
+  });
+
+  async function waitFor(text: string, start = 0): Promise<string> {
+    const seen = Promise.withResolvers<string>();
+    onOutput = () => {
+      const plain = Bun.stripANSI(output.slice(start));
+      if (plain.includes(text)) seen.resolve(plain);
+    };
+    onOutput();
+    try {
+      return await Promise.race([seen.promise, process.exited.then(code => {
+        throw new Error(`Expected ${JSON.stringify(text)} before omp exited with ${code}. Terminal: ${Bun.stripANSI(output).slice(-2400)}`);
+      })]);
+    } finally {
+      onOutput = undefined;
+    }
+  }
+
+  try {
+    await waitFor("Smoke alpha");
+    terminal.write("/settings");
+    await waitFor("Open settings menu");
+    terminal.write("\r");
+    const settings = await waitFor("omp 설정");
+    expect(settings).toContain("모양");
+
+    const search = output.length;
+    terminal.write("\x1b[200~마우스 클릭으로 포커스 이동\x1b[201~");
+    await waitFor("메인 세션에서 마우스 클릭", search);
+  } finally {
+    if (process.exitCode === null) process.kill();
+    await process.exited;
+  }
+}, 16_000);
