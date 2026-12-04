@@ -1,5 +1,6 @@
 // Runs the omp update loop for .github/workflows/omp-update.yml.
-//   start   Opens an issue for a newer omp release and assigns it to Copilot.
+//   start   Opens an issue for a newer omp release and assigns it to Copilot; `--rehearse` opens
+//           one for the installed omp whose pull request closes instead of merging.
 //   drive   Moves the Copilot pull request for the open update issue one step: request the gate
 //           (as a workflow output), request a Copilot review, send review feedback back, merge,
 //           or hand off to a human.
@@ -20,7 +21,7 @@ interface PullRequest {
   closingIssuesReferences: { nodes: { number: number }[] };
   comments: { nodes: Comment[] }; reviews: { nodes: Review[] };
 }
-interface Update { issue: Issue; omp: string; pr?: PullRequest }
+interface Update { issue: Issue; omp: string; pr?: PullRequest; rehearsal: boolean }
 interface Marker { kind: string; sha: string; at: number }
 
 const root = path.resolve(import.meta.dir, "..");
@@ -29,6 +30,8 @@ const [owner, name] = repo.split("/");
 const runUrl = process.env.RUN_URL ?? "";
 const updateLabel = "omp-update";
 const handOffLabel = "needs-human";
+// A rehearsal runs the whole loop for the installed omp and closes the pull request instead of merging.
+const rehearsalLabel = "omp-update-rehearsal";
 const reviewer = "copilot-pull-request-reviewer";
 // Copilot Pro offers Gemini 4 Hydrogen and Gemini 3.8 Flash among the Gemini models; it only
 // applies to the session the issue starts, @copilot follow-ups use Auto.
@@ -83,56 +86,69 @@ function markers(comments: readonly Comment[]): Marker[] {
 async function ensureLabels(): Promise<void> {
   await gh("bot", ["label", "create", updateLabel, "-R", repo, "--force", "--color", "1d76db", "--description", "Automated omp release support"]);
   await gh("bot", ["label", "create", handOffLabel, "-R", repo, "--force", "--color", "d93f0b", "--description", "The omp update loop stopped"]);
+  await gh("bot", ["label", "create", rehearsalLabel, "-R", repo, "--force", "--color", "c5def5", "--description", "omp update loop test; closes instead of merging"]);
 }
 
-async function start(): Promise<void> {
+async function start(rehearse: boolean): Promise<void> {
   await ensureLabels();
   const open = JSON.parse(await gh("bot", ["issue", "list", "-R", repo, "--label", updateLabel, "--state", "open", "--json", "number"])) as { number: number }[];
   if (open.length > 0) return console.log(`#${open[0]!.number} is still open.`);
 
   const pkg = await Bun.file(path.join(root, "package.json")).json() as { devDependencies: Record<string, string> };
   const current = pkg.devDependencies["@oh-my-pi/pi-coding-agent"]!;
-  const response = await fetch("https://registry.npmjs.org/@oh-my-pi/pi-coding-agent/latest");
-  if (!response.ok) throw new Error(`npm registry answered ${response.status}`);
-  const { version: latest } = await response.json() as { version: string };
-  if (Bun.semver.order(latest, current) <= 0) return console.log(`omp ${current} is the latest release.`);
+  let target = current;
+  if (!rehearse) {
+    const response = await fetch("https://registry.npmjs.org/@oh-my-pi/pi-coding-agent/latest");
+    if (!response.ok) throw new Error(`npm registry answered ${response.status}`);
+    target = (await response.json() as { version: string }).version;
+    if (Bun.semver.order(target, current) <= 0) return console.log(`omp ${current} is the latest release.`);
+  }
 
-  const title = `Support omp ${latest}`;
-  const earlier = (JSON.parse(await gh("bot", [
-    "issue", "list", "-R", repo, "--label", updateLabel, "--state", "all", "--search", `"${title}" in:title`, "--json", "number,title",
-  ])) as { number: number; title: string }[]).find(issue => issue.title === title);
-  if (earlier) return console.log(`#${earlier.number} already covers omp ${latest}.`);
+  const title = `Support omp ${target}`;
+  if (!rehearse) {
+    const earlier = (JSON.parse(await gh("bot", [
+      "issue", "list", "-R", repo, "--label", updateLabel, "--state", "all", "--search", `"${title}" in:title`, "--json", "number,title",
+    ])) as { number: number; title: string }[]).find(issue => issue.title === title);
+    if (earlier) return console.log(`#${earlier.number} already covers omp ${target}.`);
+  }
 
-  const install = ompPackages.map(pkg => `${pkg}@${latest}`);
-  await run(["bun", "add", "--dev", "--exact", ...install]);
+  const install = ompPackages.map(pkg => `${pkg}@${target}`);
+  if (!rehearse) await run(["bun", "add", "--dev", "--exact", ...install]);
   const report = await run(["bun", "scripts/omp-sync.ts", "report"]);
   // Issue bodies stop at 65,536 characters.
   const shown = report.length > 50_000 ? `${report.slice(0, 50_000)}\n\n…보고서가 잘렸습니다. \`bun scripts/omp-sync.ts report\`로 전체를 확인하세요.` : report;
-  const body = [
-    `omp ${current} → ${latest} 지원 작업입니다. \`.github/copilot-instructions.md\`의 "omp updates" 절차를 따르세요.`,
+  const steps = rehearse ? [
+    `**리허설**입니다. omp는 이미 ${current}이므로 번역과 의존성은 바꾸지 말고 package.json의 \`version\`만 patch만큼 올려 PR을 여세요.`,
+    `\`bun scripts/omp-sync.ts check --base origin/main --omp ${target}\`과 \`.github/copilot-instructions.md\`의 테스트가 통과해야 합니다.`,
+    `PR 제목은 \`chore: rehearse omp ${target} update\`로 하고, 본문은 영어 \`- \` 목록으로 변경을 요약한 뒤 이 이슈를 닫도록 연결합니다.`,
+    "",
+    "이 PR은 자동 검증과 Copilot 코드 리뷰를 거친 뒤 머지되지 않고 닫힙니다.",
+  ] : [
+    `omp ${current} → ${target} 지원 작업입니다. \`.github/copilot-instructions.md\`의 "omp updates" 절차를 따르세요.`,
     "",
     `1. \`bun add --dev --exact ${install.join(" ")}\``,
     "2. 아래 보고서의 항목을 모두 반영하고 `bun scripts/omp-sync.ts snapshot`을 실행합니다.",
     "3. README의 omp 버전을 바꾸고 package.json의 `version`을 patch만큼 올립니다.",
-    `4. \`bun scripts/omp-sync.ts check --base origin/main --omp ${latest}\`과 절차의 테스트가 통과해야 합니다.`,
-    `5. PR 제목은 \`feat: support omp ${latest} settings and commands in Korean\`로 하고, 본문은 이전 커밋처럼 영어 \`- \` 목록으로 변경을 요약한 뒤 이 이슈를 닫도록 연결합니다.`,
+    `4. \`bun scripts/omp-sync.ts check --base origin/main --omp ${target}\`과 절차의 테스트가 통과해야 합니다.`,
+    `5. PR 제목은 \`feat: support omp ${target} settings and commands in Korean\`로 하고, 본문은 이전 커밋처럼 영어 \`- \` 목록으로 변경을 요약한 뒤 이 이슈를 닫도록 연결합니다.`,
     "",
     "PR은 자동 검증과 Copilot 코드 리뷰를 거쳐 자동으로 머지됩니다.",
-    "",
-    "## omp-sync report",
-    "",
-    shown,
-  ].join("\n");
+  ];
+  const body = [...steps, "", "## omp-sync report", "", shown].join("\n");
 
   const { repository } = await graphql<{
-    repository: { id: string; label: { id: string } | null; suggestedActors: { nodes: { login: string; id?: string }[] } };
-  }>("user", `query($owner: String!, $name: String!, $label: String!) {
+    repository: {
+      id: string; label: { id: string } | null; rehearsal: { id: string } | null;
+      suggestedActors: { nodes: { login: string; id?: string }[] };
+    };
+  }>("user", `query($owner: String!, $name: String!, $label: String!, $rehearsal: String!) {
     repository(owner: $owner, name: $name) {
       id
       label(name: $label) { id }
+      rehearsal: label(name: $rehearsal) { id }
       suggestedActors(capabilities: [CAN_BE_ASSIGNED], first: 20) { nodes { login ... on Bot { id } } }
     }
-  }`, { owner, name, label: updateLabel });
+  }`, { owner, name, label: updateLabel, rehearsal: rehearsalLabel });
   const copilot = repository.suggestedActors.nodes.find(actor => actor.login === "copilot-swe-agent");
   if (!copilot?.id) throw new Error("Copilot cloud agent cannot be assigned in this repository");
   const { createIssue } = await graphql<{ createIssue: { issue: { number: number; url: string } } }>("user", `mutation(
@@ -143,7 +159,8 @@ async function start(): Promise<void> {
       agentAssignment: { targetRepositoryId: $repo, baseRef: "main", customInstructions: $instructions, model: $model }
     }) { issue { number url } }
   }`, {
-    repo: repository.id, title, body, assignee: copilot.id, labels: repository.label ? [repository.label.id] : [], model: agentModel,
+    repo: repository.id, title, body, assignee: copilot.id, model: agentModel,
+    labels: [repository.label, rehearse ? repository.rehearsal : null].flatMap(label => label ? [label.id] : []),
     instructions: "Follow the omp updates procedure in .github/copilot-instructions.md and handle every item in the issue's report. Match the tone and length of the existing Korean copy.",
   });
   console.log(`Assigned ${createIssue.issue.url} to Copilot.`);
@@ -177,7 +194,7 @@ async function findUpdate(): Promise<Update | undefined> {
   const linked = new RegExp(`#${issue.number}\\b`, "u");
   const pr = repository.pullRequests.nodes.find(candidate => /copilot/iu.test(candidate.author?.login ?? "") &&
     (candidate.closingIssuesReferences.nodes.some(ref => ref.number === issue.number) || linked.test(candidate.body)));
-  return { issue, omp, pr };
+  return { issue, omp, pr, rehearsal: issue.labels.nodes.some(label => label.name === rehearsalLabel) };
 }
 
 async function copilotWorking(pr: PullRequest): Promise<boolean> {
@@ -210,10 +227,16 @@ async function requestReview(pr: PullRequest): Promise<void> {
   await comment("bot", pr.number, `${marker("review-requested", sha)}\nCopilot 코드 리뷰를 요청했습니다.`);
 }
 
-async function merge({ issue, omp, pr }: Required<Update>): Promise<void> {
+async function merge({ issue, omp, pr, rehearsal }: Required<Update>): Promise<void> {
   if (pr.isDraft) await gh("bot", ["pr", "ready", String(pr.number), "-R", repo]);
   const notes = pr.body.split("\n").filter(line => /^- (?!\[[ xX]\])/u.test(line)).join("\n") ||
     `- Translate the settings and commands that omp ${omp} adds or rewords.`;
+  if (rehearsal) {
+    await comment("bot", pr.number, `리허설이라 머지하지 않고 닫습니다. 실제 업데이트였다면 이 내용으로 squash 머지했습니다.\n\n~~~text\nfeat: support omp ${omp} settings and commands in Korean\n\n${notes}\n~~~`);
+    await gh("bot", ["pr", "close", String(pr.number), "-R", repo, "--delete-branch"]);
+    await gh("bot", ["issue", "close", String(issue.number), "-R", repo, "--reason", "not planned"]);
+    return console.log(`Closed rehearsal #${pr.number}.`);
+  }
   await gh("bot", [
     "pr", "merge", String(pr.number), "-R", repo, "--squash", "--delete-branch", "--match-head-commit", pr.headRefOid,
     "--subject", `feat: support omp ${omp} settings and commands in Korean`, "--body", notes,
@@ -236,6 +259,7 @@ async function drive(): Promise<void> {
   if (pr.labels.nodes.some(label => label.name === handOffLabel)) return console.log(`#${pr.number} is handed off.`);
   if (await copilotWorking(pr)) return console.log(`#${pr.number}: Copilot is working.`);
 
+  const ready: Required<Update> = { ...update, pr };
   const sha = pr.headRefOid;
   const seen = markers(pr.comments.nodes);
   const latest = (kind: string) => seen.findLast(entry => entry.kind === kind && entry.sha === sha);
@@ -257,12 +281,12 @@ async function drive(): Promise<void> {
   const followUp = latest("address");
   if (followUp) {
     if (waited(followUp) < reviewWaitMs) return console.log(`#${pr.number}: waiting for Copilot to answer the review.`);
-    return merge({ issue, omp, pr });
+    return merge(ready);
   }
   const review = pr.reviews.nodes.findLast(entry => entry.author?.login === reviewer && entry.commit?.oid === sha);
   if (review) {
     if (review.comments.totalCount === 0 || seen.filter(entry => entry.kind === "address").length >= maxReviewRounds) {
-      return merge({ issue, omp, pr });
+      return merge(ready);
     }
     return comment("user", pr.number, [
       "@copilot Copilot 코드 리뷰 의견을 확인해 주세요. 타당한 의견만 반영하고, 반영하지 않는 의견에는 이유를 답글로 남겨 주세요.",
@@ -270,10 +294,10 @@ async function drive(): Promise<void> {
       marker("address", sha),
     ].join("\n"));
   }
-  if (latest("review-unavailable")) return merge({ issue, omp, pr });
+  if (latest("review-unavailable")) return merge(ready);
   const requested = latest("review-requested");
   if (!requested) return requestReview(pr);
-  if (waited(requested) >= reviewWaitMs) return merge({ issue, omp, pr });
+  if (waited(requested) >= reviewWaitMs) return merge(ready);
   console.log(`#${pr.number}: waiting for the Copilot review.`);
 }
 
@@ -303,11 +327,13 @@ async function record(number: number, sha: string, result: string, logPath: stri
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2), allowPositionals: true,
-  options: { pr: { type: "string" }, sha: { type: "string" }, result: { type: "string" }, log: { type: "string" } },
+  options: {
+    pr: { type: "string" }, sha: { type: "string" }, result: { type: "string" }, log: { type: "string" }, rehearse: { type: "boolean" },
+  },
 });
 if (!owner || !name) throw new Error("GITHUB_REPOSITORY must be owner/name");
 switch (positionals[0]) {
-  case "start": await start(); break;
+  case "start": await start(values.rehearse === true); break;
   case "drive": await drive(); break;
   case "record":
     if (!values.pr || !values.sha || !values.result) throw new Error("record needs --pr, --sha and --result");

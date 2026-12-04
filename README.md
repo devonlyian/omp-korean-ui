@@ -45,6 +45,8 @@ bun test test/project-frame.test.ts test/settings.test.ts test/terminal.test.ts 
 
 이 워크플로를 쓰려면 저장소 Secret `COPILOT_PAT`이 필요합니다. 이 저장소에만 접근하는 fine-grained 토큰을 만들고 Metadata 읽기 권한과 Actions·Contents·Issues·Pull requests 읽기/쓰기 권한을 줍니다.
 
+Actions 탭에서 `omp update`를 `rehearse`를 켜고 수동 실행하면 현재 omp 버전으로 같은 과정을 끝까지 돌려 봅니다. 이 경우 PR은 머지하지 않고 닫습니다.
+
 ## 라이선스
 
 [MIT](LICENSE)입니다. 설치와 모델 연결에 관한 자세한 안내는 [공식 omp 문서](https://github.com/can1357/oh-my-pi)를 참고하세요.

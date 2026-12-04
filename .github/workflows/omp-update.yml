@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      rehearse:
+        description: Open a rehearsal issue for the installed omp; its pull request closes instead of merging
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,7 +33,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun scripts/omp-update.ts start
+      - run: bun scripts/omp-update.ts start ${{ inputs.rehearse && '--rehearse' || '' }}
 
   drive:
     runs-on: ubuntu-latest
