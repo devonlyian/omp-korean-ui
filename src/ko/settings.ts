@@ -22,6 +22,8 @@ const keyRules: Readonly<Record<string, readonly [RegExp, ...string[]]>> = {
   "composer.recallClearedDrafts": [/^Keep drafts cleared with (.+?) in local (.+?) history until exit;/u, "⌃C", "↑/↓"],
   doubleEscapeAction: [/^What pressing (.+?) twice with an empty editor does:/u, "⎋"],
   "input.confirmExit": [/^What (.+?) on an empty editor does before quitting:/u, "⌃D"],
+  "input.confirmClear": [/^What (.+?) on a non-empty prompt does before clearing it:/u, "⌃C"],
+  "input.confirmInterrupt": [/^(.+?) on a running main-agent turn asks before stopping it;/u, "⎋"],
   "spelling.autocomplete": [/as inline hints: (.+?) accepts with a space, (.+?) without$/u, "⇥", "→"],
   "composer.predictions": [/empty composer; (.+?) or (.+?) inserts it without sending\./u, "⇥", "→"],
   "composer.predictionAlternatives": [/after inserting one, press (.+?) again to pick another\./u, "⇥"],
