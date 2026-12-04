@@ -55,6 +55,10 @@
     "label": "자동 Prewalk 인계 대상",
     "description": "자동 Prewalk에서 처음 edit/write를 실행할 때 인계할 모델이나 역할(기본값 '@smol')을 지정합니다. '@initial'은 계획 모델로 전환 모드에서만 쓰며, 작업을 시작한 모델과 추론 수준으로 돌아갑니다."
   },
+  "prewalk.escalateTimeoutMs": {
+    "label": "계획 모델 전환 판정 제한 시간",
+    "description": "자동 Prewalk의 계획 모델로 전환 모드가 작업 준비 전에 판정 모델의 답을 기다리는 시간을 밀리초 단위로 지정합니다(기본값 1000). 답이 늦으면 작업을 활성 모델에서 계속합니다. 판정 모델의 답이 보통 1초를 넘기면 값을 늘립니다."
+  },
   "providers.maxInFlightRequests": {
     "label": "최대 동시 요청 수",
     "description": "공급자 ID(예: \"openai\" 또는 \"anthropic\")별 최대 동시 LLM 요청 수를 지정합니다. 이 설정 루트를 사용하는 로컬 OMP 프로세스가 한도를 공유합니다. 지정하지 않은 공급자에는 한도가 없습니다."
@@ -685,6 +689,10 @@
         "label": "5분"
       }
     }
+  },
+  "providers.openaiExternalWebAccess": {
+    "label": "OpenAI 실시간 웹 검색",
+    "description": "OpenAI API 웹 검색이 실시간으로 페이지를 가져오도록 허용합니다. 끄면 OpenAI의 캐시된 색인만 검색하며, 의료용 모델은 임상 색인만 검색합니다."
   },
   "providers.fireworksTier": {
     "label": "Fireworks 처리 등급",
@@ -1867,6 +1875,11 @@
   },
   "secrets.enabled": {
     "label": "비밀 정보 숨기기",
-    "description": "AI 공급자에 보내기 전에 설정된 비밀 정보를 난독화하고 자격 증명 형식의 토큰을 가립니다."
+    "description": "AI 공급자에 보내기 전에 설정된 비밀 정보를 난독화하고 자격 증명 형식의 토큰을 가립니다.",
+    "options": {
+      "auto": { "label": "자동" },
+      "on": { "label": "켬" },
+      "off": { "label": "끔" }
+    }
   }
 }

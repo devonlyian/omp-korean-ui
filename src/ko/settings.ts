@@ -21,13 +21,14 @@ const keyRules: Readonly<Record<string, readonly [RegExp, ...string[]]>> = {
   "tui.vimMode": [/^Modal prompt editing\. (.+?) leaves Insert mode;/u, "⎋"],
   "composer.recallClearedDrafts": [/^Keep drafts cleared with (.+?) in local (.+?) history until exit;/u, "⌃C", "↑/↓"],
   doubleEscapeAction: [/^What pressing (.+?) twice with an empty editor does:/u, "⎋"],
+  "input.confirmExit": [/^What (.+?) on an empty editor does before quitting:/u, "⌃D"],
   "spelling.autocomplete": [/as inline hints: (.+?) accepts with a space, (.+?) without$/u, "⇥", "→"],
   "composer.predictions": [/empty composer; (.+?) or (.+?) inserts it without sending\./u, "⇥", "→"],
   "composer.predictionAlternatives": [/after inserting one, press (.+?) again to pick another\./u, "⇥"],
   "retry.waitForUsageReset": [/Waits are abortable \((.+?)\) but also hold subagents/u, "⎋"],
 };
 
-// These descriptions changed in omp 19.4 and 19.4.1. Keep matching the wording from the host.
+// These descriptions changed in omp 19.4, 19.4.1 and 19.4.2. Keep matching the wording from the host.
 const revisedDescriptions: Readonly<Record<string, string>> = {
   "Cache forge overviews and diffs in ~/.omp/cache/github-cache.db": "Git 호스팅 서비스의 개요와 diff를 `~/.omp/cache/github-cache.db`에 캐시합니다.",
   "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read": "캐시된 개요를 지정한 초가 지나면 재검증합니다. diff는 원격 조회마다 리비전을 확인합니다.",
@@ -40,6 +41,8 @@ const revisedDescriptions: Readonly<Record<string, string>> = {
   "Spinners at 250 ms, no shimmer, no blink/fade, no setup splash or outro": "스피너 간격을 250 ms로 설정하고 빛나는 효과, 깜빡임, 페이드, 설정 시작 화면과 종료 애니메이션을 끕니다.",
   "Static spinners and title, no shimmer, no blink/fade, no setup splash or outro": "스피너와 제목을 고정해 표시하고 빛나는 효과, 깜빡임, 페이드, 설정 시작 화면과 종료 애니메이션을 끕니다.",
   "Show the full animated setup splash on normal interactive startup without rerunning setup. Quiet Startup and reduced or no Motion still suppress it.": "대화형 시작 시 설정을 다시 실행하지 않고 전체 설정 애니메이션을 표시합니다. ‘시작 안내 숨기기’를 켜거나 ‘애니메이션’을 ‘줄이기’ 또는 ‘끄기’로 설정하면 표시하지 않습니다.",
+  "When a Gemini reasoning stream emits many consecutive planning headers without calling a tool, cut the reasoning and continue with a reminder to issue a tool call (requires Loop Guard)": "Gemini 추론 스트림이 도구를 호출하지 않은 채 계획 제목을 여러 번 연달아 내보내면 추론을 끊고 도구를 호출하라는 안내와 함께 이어 갑니다. 반복 감지가 켜져 있어야 합니다.",
+  "auto: obfuscate pasted and @s: secrets; on: also scan env vars, secrets.yml, and built-in credential patterns; off: disabled": "자동: 붙여 넣은 비밀 정보와 `@s:` 비밀 정보를 난독화합니다. 켬: 환경 변수, secrets.yml, 내장 자격 증명 패턴도 검사합니다. 끔: 사용하지 않습니다.",
 };
 const revisedText = new Set(Object.values(revisedDescriptions));
 

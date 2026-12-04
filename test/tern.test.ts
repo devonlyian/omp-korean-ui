@@ -219,9 +219,9 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
       node.text.includes("이 세션의 모델 전환") && node.text.includes("smoke/beta"), "translated alias description and active model");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
-    await enterText("/slow");
-    await visible(suggestions, node => node.text?.includes("slow") === true &&
-      node.text.includes("저속 모드 전환") && node.text.includes("꺼짐"), "translated static description and live mode state");
+    await enterText("/fast");
+    await visible(suggestions, node => node.text?.includes("fast") === true &&
+      node.text.includes("고속 서비스 전환") && node.text.includes("꺼짐"), "translated static description and live mode state");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
     await enterText("/loop 3 --until 'true # ready, now'");

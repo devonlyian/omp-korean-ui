@@ -114,6 +114,10 @@
     "label": "이미지 크기 자동 조정",
     "description": "모델과의 호환성을 높이기 위해 큰 이미지를 최대 2000x2000으로 축소합니다."
   },
+  "images.noAutoResize": {
+    "label": "원본 이미지 크기 유지",
+    "description": "모델 호환성을 위해 큰 이미지를 최대 1568px로 줄이지 않습니다. 첨부한 이미지와 @file 이미지는 원본 크기를 유지하므로 공급자가 거부할 수 있습니다. 확장의 before_agent_start 페이로드와 사용자 지정 메시지의 이미지는 이 설정과 관계없이 크기를 제한합니다. 확장 컨텍스트 훅이 추가한 이미지는 크기를 조정하지 않지만, 모델이 해석할 수 없는 WebP는 이 설정을 켜면 원본 크기로 다시 인코딩합니다."
+  },
   "images.blockImages": {
     "label": "이미지 전송 차단",
     "description": "LLM 제공업체로 이미지가 전송되지 않도록 차단합니다."
@@ -436,6 +440,15 @@
   "input.bareExitOnEmptySession": {
     "label": "빈 세션에서 종료 명령 허용",
     "description": "첫 메시지 전에 `exit`, `quit`, `q`만 제출하면 종료합니다. 대소문자를 구분하지 않습니다."
+  },
+  "input.confirmExit": {
+    "label": "종료 확인",
+    "description": "입력창이 비었을 때 ⌃D를 누르면 종료 전에 할 동작을 지정합니다. 바로 종료하거나, 잠시 안에 한 번 더 눌러야 종료하거나, 종료 여부를 묻습니다.",
+    "options": {
+      "off": { "label": "바로 종료" },
+      "double": { "label": "두 번 눌러 종료" },
+      "confirm": { "label": "확인 후 종료" }
+    }
   },
   "input.bareSlashCommands": {
     "label": "슬래시 없이 명령 실행",

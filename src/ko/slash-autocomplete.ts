@@ -17,8 +17,8 @@ const loopUnits: Readonly<Record<string, string>> = { hour: "시간", minute: "�
 const commandText: readonly (readonly [RegExp, string])[] = [
   [/^Toggle loop mode\. While enabled, .+\. (.+) suspends the ongoing loop; \/loop again to disable\.$/u,
     "반복 모드 전환. 횟수나 시간으로 제한하거나 --while과 --until로 실행 조건을 지정합니다. $1로 일시 정지하고 /loop로 끕니다."],
-  [/^Switch model for this session \(same as (.+)\); accepts fuzzy ids, provider\/id, @role, :level$/u,
-    "이 세션의 모델 전환 ($1). 유사 ID, provider/id, @role, :level 사용 가능"],
+  [/^Switch model for this session \(same as (.+)\); accepts fuzzy ids, provider\/id, @role, (:level(?:, :speed)?)$/u,
+    "이 세션의 모델 전환 ($1). 유사 ID, provider/id, @role, $2 사용 가능"],
   [/^Set reasoning effort \(thinking level, intelligence\) for this session; (.+) cycles levels$/u,
     "이 세션의 추론 수준 설정. $1로 수준 전환"],
   [/^(\d+) skills?$/u, "스킬 $1개"],
