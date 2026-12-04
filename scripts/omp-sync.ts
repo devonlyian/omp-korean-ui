@@ -13,23 +13,15 @@ import "@oh-my-pi/pi-coding-agent/config/all-settings";
 import { BUILTIN_SLASH_COMMAND_DEFS } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
 import { keyRules } from "../src/ko/settings";
 import { translateSlashText } from "../src/ko/slash-autocomplete";
+import {
+  type PackageJson, type SettingText, type Snapshot,
+  catalogAt, git, ompPackages, readJsonAt, revisedPath, root, snapshotPath,
+} from "./omp-data";
 
-interface OptionText { label: string; description?: string }
-interface SettingText { label: string; description: string; warning?: string; options?: Record<string, OptionText> }
-interface Snapshot { omp: string; settings: Record<string, SettingText> }
-interface ChoiceCopy { label: string; detail?: string }
-interface SettingCopy { label: string; description: string; warning?: string; options?: Record<string, ChoiceCopy> }
-type Catalog = Record<string, SettingCopy>;
-
-const root = path.resolve(import.meta.dir, "..");
-const snapshotPath = "scripts/omp-source.json";
-const revisedPath = "src/ko/settings-revised.json";
-const catalogFiles = ["appearance", "models", "tools", "workflow"].map(name => `src/ko/settings-${name}.json`);
 const fileForTab: Readonly<Record<string, string>> = {
   interaction: "appearance", appearance: "appearance", providers: "models", model: "models",
   tools: "tools", shell: "tools", context: "workflow", memory: "workflow", files: "workflow", tasks: "workflow",
 };
-const ompPackages = ["pi-coding-agent", "pi-tui", "pi-utils", "pi-wire"].map(name => `@oh-my-pi/${name}`);
 // An update PR may touch only translation data, the snapshot and the release metadata.
 const updateScope = /^(?:src\/ko\/[^/]+|scripts\/omp-source\.json|package\.json|bun\.lock|README\.md)$/u;
 
@@ -53,26 +45,6 @@ function add(section: string, line: string, blocking = true): void {
 }
 const code = (text: string): string => `\`${text.replaceAll("`", "'")}\``;
 const quote = (text: string): string => JSON.stringify(text);
-
-async function readJson<T>(file: string): Promise<T> {
-  return await Bun.file(path.join(root, file)).json() as T;
-}
-
-async function git(...args: string[]): Promise<string | undefined> {
-  const proc = Bun.spawn(["git", ...args], { cwd: root, stdout: "pipe", stderr: "pipe" });
-  const [out, status] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  return status === 0 ? out : undefined;
-}
-
-async function readJsonAt<T>(rev: string, file: string): Promise<T | undefined> {
-  const text = await git("show", `${rev}:${file}`);
-  return text === undefined ? undefined : JSON.parse(text) as T;
-}
-
-async function catalogAt(rev?: string): Promise<Catalog> {
-  const parts = await Promise.all(catalogFiles.map(file => rev ? readJsonAt<Catalog>(rev, file) : readJson<Catalog>(file)));
-  return Object.assign({}, ...parts);
-}
 
 function englishSettings(): { text: Record<string, SettingText>; tabs: Map<string, string> } {
   const text: Record<string, SettingText> = {};
@@ -108,9 +80,9 @@ function reworded(id: string, field: string, before: string | undefined, after: 
   add("영어 문구 변경", `- ${code(id)} ${field}\n  - 이전: ${quote(before ?? "(없음)")}\n  - 현재: ${quote(after ?? "(없음)")}`);
 }
 
-async function compareSettings(english: Record<string, SettingText>, tabs: Map<string, string>): Promise<void> {
+async function compareSettings(english: Record<string, SettingText>, tabs: Map<string, string>, slash: Record<string, string>): Promise<void> {
   const catalog = await catalogAt();
-  const snapshot = await readJson<Snapshot>(snapshotPath).catch(() => undefined);
+  const snapshot = await readJsonAt<Snapshot>(undefined, snapshotPath);
   for (const [id, setting] of Object.entries(english)) {
     const copy = catalog[id];
     if (!copy) {
@@ -141,22 +113,25 @@ async function compareSettings(english: Record<string, SettingText>, tabs: Map<s
   }
   if (!snapshot) {
     add("스냅샷", `- ${code(snapshotPath)}가 없습니다. \`bun scripts/omp-sync.ts snapshot\`을 실행하세요.`);
-  } else if (JSON.stringify(snapshot.settings) !== JSON.stringify(english) && !sections.has("영어 문구 변경")) {
+  } else if (JSON.stringify([snapshot.settings, snapshot.slash]) !== JSON.stringify([english, slash]) && !sections.has("영어 문구 변경")) {
     add("스냅샷", `- ${code(snapshotPath)}가 설치된 omp와 다릅니다. 항목을 반영한 뒤 \`bun scripts/omp-sync.ts snapshot\`을 실행하세요.`);
   }
 }
 
-function compareSlashCommands(): void {
+function englishSlash(): Record<string, string> {
+  const texts: Record<string, string> = {};
   for (const command of BUILTIN_SLASH_COMMAND_DEFS) {
-    const texts: [string, string][] = [[`/${command.name}`, command.description]];
-    for (const sub of command.subcommands ?? []) texts.push([`/${command.name} ${sub.name}`, sub.description]);
-    for (const [name, text] of texts) {
-      if (translateSlashText(text) === text) add("번역이 없는 슬래시 명령", `- ${code(name)}: ${quote(text)}`);
-    }
+    texts[`/${command.name}`] = command.description;
+    for (const sub of command.subcommands ?? []) texts[`/${command.name} ${sub.name}`] = sub.description;
   }
+  return texts;
 }
 
-interface PackageJson { version: string; devDependencies: Record<string, string>;[key: string]: unknown }
+function compareSlashCommands(slash: Record<string, string>): void {
+  for (const [name, text] of Object.entries(slash)) {
+    if (translateSlashText(text) === text) add("번역이 없는 슬래시 명령", `- ${code(name)}: ${quote(text)}`);
+  }
+}
 
 async function compareBase(base: string, english: Record<string, SettingText>, omp: string | undefined): Promise<void> {
   const section = "업데이트 PR 검사";
@@ -170,7 +145,7 @@ async function compareBase(base: string, english: Record<string, SettingText>, o
   }
 
   const before = await readJsonAt<PackageJson>(base, "package.json");
-  const after = await readJson<PackageJson>("package.json");
+  const after = (await readJsonAt<PackageJson>(undefined, "package.json"))!;
   if (before) {
     const rest = ({ version: _v, devDependencies: _d, ...other }: PackageJson) => JSON.stringify(other);
     if (rest(before) !== rest(after)) add(section, "- package.json에서 `version`과 `devDependencies` 외의 값이 바뀌었습니다.");
@@ -190,7 +165,7 @@ async function compareBase(base: string, english: Record<string, SettingText>, o
   if (!baseSnapshot) return;
   const baseCatalog = await catalogAt(base);
   const catalog = await catalogAt();
-  const revised = await readJson<Record<string, string>>(revisedPath);
+  const revised = (await readJsonAt<Record<string, string>>(undefined, revisedPath))!;
   const handled = (text: string | undefined, beforeCopy: string | undefined, afterCopy: string | undefined) =>
     !text || Object.hasOwn(revised, text) || beforeCopy !== afterCopy;
   for (const [id, setting] of Object.entries(english)) {
@@ -212,16 +187,17 @@ async function compareBase(base: string, english: Record<string, SettingText>, o
 
 const { version: installed } = await Bun.file(path.join(root, "node_modules/@oh-my-pi/pi-coding-agent/package.json")).json() as { version: string };
 const { text: english, tabs } = englishSettings();
+const slash = englishSlash();
 
 if (command === "snapshot") {
-  const snapshot: Snapshot = { omp: installed, settings: english };
+  const snapshot: Snapshot = { omp: installed, settings: english, slash };
   await Bun.write(path.join(root, snapshotPath), `${JSON.stringify(snapshot, null, 2)}\n`);
   console.log(`${snapshotPath}: omp ${installed}, settings ${Object.keys(english).length}`);
   process.exit(0);
 }
 
-await compareSettings(english, tabs);
-compareSlashCommands();
+await compareSettings(english, tabs, slash);
+compareSlashCommands(slash);
 if (command === "check" && values.base) await compareBase(values.base, english, values.omp);
 
 if (sections.size === 0) {

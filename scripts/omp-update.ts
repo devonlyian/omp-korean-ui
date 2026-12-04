@@ -7,8 +7,8 @@
 //   record  Posts a gate result; a failure goes back to Copilot until the attempt limit.
 // State lives in hidden markers on pull request comments, so every run starts from GitHub alone.
 import { appendFile } from "node:fs/promises";
-import * as path from "node:path";
 import { parseArgs } from "node:util";
+import { type PackageJson, type Snapshot, catalogAt, git, ompPackages, readJsonAt, root, snapshotPath } from "./omp-data";
 
 type Actor = "bot" | "user";
 interface Labels { nodes: { name: string }[] }
@@ -24,7 +24,6 @@ interface PullRequest {
 interface Update { issue: Issue; omp: string; pr?: PullRequest; rehearsal: boolean }
 interface Marker { kind: string; sha: string; at: number }
 
-const root = path.resolve(import.meta.dir, "..");
 const repo = process.env.GITHUB_REPOSITORY ?? "";
 const [owner, name] = repo.split("/");
 const runUrl = process.env.RUN_URL ?? "";
@@ -33,10 +32,6 @@ const handOffLabel = "needs-human";
 // A rehearsal runs the whole loop for the installed omp and closes the pull request instead of merging.
 const rehearsalLabel = "omp-update-rehearsal";
 const reviewer = "copilot-pull-request-reviewer";
-// Copilot Pro offers Gemini 4 Hydrogen and Gemini 3.8 Flash among the Gemini models; it only
-// applies to the session the issue starts, @copilot follow-ups use Auto.
-const agentModel = "gemini-4-hydrogen";
-const ompPackages = ["pi-coding-agent", "pi-tui", "pi-utils", "pi-wire"].map(pkg => `@oh-my-pi/${pkg}`);
 const maxGateFailures = 3;
 const maxReviewRounds = 2;
 const reviewWaitMs = 60 * 60_000;
@@ -60,7 +55,7 @@ function gh(actor: Actor, args: string[], input?: string): Promise<string> {
 }
 
 async function graphql<T>(actor: Actor, query: string, variables: Record<string, unknown>): Promise<T> {
-  const out = await gh(actor, ["api", "graphql", "-H", "GraphQL-Features: coding_agent_model_selection", "--input", "-"], JSON.stringify({ query, variables }));
+  const out = await gh(actor, ["api", "graphql", "--input", "-"], JSON.stringify({ query, variables }));
   const result = JSON.parse(out) as { data: T; errors?: { message: string }[] };
   if (result.errors?.length) throw new Error(result.errors.map(error => error.message).join("; "));
   return result.data;
@@ -94,7 +89,7 @@ async function start(rehearse: boolean): Promise<void> {
   const open = JSON.parse(await gh("bot", ["issue", "list", "-R", repo, "--label", updateLabel, "--state", "open", "--json", "number"])) as { number: number }[];
   if (open.length > 0) return console.log(`#${open[0]!.number} is still open.`);
 
-  const pkg = await Bun.file(path.join(root, "package.json")).json() as { devDependencies: Record<string, string> };
+  const pkg = (await readJsonAt<PackageJson>(undefined, "package.json"))!;
   const current = pkg.devDependencies["@oh-my-pi/pi-coding-agent"]!;
   let target = current;
   if (!rehearse) {
@@ -120,7 +115,7 @@ async function start(rehearse: boolean): Promise<void> {
   const steps = rehearse ? [
     `**리허설**입니다. omp는 이미 ${current}이므로 번역과 의존성은 바꾸지 말고 package.json의 \`version\`만 patch만큼 올려 PR을 여세요.`,
     `\`bun scripts/omp-sync.ts check --base origin/main --omp ${target}\`과 \`.github/copilot-instructions.md\`의 테스트가 통과해야 합니다.`,
-    `PR 제목은 \`chore: rehearse omp ${target} update\`로 하고, 본문은 영어 \`- \` 목록으로 변경을 요약한 뒤 이 이슈를 닫도록 연결합니다.`,
+    "PR 본문에 변경 요약을 쓰고 이 이슈를 닫도록 연결합니다.",
     "",
     "이 PR은 자동 검증과 Copilot 코드 리뷰를 거친 뒤 머지되지 않고 닫힙니다.",
   ] : [
@@ -130,7 +125,7 @@ async function start(rehearse: boolean): Promise<void> {
     "2. 아래 보고서의 항목을 모두 반영하고 `bun scripts/omp-sync.ts snapshot`을 실행합니다.",
     "3. README의 omp 버전을 바꾸고 package.json의 `version`을 patch만큼 올립니다.",
     `4. \`bun scripts/omp-sync.ts check --base origin/main --omp ${target}\`과 절차의 테스트가 통과해야 합니다.`,
-    `5. PR 제목은 \`feat: support omp ${target} settings and commands in Korean\`로 하고, 본문은 이전 커밋처럼 영어 \`- \` 목록으로 변경을 요약한 뒤 이 이슈를 닫도록 연결합니다.`,
+    "5. PR 본문에 변경 요약을 쓰고 이 이슈를 닫도록 연결합니다. 머지 커밋 메시지는 변경 내용에서 자동으로 만듭니다.",
     "",
     "PR은 자동 검증과 Copilot 코드 리뷰를 거쳐 자동으로 머지됩니다.",
   ];
@@ -152,14 +147,14 @@ async function start(rehearse: boolean): Promise<void> {
   const copilot = repository.suggestedActors.nodes.find(actor => actor.login === "copilot-swe-agent");
   if (!copilot?.id) throw new Error("Copilot cloud agent cannot be assigned in this repository");
   const { createIssue } = await graphql<{ createIssue: { issue: { number: number; url: string } } }>("user", `mutation(
-    $repo: ID!, $title: String!, $body: String!, $assignee: ID!, $labels: [ID!], $instructions: String!, $model: String!
+    $repo: ID!, $title: String!, $body: String!, $assignee: ID!, $labels: [ID!], $instructions: String!
   ) {
     createIssue(input: {
       repositoryId: $repo, title: $title, body: $body, assigneeIds: [$assignee], labelIds: $labels,
-      agentAssignment: { targetRepositoryId: $repo, baseRef: "main", customInstructions: $instructions, model: $model }
+      agentAssignment: { targetRepositoryId: $repo, baseRef: "main", customInstructions: $instructions }
     }) { issue { number url } }
   }`, {
-    repo: repository.id, title, body, assignee: copilot.id, model: agentModel,
+    repo: repository.id, title, body, assignee: copilot.id,
     labels: [repository.label, rehearse ? repository.rehearsal : null].flatMap(label => label ? [label.id] : []),
     instructions: "Follow the omp updates procedure in .github/copilot-instructions.md and handle every item in the issue's report. Match the tone and length of the existing Korean copy.",
   });
@@ -228,19 +223,66 @@ async function requestReview(pr: PullRequest): Promise<void> {
   await comment("bot", pr.number, `${marker("review-requested", sha)}\nCopilot 코드 리뷰를 요청했습니다.`);
 }
 
+const listed = (items: readonly string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
+// Writes the squash commit in the style of earlier releases from what the pull request changed,
+// reading its data files through git without running its code.
+async function commitMessage(pr: PullRequest, omp: string): Promise<{ subject: string; body: string }> {
+  const [base, head] = [pr.baseRefOid, pr.headRefOid];
+  if (await git("fetch", "--no-tags", "--quiet", "origin", base, head) === undefined) throw new Error(`Cannot fetch ${base} and ${head}`);
+  const [before, after, oldCatalog, newCatalog, oldPackage, newPackage] = await Promise.all([
+    readJsonAt<Snapshot>(base, snapshotPath), readJsonAt<Snapshot>(head, snapshotPath), catalogAt(base), catalogAt(head),
+    readJsonAt<PackageJson>(base, "package.json"), readJsonAt<PackageJson>(head, "package.json"),
+  ]);
+  const label = (id: string) => after?.settings[id]?.label ?? id;
+  const lines: string[] = [];
+  const added = Object.keys(newCatalog).filter(id => !oldCatalog[id]);
+  if (added.length > 0) lines.push(`- Translate the new ${listed(added.map(label))} setting${added.length > 1 ? "s" : ""}.`);
+  const choices = Object.keys(newCatalog).filter(id => oldCatalog[id] &&
+    Object.keys(newCatalog[id]!.options ?? {}).some(value => !oldCatalog[id]!.options?.[value]));
+  if (choices.length > 0) lines.push(`- Translate the new choices for ${listed(choices.map(label))}.`);
+  if (before && after) {
+    const reworded = Object.keys(after.settings).filter(id => {
+      const [old, now] = [before.settings[id], after.settings[id]!];
+      if (!old || !oldCatalog[id]) return false;
+      if (old.label !== now.label || old.description !== now.description || old.warning !== now.warning) return true;
+      return Object.entries(now.options ?? {}).some(([value, option]) =>
+        old.options?.[value] !== undefined && JSON.stringify(old.options[value]) !== JSON.stringify(option));
+    });
+    if (reworded.length > 0) lines.push(`- Match the revised wording for ${listed(reworded.map(label))}.`);
+  }
+  const settingLines = lines.length;
+  // Snapshots taken before slash commands were recorded have no `slash`.
+  const changed = before?.slash && after?.slash ? Object.keys(after.slash).filter(name => before.slash[name] !== after.slash[name]) : [];
+  // A new command brings its subcommands; name only the command.
+  const commands = changed.filter(name => !name.includes(" ") || !changed.includes(name.split(" ")[0]!));
+  if (commands.length > 0) {
+    const subcommands = commands.filter(name => name.includes(" ")).length;
+    const plural = commands.length > 1 ? "s" : "";
+    const kind = subcommands === 0 ? `command${plural}` : subcommands === commands.length ? `subcommand${plural}` : "commands and subcommands";
+    lines.push(`- Translate the ${listed(commands)} ${kind}.`);
+  }
+  const dependency = "@oh-my-pi/pi-coding-agent";
+  const version = newPackage?.version ?? "";
+  lines.push(oldPackage?.devDependencies[dependency] === newPackage?.devDependencies[dependency]
+    ? `- Release ${version}.`
+    : `- Update dev dependencies to omp ${omp} and release ${version}.`);
+  const scope = [settingLines > 0 ? "settings" : "", commands.length > 0 ? "commands" : ""].filter(Boolean).join(" and ");
+  return { subject: scope ? `feat: support omp ${omp} ${scope} in Korean` : `feat: support omp ${omp}`, body: lines.join("\n") };
+}
+
 async function merge({ issue, omp, pr, rehearsal }: Required<Update>): Promise<void> {
   if (pr.isDraft) await gh("bot", ["pr", "ready", String(pr.number), "-R", repo]);
-  const notes = pr.body.split("\n").filter(line => /^- (?!\[[ xX]\])/u.test(line)).join("\n") ||
-    `- Translate the settings and commands that omp ${omp} adds or rewords.`;
+  const { subject, body } = await commitMessage(pr, omp);
   if (rehearsal) {
-    await comment("bot", pr.number, `리허설이라 머지하지 않고 닫습니다. 실제 업데이트였다면 이 내용으로 squash 머지했습니다.\n\n~~~text\nfeat: support omp ${omp} settings and commands in Korean\n\n${notes}\n~~~`);
+    await comment("bot", pr.number, `리허설이라 머지하지 않고 닫습니다. 실제 업데이트였다면 이 커밋으로 squash 머지했습니다.\n\n~~~text\n${subject}\n\n${body}\n~~~`);
     await gh("bot", ["pr", "close", String(pr.number), "-R", repo, "--delete-branch"]);
     await gh("bot", ["issue", "close", String(issue.number), "-R", repo, "--reason", "not planned"]);
     return console.log(`Closed rehearsal #${pr.number}.`);
   }
   await gh("bot", [
     "pr", "merge", String(pr.number), "-R", repo, "--squash", "--delete-branch", "--match-head-commit", pr.headRefOid,
-    "--subject", `feat: support omp ${omp} settings and commands in Korean`, "--body", notes,
+    "--subject", subject, "--body", body,
   ]);
   if (!pr.closingIssuesReferences.nodes.some(ref => ref.number === issue.number)) {
     await gh("bot", ["issue", "close", String(issue.number), "-R", repo, "--reason", "completed"]);
