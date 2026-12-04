@@ -16,8 +16,8 @@ interface Comment { body: string; createdAt: string; authorAssociation: string; 
 interface Review { author: { login: string } | null; commit: { oid: string } | null; comments: { totalCount: number } }
 interface Issue { number: number; title: string; createdAt: string; labels: Labels }
 interface PullRequest {
-  id: string; number: number; title: string; body: string; isDraft: boolean; headRefOid: string; baseRefOid: string;
-  author: { login: string } | null; labels: Labels; reviewRequests: { totalCount: number };
+  id: string; number: number; title: string; body: string; isDraft: boolean; headRefName: string; headRefOid: string; baseRefOid: string;
+  labels: Labels; reviewRequests: { totalCount: number };
   closingIssuesReferences: { nodes: { number: number }[] };
   comments: { nodes: Comment[] }; reviews: { nodes: Review[] };
 }
@@ -176,8 +176,7 @@ async function findUpdate(): Promise<Update | undefined> {
       }
       pullRequests(states: OPEN, first: 30, orderBy: { field: CREATED_AT, direction: DESC }) {
         nodes {
-          id number title body isDraft headRefOid baseRefOid
-          author { login }
+          id number title body isDraft headRefName headRefOid baseRefOid
           labels(first: 20) { nodes { name } }
           reviewRequests(first: 1) { totalCount }
           closingIssuesReferences(first: 10) { nodes { number } }
@@ -191,8 +190,10 @@ async function findUpdate(): Promise<Update | undefined> {
   if (!issue) return undefined;
   const omp = /^Support omp (\S+)$/u.exec(issue.title)?.[1];
   if (!omp) throw new Error(`#${issue.number} has an unexpected title: ${issue.title}`);
+  // An issue assigned with a user token gets a pull request authored by that user; Copilot's
+  // branch prefix is what marks it.
   const linked = new RegExp(`#${issue.number}\\b`, "u");
-  const pr = repository.pullRequests.nodes.find(candidate => /copilot/iu.test(candidate.author?.login ?? "") &&
+  const pr = repository.pullRequests.nodes.find(candidate => candidate.headRefName.startsWith("copilot/") &&
     (candidate.closingIssuesReferences.nodes.some(ref => ref.number === issue.number) || linked.test(candidate.body)));
   return { issue, omp, pr, rehearsal: issue.labels.nodes.some(label => label.name === rehearsalLabel) };
 }
