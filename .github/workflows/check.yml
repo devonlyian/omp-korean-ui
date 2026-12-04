@@ -1,0 +1,56 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to check
+        type: string
+        required: true
+      base:
+        description: Base commit of the omp update pull request
+        type: string
+        required: true
+      omp:
+        description: omp version the pull request must target
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Translations and tests
+        shell: bash
+        env:
+          BASE: ${{ inputs.base }}
+          OMP: ${{ inputs.omp }}
+        run: |
+          (
+            set -e
+            bun install --frozen-lockfile
+            args=()
+            if [ -n "$BASE" ]; then args+=(--base "$BASE"); fi
+            if [ -n "$OMP" ]; then args+=(--omp "$OMP"); fi
+            bun scripts/omp-sync.ts check "${args[@]}"
+            PATH="$PWD/node_modules/.bin:$PATH" bun test test/settings.test.ts test/project-frame.test.ts test/terminal.test.ts
+          ) 2>&1 | tee gate.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-log
+          path: gate.log
+          retention-days: 7

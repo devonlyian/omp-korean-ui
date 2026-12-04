@@ -39,6 +39,12 @@ bun install --frozen-lockfile
 bun test test/project-frame.test.ts test/settings.test.ts test/terminal.test.ts test/tern.test.ts
 ```
 
+## omp 새 버전 자동 지원
+
+`omp update` 워크플로가 30분마다 npm에서 새 omp 버전을 확인합니다. 새 버전이 나오면 번역할 항목을 정리한 이슈를 만들어 Copilot에게 할당합니다. Copilot이 PR을 올리면 `check` 워크플로로 검증하고, Copilot 코드 리뷰 의견을 최대 두 번 반영한 뒤 자동으로 머지합니다. 검증이 세 번 실패하거나 진행이 멈추면 `needs-human` 라벨을 붙이고 사람을 기다립니다.
+
+이 워크플로를 쓰려면 저장소 Secret `COPILOT_PAT`이 필요합니다. 이 저장소에만 접근하는 fine-grained 토큰을 만들고 Metadata 읽기 권한과 Actions·Contents·Issues·Pull requests 읽기/쓰기 권한을 줍니다.
+
 ## 라이선스
 
 [MIT](LICENSE)입니다. 설치와 모델 연결에 관한 자세한 안내는 [공식 omp 문서](https://github.com/can1357/oh-my-pi)를 참고하세요.

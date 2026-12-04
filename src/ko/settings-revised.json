@@ -1,0 +1,15 @@
+{
+  "Cache forge overviews and diffs in ~/.omp/cache/github-cache.db": "Git 호스팅 서비스의 개요와 diff를 `~/.omp/cache/github-cache.db`에 캐시합니다.",
+  "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read": "캐시된 개요를 지정한 초가 지나면 재검증합니다. diff는 원격 조회마다 리비전을 확인합니다.",
+  "Maximum age of cached forge rows and retained diff snapshots (seconds; default 7 days)": "Git 호스팅 서비스의 캐시 항목과 diff 스냅샷을 보관하는 최대 시간입니다. 단위는 초이며 기본값은 7일입니다.",
+  "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in non-interactive runs (print, RPC, ACP)": "작업이 멈추면 bash가 남긴 프로세스(`cmd &`, `nohup`)를 에이전트에게 알려 줍니다. 세션 종료 시 서비스로 등록되지 않은 `&` 프로세스를 종료합니다. print, RPC, ACP에서는 꺼집니다.",
+  "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.": "턴 종료 시 omp의 헤드리스 Chromium 탭을 정지해 CPU/GPU를 절약합니다. 다시 쓰면 자동 재개합니다. `persist:true` 탭은 제외합니다. WebKit은 탭 종료나 `browser.idleCloseSec`까지 계속 재생합니다.",
+  "Style of separators between segments. Plain layouts (bottom bar, rule chip) draw the powerline styles as a dot": "상태 표시줄 항목 사이의 구분 기호를 선택합니다. 하단 표시줄과 구분선 칩 같은 일반 레이아웃에서는 Powerline 스타일을 점으로 표시합니다.",
+  "Show the agent run state in the terminal title's separator — an animated spinner while working (a static ':' under WSL and VS Code), '>' when it's your turn, '!' when the agent is waiting on you": "터미널 제목의 구분 기호로 에이전트 상태를 표시합니다. 작업 중이면 움직이는 스피너(WSL과 VS Code에서는 고정된 ':'), 사용자 차례면 '>', 에이전트가 사용자 응답을 기다리면 '!'를 표시합니다.",
+  "One switch over spinners, shimmer, decorative blink/fade, and the setup and startup splash. Streaming text is unaffected (see Max Frames Per Second). A spinner interval you set still wins": "스피너, 빛나는 효과, 깜빡임, 페이드, 설정 및 시작 화면 애니메이션을 함께 조절합니다. 스트리밍 텍스트 갱신은 ‘최대 초당 프레임 수’에서 조절합니다. 스피너 간격을 직접 지정하면 그 값을 우선합니다.",
+  "Spinners at 250 ms, no shimmer, no blink/fade, no setup splash or outro": "스피너 간격을 250 ms로 설정하고 빛나는 효과, 깜빡임, 페이드, 설정 시작 화면과 종료 애니메이션을 끕니다.",
+  "Static spinners and title, no shimmer, no blink/fade, no setup splash or outro": "스피너와 제목을 고정해 표시하고 빛나는 효과, 깜빡임, 페이드, 설정 시작 화면과 종료 애니메이션을 끕니다.",
+  "Show the full animated setup splash on normal interactive startup without rerunning setup. Quiet Startup and reduced or no Motion still suppress it.": "대화형 시작 시 설정을 다시 실행하지 않고 전체 설정 애니메이션을 표시합니다. ‘시작 안내 숨기기’를 켜거나 ‘애니메이션’을 ‘줄이기’ 또는 ‘끄기’로 설정하면 표시하지 않습니다.",
+  "When a Gemini reasoning stream emits many consecutive planning headers without calling a tool, cut the reasoning and continue with a reminder to issue a tool call (requires Loop Guard)": "Gemini 추론 스트림이 도구를 호출하지 않은 채 계획 제목을 여러 번 연달아 내보내면 추론을 끊고 도구를 호출하라는 안내와 함께 이어 갑니다. 반복 감지가 켜져 있어야 합니다.",
+  "auto: obfuscate pasted and @s: secrets; on: also scan env vars, secrets.yml, and built-in credential patterns; off: disabled": "자동: 붙여 넣은 비밀 정보와 `@s:` 비밀 정보를 난독화합니다. 켬: 환경 변수, secrets.yml, 내장 자격 증명 패턴도 검사합니다. 끔: 사용하지 않습니다."
+}

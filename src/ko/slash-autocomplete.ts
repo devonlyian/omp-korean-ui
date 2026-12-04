@@ -42,7 +42,7 @@ const commandText: readonly (readonly [RegExp, string])[] = [
   [/^Login: waiting for (.+) callback$/u, "로그인: $1 콜백 대기 중"],
 ];
 
-function translate(source: string): string {
+export function translateSlashText(source: string): string {
   if (Object.hasOwn(translations, source)) return translations[source]!;
   const loop = loopState.exec(source);
   if (loop?.groups) {
@@ -76,12 +76,12 @@ function localize(suggestions: Suggestions | null, before: string): Suggestions 
         const label = item.description.slice(0, -" (current)".length);
         if (Object.hasOwn(translations, label)) return { ...item, description: `${translations[label]} (현재)` };
       }
-      const description = translate(item.description);
+      const description = translateSlashText(item.description);
       return description === item.description ? item : { ...item, description };
     }
     if (item.value !== "skill:" && !BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(item.value)) return item;
-    const description = translate(item.description);
-    const nativeDetail = item.nativeDetail && translate(item.nativeDetail);
+    const description = translateSlashText(item.description);
+    const nativeDetail = item.nativeDetail && translateSlashText(item.nativeDetail);
     // omp treats the text after the first colon as a separate live state in Tern.
     const separator = description.indexOf(": ");
     const state = item.state && separator !== -1 && description !== item.description

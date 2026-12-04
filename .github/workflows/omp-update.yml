@@ -1,0 +1,84 @@
+name: omp update
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omp-update
+  cancel-in-progress: false
+
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+  COPILOT_PAT: ${{ secrets.COPILOT_PAT }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/omp-update.ts start
+
+  drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      gate: ${{ steps.drive.outputs.gate }}
+      pr: ${{ steps.drive.outputs.pr }}
+      sha: ${{ steps.drive.outputs.sha }}
+      base: ${{ steps.drive.outputs.base }}
+      omp: ${{ steps.drive.outputs.omp }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - id: drive
+        run: bun scripts/omp-update.ts drive
+
+  # Runs the pull request's code with a read-only token and no secrets.
+  gate:
+    needs: drive
+    if: needs.drive.outputs.gate == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check.yml
+    with:
+      ref: ${{ needs.drive.outputs.sha }}
+      base: ${{ needs.drive.outputs.base }}
+      omp: ${{ needs.drive.outputs.omp }}
+
+  record:
+    needs: [drive, gate]
+    if: always() && needs.drive.outputs.gate == 'true' && (needs.gate.result == 'success' || needs.gate.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: gate-log
+          path: gate-log
+      - run: >-
+          bun scripts/omp-update.ts record
+          --pr "${{ needs.drive.outputs.pr }}" --sha "${{ needs.drive.outputs.sha }}"
+          --result "${{ needs.gate.result }}" --log gate-log/gate.log
