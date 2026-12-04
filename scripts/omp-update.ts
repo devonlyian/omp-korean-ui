@@ -2,9 +2,9 @@
 //   start   Opens an issue for a newer omp release and assigns it to Copilot; `--rehearse` opens
 //           one for the installed omp whose pull request closes instead of merging.
 //   drive   Moves the Copilot pull request for the open update issue one step: request the gate
-//           (as a workflow output), request a Copilot review, send review feedback back, merge,
-//           or hand off to a human.
-//   record  Posts a gate result; a failure goes back to Copilot until the attempt limit.
+//           (as a workflow output), merge once it passes, or hand off to a human.
+//   record  Posts a gate result and merges on success; a failure goes back to Copilot until the
+//           attempt limit.
 // State lives in hidden markers on pull request comments, so every run starts from GitHub alone.
 import { appendFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -13,13 +13,10 @@ import { type PackageJson, type Snapshot, catalogAt, git, ompPackages, readJsonA
 type Actor = "bot" | "user";
 interface Labels { nodes: { name: string }[] }
 interface Comment { body: string; createdAt: string; authorAssociation: string; author: { login: string } | null }
-interface Review { author: { login: string } | null; commit: { oid: string } | null; comments: { totalCount: number } }
 interface Issue { number: number; title: string; createdAt: string; labels: Labels }
 interface PullRequest {
-  id: string; number: number; title: string; body: string; isDraft: boolean; headRefName: string; headRefOid: string; baseRefOid: string;
-  labels: Labels; reviewRequests: { totalCount: number };
-  closingIssuesReferences: { nodes: { number: number }[] };
-  comments: { nodes: Comment[] }; reviews: { nodes: Review[] };
+  number: number; title: string; body: string; isDraft: boolean; headRefName: string; headRefOid: string; baseRefOid: string;
+  labels: Labels; closingIssuesReferences: { nodes: { number: number }[] }; comments: { nodes: Comment[] };
 }
 interface Update { issue: Issue; omp: string; pr?: PullRequest; rehearsal: boolean }
 interface Marker { kind: string; sha: string; at: number }
@@ -31,10 +28,7 @@ const updateLabel = "omp-update";
 const handOffLabel = "needs-human";
 // A rehearsal runs the whole loop for the installed omp and closes the pull request instead of merging.
 const rehearsalLabel = "omp-update-rehearsal";
-const reviewer = "copilot-pull-request-reviewer";
 const maxGateFailures = 3;
-const maxReviewRounds = 2;
-const reviewWaitMs = 60 * 60_000;
 const stallMs = 3 * 60 * 60_000;
 
 async function run(cmd: string[], env: Record<string, string> = {}, input?: string): Promise<string> {
@@ -46,8 +40,8 @@ async function run(cmd: string[], env: Record<string, string> = {}, input?: stri
   return out;
 }
 
-// The bot token covers repository writes; Copilot only takes assignments, review requests and
-// @copilot comments from a user.
+// The bot token covers repository writes; Copilot only takes assignments and @copilot comments
+// from a user.
 function gh(actor: Actor, args: string[], input?: string): Promise<string> {
   const token = actor === "bot" ? process.env.GITHUB_TOKEN : process.env.COPILOT_PAT;
   if (!token) throw new Error(actor === "bot" ? "GITHUB_TOKEN is not set" : "The COPILOT_PAT secret is not set");
@@ -117,7 +111,7 @@ async function start(rehearse: boolean): Promise<void> {
     `\`bun scripts/omp-sync.ts check --base origin/main --omp ${target}\`과 \`.github/copilot-instructions.md\`의 테스트가 통과해야 합니다.`,
     "PR 본문에 변경 요약을 쓰고 이 이슈를 닫도록 연결합니다.",
     "",
-    "이 PR은 자동 검증과 Copilot 코드 리뷰를 거친 뒤 머지되지 않고 닫힙니다.",
+    "이 PR은 자동 검증을 통과해도 머지되지 않고 닫힙니다.",
   ] : [
     `omp ${current} → ${target} 지원 작업입니다. \`.github/copilot-instructions.md\`의 "omp updates" 절차를 따르세요.`,
     "",
@@ -127,7 +121,7 @@ async function start(rehearse: boolean): Promise<void> {
     `4. \`bun scripts/omp-sync.ts check --base origin/main --omp ${target}\`과 절차의 테스트가 통과해야 합니다.`,
     "5. PR 본문에 변경 요약을 쓰고 이 이슈를 닫도록 연결합니다. 머지 커밋 메시지는 변경 내용에서 자동으로 만듭니다.",
     "",
-    "PR은 자동 검증과 Copilot 코드 리뷰를 거쳐 자동으로 머지됩니다.",
+    "PR은 자동 검증을 통과하면 자동으로 머지됩니다.",
   ];
   const body = [...steps, "", "## omp-sync report", "", shown].join("\n");
 
@@ -171,12 +165,10 @@ async function findUpdate(): Promise<Update | undefined> {
       }
       pullRequests(states: OPEN, first: 30, orderBy: { field: CREATED_AT, direction: DESC }) {
         nodes {
-          id number title body isDraft headRefName headRefOid baseRefOid
+          number title body isDraft headRefName headRefOid baseRefOid
           labels(first: 20) { nodes { name } }
-          reviewRequests(first: 1) { totalCount }
           closingIssuesReferences(first: 10) { nodes { number } }
           comments(last: 100) { nodes { body createdAt authorAssociation author { login } } }
-          reviews(last: 50) { nodes { author { login } commit { oid } comments { totalCount } } }
         }
       }
     }
@@ -198,8 +190,8 @@ async function copilotWorking(pr: PullRequest): Promise<boolean> {
     "api", "--paginate", `repos/${repo}/issues/${pr.number}/timeline`, "--jq", '.[] | (.event // "") | select(startswith("copilot_work"))',
   ])).split("\n").filter(Boolean);
   if (events.length > 0) return events.at(-1) === "copilot_work_started";
-  // Without work events, Copilot marks a finished session by dropping [WIP] and requesting review.
-  return pr.title.startsWith("[WIP]") || pr.reviewRequests.totalCount === 0;
+  // Without work events, Copilot marks a finished session by dropping [WIP] from the title.
+  return pr.title.startsWith("[WIP]");
 }
 
 // Labels every target and explains on the last one, the pull request when there is one.
@@ -208,19 +200,6 @@ async function handOff(targets: readonly number[], reason: string): Promise<void
     await gh("bot", ["api", "-X", "POST", `repos/${repo}/issues/${target}/labels`, "--input", "-"], JSON.stringify({ labels: [handOffLabel] }));
   }
   await comment("bot", targets.at(-1)!, `자동 처리를 멈췄습니다: ${reason}\n직접 고쳐 푸시한 뒤 이슈와 PR의 \`${handOffLabel}\` 라벨을 지우면 다시 진행합니다. ${runUrl}`);
-}
-
-async function requestReview(pr: PullRequest): Promise<void> {
-  const sha = pr.headRefOid;
-  try {
-    await graphql("user", `mutation($pr: ID!) {
-      requestReviewsByLogin(input: { pullRequestId: $pr, botLogins: ["${reviewer}"] }) { clientMutationId }
-    }`, { pr: pr.id });
-  } catch (error) {
-    await comment("bot", pr.number, `${marker("review-unavailable", sha)}\nCopilot 코드 리뷰를 요청하지 못해 리뷰 없이 진행합니다: ${(error as Error).message}`);
-    return;
-  }
-  await comment("bot", pr.number, `${marker("review-requested", sha)}\nCopilot 코드 리뷰를 요청했습니다.`);
 }
 
 const listed = (items: readonly string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
@@ -302,15 +281,13 @@ async function drive(): Promise<void> {
   if (pr.labels.nodes.some(label => label.name === handOffLabel)) return console.log(`#${pr.number} is handed off.`);
   if (await copilotWorking(pr)) return console.log(`#${pr.number}: Copilot is working.`);
 
-  const ready: Required<Update> = { ...update, pr };
   const sha = pr.headRefOid;
   const seen = markers(pr.comments.nodes);
   const latest = (kind: string) => seen.findLast(entry => entry.kind === kind && entry.sha === sha);
-  const waited = (entry: Marker) => Date.now() - entry.at;
 
   const failed = latest("gate-fail");
   if (failed) {
-    if (waited(failed) < stallMs) return console.log(`#${pr.number}: waiting for Copilot to fix ${sha}.`);
+    if (Date.now() - failed.at < stallMs) return console.log(`#${pr.number}: waiting for Copilot to fix ${sha}.`);
     return handOff([issue.number, pr.number], "검증 실패 뒤 Copilot이 새 커밋을 올리지 않았습니다.");
   }
   if (!latest("gate-pass")) {
@@ -319,29 +296,8 @@ async function drive(): Promise<void> {
     await appendFile(output, `gate=true\npr=${pr.number}\nsha=${sha}\nbase=${pr.baseRefOid}\nomp=${omp}\n`);
     return console.log(`#${pr.number}: checking ${sha}.`);
   }
-
-  // Copilot answered the review without pushing: it kept the code as is.
-  const followUp = latest("address");
-  if (followUp) {
-    if (waited(followUp) < reviewWaitMs) return console.log(`#${pr.number}: waiting for Copilot to answer the review.`);
-    return merge(ready);
-  }
-  const review = pr.reviews.nodes.findLast(entry => entry.author?.login === reviewer && entry.commit?.oid === sha);
-  if (review) {
-    if (review.comments.totalCount === 0 || seen.filter(entry => entry.kind === "address").length >= maxReviewRounds) {
-      return merge(ready);
-    }
-    return comment("user", pr.number, [
-      "@copilot Copilot 코드 리뷰 의견을 확인해 주세요. 타당한 의견만 반영하고, 반영하지 않는 의견에는 이유를 답글로 남겨 주세요.",
-      `반영한 뒤 \`bun scripts/omp-sync.ts check --base origin/main --omp ${omp}\`와 \`.github/copilot-instructions.md\`의 테스트를 다시 통과시켜 주세요.`,
-      marker("address", sha),
-    ].join("\n"));
-  }
-  if (latest("review-unavailable")) return merge(ready);
-  const requested = latest("review-requested");
-  if (!requested) return requestReview(pr);
-  if (waited(requested) >= reviewWaitMs) return merge(ready);
-  console.log(`#${pr.number}: waiting for the Copilot review.`);
+  // The gate passed but the merge did not finish in that run.
+  await merge({ ...update, pr });
 }
 
 async function record(number: number, sha: string, result: string, logPath: string | undefined): Promise<void> {
@@ -350,7 +306,7 @@ async function record(number: number, sha: string, result: string, logPath: stri
   if (!update || pr?.number !== number || pr.headRefOid !== sha) return console.log(`#${number} moved past ${sha}; the next run checks it again.`);
   if (result === "success") {
     await comment("bot", number, `${marker("gate-pass", sha)}\n자동 검증을 통과했습니다. ${runUrl}`);
-    return requestReview(pr);
+    return merge({ ...update, pr });
   }
   const failures = markers(pr.comments.nodes).filter(entry => entry.kind === "gate-fail").length + 1;
   if (failures >= maxGateFailures) {

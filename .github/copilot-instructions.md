@@ -8,4 +8,4 @@
   4. Untranslated slash command text: add it to `src/ko/slash-descriptions.json`, or a pattern to `commandText` in `src/ko/slash-autocomplete.ts` when the text embeds a key or a live value.
   5. Run `bun scripts/omp-sync.ts snapshot`, update the omp version in `README.md`, and bump the patch `version` in `package.json`.
   6. `bun scripts/omp-sync.ts check --base origin/main --omp X.Y.Z` and `PATH="$PWD/node_modules/.bin:$PATH" bun test test/settings.test.ts test/project-frame.test.ts test/terminal.test.ts` must pass.
-- An omp update pull request may change only `src/ko/*`, `scripts/omp-source.json`, `package.json` (`version` and the omp dev dependencies), `bun.lock` and `README.md`. The `omp update` workflow merges it once the `check` workflow passes, after at most two rounds of Copilot code review feedback.
+- An omp update pull request may change only `src/ko/*`, `scripts/omp-source.json`, `package.json` (`version` and the omp dev dependencies), `bun.lock` and `README.md`. The `omp update` workflow squash-merges it once the `check` workflow passes and writes the commit message from the changed files.

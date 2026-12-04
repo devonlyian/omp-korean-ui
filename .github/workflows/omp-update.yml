@@ -66,13 +66,14 @@ jobs:
       base: ${{ needs.drive.outputs.base }}
       omp: ${{ needs.drive.outputs.omp }}
 
+  # Merges on success, so it writes contents; it runs main's scripts, never the pull request's code.
   record:
     needs: [drive, gate]
     if: always() && needs.drive.outputs.gate == 'true' && (needs.gate.result == 'success' || needs.gate.result == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write
       issues: write
       pull-requests: write
     steps:
