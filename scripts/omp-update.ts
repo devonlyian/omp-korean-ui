@@ -30,6 +30,9 @@ const runUrl = process.env.RUN_URL ?? "";
 const updateLabel = "omp-update";
 const handOffLabel = "needs-human";
 const reviewer = "copilot-pull-request-reviewer";
+// Copilot Pro offers Gemini 4 Hydrogen and Gemini 3.8 Flash among the Gemini models; it only
+// applies to the session the issue starts, @copilot follow-ups use Auto.
+const agentModel = "gemini-4-hydrogen";
 const ompPackages = ["pi-coding-agent", "pi-tui", "pi-utils", "pi-wire"].map(pkg => `@oh-my-pi/${pkg}`);
 const maxGateFailures = 3;
 const maxReviewRounds = 2;
@@ -133,14 +136,14 @@ async function start(): Promise<void> {
   const copilot = repository.suggestedActors.nodes.find(actor => actor.login === "copilot-swe-agent");
   if (!copilot?.id) throw new Error("Copilot cloud agent cannot be assigned in this repository");
   const { createIssue } = await graphql<{ createIssue: { issue: { number: number; url: string } } }>("user", `mutation(
-    $repo: ID!, $title: String!, $body: String!, $assignee: ID!, $labels: [ID!], $instructions: String!
+    $repo: ID!, $title: String!, $body: String!, $assignee: ID!, $labels: [ID!], $instructions: String!, $model: String!
   ) {
     createIssue(input: {
       repositoryId: $repo, title: $title, body: $body, assigneeIds: [$assignee], labelIds: $labels,
-      agentAssignment: { targetRepositoryId: $repo, baseRef: "main", customInstructions: $instructions }
+      agentAssignment: { targetRepositoryId: $repo, baseRef: "main", customInstructions: $instructions, model: $model }
     }) { issue { number url } }
   }`, {
-    repo: repository.id, title, body, assignee: copilot.id, labels: repository.label ? [repository.label.id] : [],
+    repo: repository.id, title, body, assignee: copilot.id, labels: repository.label ? [repository.label.id] : [], model: agentModel,
     instructions: "Follow the omp updates procedure in .github/copilot-instructions.md and handle every item in the issue's report. Match the tone and length of the existing Korean copy.",
   });
   console.log(`Assigned ${createIssue.issue.url} to Copilot.`);
