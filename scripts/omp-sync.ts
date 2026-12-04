@@ -4,13 +4,13 @@
 //             package.json and reworded descriptions against that revision; `--omp <version>`
 //             pins the expected dev dependency version.
 //   snapshot  Records the installed omp's English text in scripts/omp-source.json.
+import "./omp-platform";
 import * as path from "node:path";
 import { parseArgs } from "node:util";
 import type { AnyUiMetadata } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import { all } from "@oh-my-pi/pi-coding-agent/config/registry";
 import "@oh-my-pi/pi-coding-agent/config/all-settings";
 import { BUILTIN_SLASH_COMMAND_DEFS } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
-import { setKeyHintPlatform } from "@oh-my-pi/pi-tui/theme/keys";
 import { keyRules } from "../src/ko/settings";
 import { translateSlashText } from "../src/ko/slash-autocomplete";
 
@@ -74,9 +74,7 @@ async function catalogAt(rev?: string): Promise<Catalog> {
   return Object.assign({}, ...parts);
 }
 
-// Key hints follow the host platform; pin one so a snapshot taken on macOS matches CI.
 function englishSettings(): { text: Record<string, SettingText>; tabs: Map<string, string> } {
-  setKeyHintPlatform("darwin");
   const text: Record<string, SettingText> = {};
   const tabs = new Map<string, string>();
   for (const setting of [...all()].sort((a, b) => a.id.localeCompare(b.id))) {
