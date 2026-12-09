@@ -285,5 +285,22 @@
   "Diff the change history of a mental model": "멘탈 모델의 변경 이력 비교",
   "Create any built-in mental models that are missing": "누락된 기본 멘탈 모델 생성",
   "Delete a mental model from the bank (id required)": "저장소에서 멘탈 모델 삭제 (ID 필요)",
-  "Re-pull the cached <mental_models> block": "캐시된 <mental_models> 블록 다시 불러오기"
+  "Re-pull the cached <mental_models> block": "캐시된 <mental_models> 블록 다시 불러오기",
+  "Toggle loop mode. While enabled, the next prompt you send re-submits after every yield. Bound it with a count/duration, or gate it with `--until '<cmd>'` / `--while '<cmd>'` — the command's exit status decides whether the next iteration runs. ⎋ suspends the ongoing loop. While a loop runs, typed messages steer it once; /loop <prompt> replaces its prompt and a bare /loop disables it.": "반복 모드 전환. 켜져 있으면 다음 프롬프트를 보낼 때마다 에이전트가 응답을 마친 뒤 다시 제출합니다. 횟수나 시간으로 제한하거나 `--until '<cmd>'` / `--while '<cmd>'`로 조건을 지정할 수 있으며, 명령의 종료 상태에 따라 다음 반복 여부를 결정합니다. ⎋를 누르면 진행 중인 반복을 일시 중지합니다. 반복 중 입력한 메시지는 한 번만 방향을 조정하고, `/loop <prompt>`는 반복 프롬프트를 바꾸며, 인수 없이 `/loop`를 입력하면 반복을 끕니다.",
+  "Remove a saved secret, or a session-only one by its number": "저장된 비밀 정보 또는 번호로 지정한 세션 전용 비밀 정보 제거",
+  "Rewind to a previous message, keeping the old path as a branch": "이전 메시지로 되감고 기존 경로를 분기로 보존",
+  "Open session artifacts in file manager": "세션 아티팩트를 파일 관리자에서 열기",
+  "Profile CPU, reproduce, then bundle": "CPU 프로파일링을 실행하고 재현한 뒤 묶음 파일 만들기",
+  "Open flamegraph of last 30s": "최근 30초의 플레임 그래프 열기",
+  "Create report bundle immediately": "즉시 보고서 묶음 파일 만들기",
+  "Memory statistics + bundle": "메모리 통계 및 묶음 파일",
+  "Show last 50 log entries": "최근 로그 50개 보기",
+  "Show environment details": "환경 세부 정보 보기",
+  "Subprotocols, geometry, scrollback strategy": "하위 프로토콜, 화면 크기, 스크롤백 전략",
+  "Styling, links, text sizing, graphics, notify": "스타일, 링크, 텍스트 크기, 그래픽, 알림",
+  "Follow the current request's phase, timing, retries and headers": "현재 요청의 단계, 타이밍, 재시도, 헤더 추적",
+  "Show live provider SSE frames": "공급자의 실시간 SSE 프레임 보기",
+  "Expose JavaScriptCore inspector socket (experimental)": "JavaScriptCore 검사기 소켓 공개 (실험적)",
+  "Write visible TUI conversation to a temp txt": "화면에 표시된 TUI 대화를 임시 txt 파일로 저장",
+  "Remove saved tool outputs from sessions unused for 30 days": "30일 동안 사용하지 않은 세션의 저장된 도구 출력 제거"
 }

@@ -3,6 +3,20 @@
     "label": "일시 중지 해제 공급자",
     "description": "일시 중지된 공급자를 다시 활성화해 로그인, 토큰 갱신, 저장된 자격 증명을 다시 사용할 수 있게 합니다. 각 중지 항목에는 해제 시 감수할 계정 위험이 표시됩니다. 프로젝트 설정에서는 지정할 수 없습니다."
   },
+  "relocateForeignReasoning": {
+    "label": "Claude에 다른 모델의 추론 전달",
+    "description": "Claude로 전환한 뒤에도 다른 모델의 추론에서 코드 블록과 기술 메모를 버리지 않고 도구 결과에 유지합니다."
+  },
+  "usage.refreshInterval": {
+    "label": "사용량 갱신 간격",
+    "description": "상태 표시줄의 한도와 계정 순위에 사용할 공급자 사용량 API를 omp가 조회하는 간격입니다. 끔: 백그라운드 조회를 하지 않고 응답 헤더, /usage, 초기화 시각의 정보를 사용합니다. 인증 브로커는 자체 일정으로 조회합니다.",
+    "options": {
+      "30s": { "label": "30초" },
+      "1m": { "label": "1분" },
+      "5m": { "label": "5분" },
+      "off": { "label": "끔", "detail": "백그라운드에서 사용량 API를 조회하지 않습니다." }
+    }
+  },
   "modelRoleStorage": {
     "label": "모델 역할 저장 위치",
     "description": "모델 선택기에서 지정한 역할별 모델의 저장 위치를 선택합니다.",
@@ -1651,6 +1665,14 @@
   "exa.searchDelayMs": {
     "label": "Exa 검색 간격",
     "description": "Exa 웹 검색 요청 사이에 기다릴 최소 시간을 밀리초 단위로 설정합니다. 0은 대기 간격을 해제합니다."
+  },
+  "exa.searchMode": {
+    "label": "Exa 검색 모드",
+    "description": "API 키로 Exa가 검색하는 방식을 지정합니다.",
+    "options": {
+      "lite": { "label": "라이트", "detail": "응답 지연이 짧고 검색어와 관련된 강조 내용을 발췌문으로 제공합니다." },
+      "full": { "label": "전체", "detail": "결과마다 요약과 종합 답변을 자동으로 생성합니다. Exa는 각 요약에 요금을 부과합니다." }
+    }
   },
   "searxng.endpoint": {
     "label": "SearXNG 엔드포인트",

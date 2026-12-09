@@ -1,5 +1,5 @@
 {
-  "omp": "19.4.4",
+  "omp": "19.4.9",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -1103,10 +1103,6 @@
       "label": "Emoji Autocomplete",
       "description": "Suggest emojis from `:name:` shortcodes and expand text emoticons like `:D` or `:-)`"
     },
-    "encourageEdits": {
-      "label": "Encourage Edits",
-      "description": "Require the edit tool for file edits and forbid sed/perl/python edits"
-    },
     "error.notify": {
       "label": "Error Notification",
       "description": "Notify when the agent stops with an error"
@@ -1142,6 +1138,20 @@
     "exa.searchDelayMs": {
       "label": "Exa Search Delay",
       "description": "Minimum delay between Exa web search requests in milliseconds; set 0 to disable pacing"
+    },
+    "exa.searchMode": {
+      "label": "Exa Search Mode",
+      "description": "How Exa searches with an API key",
+      "options": {
+        "lite": {
+          "label": "Lite",
+          "description": "Low-latency search with query-relevant highlights as snippets"
+        },
+        "full": {
+          "label": "Full",
+          "description": "Auto search with per-result summaries and a synthesized answer; Exa bills each summary"
+        }
+      }
     },
     "expandThinkingBlocks": {
       "label": "Expand Thinking Blocks",
@@ -1748,6 +1758,19 @@
     "input.confirmInterrupt": {
       "label": "Confirm Stopping a Turn",
       "description": "⎋ on a running main-agent turn asks before stopping it; the stop control still stops at once"
+    },
+    "input.continueShortcuts": {
+      "label": "Continue Shortcuts",
+      "description": "Submitting exactly one of these resumes the agent without sending a message, interrupting a running turn; unselected ones are sent as normal messages",
+      "options": {
+        ".": {
+          "label": "."
+        },
+        "c": {
+          "label": "c",
+          "description": "Sent as a normal reply while a /guided-goal interview asks questions"
+        }
+      }
     },
     "interruptMode": {
       "label": "Interrupt Mode",
@@ -3042,6 +3065,10 @@
         }
       }
     },
+    "relocateForeignReasoning": {
+      "label": "Carry Foreign Reasoning to Claude",
+      "description": "After switching to Claude, keep code blocks and technical notes from other models' reasoning in their tool results instead of dropping that reasoning"
+    },
     "repetitionPenalty": {
       "label": "Repetition Penalty",
       "description": "Penalty for repeated tokens (-1 = provider default)",
@@ -3910,6 +3937,20 @@
     "task.peerMessaging": {
       "label": "Subagent Messaging",
       "description": "Let subagents message peers and the main agent. Off, subagents get no peer roster and can only report through their final result"
+    },
+    "task.pendingJobs": {
+      "label": "Subagent Pending Jobs",
+      "description": "What happens when a subagent finishes while background jobs it started are still running",
+      "options": {
+        "handoff": {
+          "label": "Hand Off",
+          "description": "Return the result at once; its running bash jobs pass to the parent, which gets their results and a notice naming them. Eval cells, child agents and isolated runs' jobs still hold the subagent until they settle."
+        },
+        "block": {
+          "label": "Block",
+          "description": "Refuse every turn end while any job runs: the subagent is reminded each time to wait on its jobs or cancel them"
+        }
+      }
     },
     "task.perCallModel": {
       "label": "Per-Call Model",
@@ -5263,6 +5304,25 @@
         }
       }
     },
+    "usage.refreshInterval": {
+      "label": "Usage Refresh",
+      "description": "How often omp polls provider usage endpoints for the status-line quota and account ranking. Off: no background polls; usage comes from response headers, /usage and resets. An auth broker polls on its own schedule",
+      "options": {
+        "30s": {
+          "label": "30 seconds"
+        },
+        "1m": {
+          "label": "1 minute"
+        },
+        "5m": {
+          "label": "5 minutes"
+        },
+        "off": {
+          "label": "Off",
+          "description": "Never poll usage endpoints in the background"
+        }
+      }
+    },
     "vault.enabled": {
       "label": "Obsidian Vault",
       "description": "Enable the vault:// internal URL for reading and editing Obsidian vault content via the Obsidian CLI. When disabled, vault:// resolution is refused and the vault:// entry is omitted from the system prompt."
@@ -5384,7 +5444,7 @@
     "/goal drop": "Drop the current goal",
     "/goal budget": "Adjust the token budget",
     "/guided-goal": "Have the agent interview you in chat, then set up goal mode",
-    "/loop": "Toggle loop mode. While enabled, the next prompt you send re-submits after every yield. Bound it with a count/duration, or gate it with `--until '<cmd>'` / `--while '<cmd>'` — the command's exit status decides whether the next iteration runs. ⎋ suspends the ongoing loop; /loop again to disable.",
+    "/loop": "Toggle loop mode. While enabled, the next prompt you send re-submits after every yield. Bound it with a count/duration, or gate it with `--until '<cmd>'` / `--while '<cmd>'` — the command's exit status decides whether the next iteration runs. ⎋ suspends the ongoing loop. While a loop runs, typed messages steer it once; /loop <prompt> replaces its prompt and a bare /loop disables it.",
     "/queue": "Queue a message for after the agent yields",
     "/model": "Switch model for this session",
     "/switch": "Switch model for this session (same as ⌥P); accepts fuzzy ids, provider/id, @role, :level, :speed",
@@ -5449,7 +5509,7 @@
     "/secrets": "Manage saved and session secrets (list, add, rm)",
     "/secrets list": "List saved and session-only secrets",
     "/secrets add": "Save a secret using hidden input",
-    "/secrets rm": "Remove a saved secret",
+    "/secrets rm": "Remove a saved secret, or a session-only one by its number",
     "/schedule": "Send a prompt later: after a duration, at a time, or when the rate limit resets",
     "/schedule list": "List scheduled prompts",
     "/schedule cancel": "Cancel a scheduled prompt",
@@ -5488,7 +5548,7 @@
     "/git": "Open the git UI (split diff viewer, staging, commit composer)",
     "/local": "Open a session local:// file in $EDITOR (picker when no name given)",
     "/hub": "Open the live Agent Hub (subagents, including finished ones)",
-    "/branch": "Rewind to a previous message in a new session, keeping this one unchanged",
+    "/branch": "Rewind to a previous message, keeping the old path as a branch",
     "/fork": "Fork this session, or open it in a multiplexer pane or window",
     "/fork pane": "Open the fork in a new terminal pane",
     "/fork window": "Open the fork in a new multiplexer window",
@@ -5540,6 +5600,20 @@
     "/cleanse": "Detect and fix project diagnostics with weighted parallel subagents",
     "/retry": "Retry the last failed agent turn",
     "/debug": "Open debug tools selector",
+    "/debug open-artifacts": "Open session artifacts in file manager",
+    "/debug performance": "Profile CPU, reproduce, then bundle",
+    "/debug work": "Open flamegraph of last 30s",
+    "/debug dump": "Create report bundle immediately",
+    "/debug memory": "Memory statistics + bundle",
+    "/debug logs": "Show last 50 log entries",
+    "/debug system": "Show environment details",
+    "/debug terminal": "Subprotocols, geometry, scrollback strategy",
+    "/debug protocols": "Styling, links, text sizing, graphics, notify",
+    "/debug request": "Follow the current request's phase, timing, retries and headers",
+    "/debug raw-sse": "Show live provider SSE frames",
+    "/debug remote-debugger": "Expose JavaScriptCore inspector socket (experimental)",
+    "/debug transcript": "Write visible TUI conversation to a temp txt",
+    "/debug clear-cache": "Remove saved tool outputs from sessions unused for 30 days",
     "/memory": "Inspect and operate memory maintenance",
     "/memory view": "Show current memory injection payload",
     "/memory stats": "Show memory backend statistics",
