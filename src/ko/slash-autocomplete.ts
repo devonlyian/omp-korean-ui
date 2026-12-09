@@ -1,7 +1,7 @@
 import type { AutocompleteItem } from "@oh-my-pi/pi-coding-agent/autocomplete/autocomplete";
 import type { AutocompleteProviderFactory } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/types";
 import { BUILTIN_SLASH_COMMAND_RESERVED_NAMES } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
-import { loadBundledCommands } from "@oh-my-pi/pi-coding-agent/task/commands";
+import { shippedCommandText } from "./shipped-commands";
 import { mapChanged } from "./display";
 import descriptions from "./slash-descriptions.json";
 
@@ -12,21 +12,15 @@ interface Suggestions {
 }
 
 const translations: Readonly<Record<string, string>> = descriptions;
-// omp also ships commands outside the builtin registry: embedded workflow commands such as /init,
-// and /autoresearch from the builtin autoresearch extension. A project command or another
-// extension may take the same name, so only the text omp ships with is translated.
-const bundledCommands: ReadonlyMap<string, string> = new Map(loadBundledCommands().map(command => [command.name, command.description]));
-const extensionCommand = "autoresearch";
-
+// omp also ships commands outside the builtin registry (/init, /autoresearch). A project command
+// or another extension may take the same name, so only the text omp ships with is translated.
 function shipped(name: string, description: string): boolean {
-  if (BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(name)) return true;
-  if (bundledCommands.has(name)) return bundledCommands.get(name) === description;
-  return name === extensionCommand && Object.hasOwn(translations, description);
+  return BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(name) || shippedCommandText().get(`/${name}`) === description;
 }
 
 const loopState = /^Loop: on \((?:(?<remaining>\d+) of (?<total>\d+) iterations? remaining|(?<duration>\d+) (?<unit>hour|minute|second)s? limit)?(?:, )?(?:(?<condition>until|while) (?<command>`.*`) succeeds)?\)$/u;
 const loopUnits: Readonly<Record<string, string>> = { hour: "시간", minute: "분", second: "초" };
-const loopToggle = "반복 모드 전환. 턴마다 프롬프트 재제출, 횟수·시간·--until/--while로 제한, $1로 일시 정지";
+const loopToggle = "매 턴 반복(횟수·시간·--until/--while), $1 일시 정지. 입력은 1회 지시, /loop <prompt> 교체, /loop 종료";
 
 const commandText: readonly (readonly [RegExp, string])[] = [
   // The pause key follows the symbol preset (⎋, Esc or a Nerd Font glyph).
@@ -81,15 +75,15 @@ function localize(suggestions: Suggestions | null, before: string): Suggestions 
   if (!suggestions || !slash) return suggestions;
   const [, command, argument] = slash;
   if (suggestions.prefix !== (argument ?? before)) return suggestions;
-  if (argument !== undefined && !BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(command!) && command !== extensionCommand) return suggestions;
+  if (argument !== undefined && !BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(command!) && !shippedCommandText().has(`/${command}`)) return suggestions;
 
   const items = mapChanged(suggestions.items, item => {
     if (!item.description) return item;
     if (argument !== undefined) {
       // Builtin subcommands complete to "name "; /autoresearch completes its bare arguments.
-      if (command === extensionCommand) {
-        if (item.value !== item.label || !Object.hasOwn(translations, item.description)) return item;
-        return { ...item, description: translations[item.description]! };
+      if (!BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(command!)) {
+        if (item.value !== item.label || shippedCommandText().get(`/${command} ${item.label}`) !== item.description) return item;
+        return Object.hasOwn(translations, item.description) ? { ...item, description: translations[item.description]! } : item;
       }
       if (item.value !== `${item.label} `) return item;
       if (command === "effort" && item.description.endsWith(" (current)")) {

@@ -225,10 +225,10 @@
   },
   "mnemopi.scoping": {
     "label": "Mnemopi 저장소 범위",
-    "description": "global은 저장소를 공유합니다. per-project는 작업 디렉터리별로 저장소를 분리합니다. per-project-tagged는 프로젝트 저장소에 쓰고 공유 메모리도 검색합니다.",
+    "description": "global은 저장소를 공유합니다. per-project는 작업 디렉터리의 절대 경로별로 분리합니다. per-project-tagged는 경로별로 저장하고 공유 메모리도 검색합니다.",
     "options": {
       "global": { "label": "전체 공유", "detail": "모든 프로젝트가 단일 저장소 공유" },
-      "per-project": { "label": "프로젝트별", "detail": "cwd 경로의 마지막 요소별 저장소" },
+      "per-project": { "label": "프로젝트별", "detail": "cwd의 절대 경로별 저장소" },
       "per-project-tagged": { "label": "프로젝트별(태그)", "detail": "프로젝트별 저장, 공유 메모리도 검색" }
     }
   },
@@ -246,7 +246,7 @@
   },
   "mnemopi.recallRelevance": {
     "label": "Mnemopi 검색 관련성 판단",
-    "description": "자동으로 검색한 메모리를 컨텍스트에 넣기 전에 각 항목이 작업과 관련 있는지 판정 모델에 묻습니다.",
+    "description": "자동 검색한 메모리는 판정 모델로 관련성을 확인한 뒤 컨텍스트에 추가합니다. 기기 내 판정 모델이 제한 시간 내 판단하지 못한 후보는 제외합니다.",
     "options": {
       "auto": { "label": "자동", "detail": "네이티브 판정 모델일 때만 필터링" },
       "on": { "label": "켬", "detail": "지정된 판정 모델로 항상 필터링" },
@@ -291,7 +291,7 @@
   },
   "mnemopi.embeddingInputType": {
     "label": "Mnemopi 임베딩 입력 유형",
-    "description": "임베딩 API 요청에 input_type을 보냅니다. 검색 쿼리에는 query, 저장된 메모리에는 passage를 사용합니다. NVIDIA NIM 비대칭 임베딩 모델에 필요합니다."
+    "description": "임베딩 API에 input_type(검색 query, 저장 메모리 passage)을 보냅니다. NVIDIA NIM 비대칭 임베딩에 필요합니다."
   },
   "mnemopi.llmMode": {
     "label": "Mnemopi LLM 모드",
@@ -423,7 +423,7 @@
   },
   "edit.mode": {
     "label": "편집 모드",
-    "description": "편집 도구의 변형(replace, patch, hashline, apply_patch 등)을 선택합니다. magic은 설명으로 받은 변경 사항을 빠른 모델이 작성합니다. none은 편집 도구를 제거하되 bash는 계속 사용할 수 있게 합니다.",
+    "description": "편집 모드(replace, patch, hashline, apply_patch)를 정합니다. magic은 빠른 모델이 설명대로 편집합니다. none은 편집 도구를 끄고 bash는 유지합니다.",
     "options": {
       "apply_patch": { "label": "패치 적용(apply_patch)" },
       "hashline": { "label": "해시 줄 번호(hashline)" },
@@ -617,12 +617,12 @@
   },
   "worktree.onExit": {
     "label": "종료 시 작업 트리",
-    "description": "omp를 시작할 때 또는 시작한 뒤 `/wt`로 만든 작업 트리의 종료 시 처리 방식을 정합니다.",
+    "description": "omp 시작 시 또는 `/wt`로 만든 작업 트리의 종료 시 처리 방식입니다. 강제 제거 시 분리된 HEAD에서만 도달할 수 있는 커밋·미커밋 변경·Git 무시 파일이 사라집니다. 브랜치 커밋은 남습니다.",
     "options": {
       "keep": { "label": "유지", "detail": "작업 트리 유지" },
       "ask": { "label": "묻기", "detail": "종료 시 제거 여부 확인" },
-      "remove": { "label": "변경 없으면 제거", "detail": "변경·새 커밋 시 묻기, 무시 파일도 삭제" },
-      "force": { "label": "강제 제거(확인 없음)", "detail": "미커밋·무시 파일·분리 HEAD의 커밋 유실" }
+      "remove": { "label": "변경 없으면 제거", "detail": "미커밋·새 커밋 시 확인, 무시 파일 삭제" },
+      "force": { "label": "강제 제거(확인 없음)", "detail": "변경 사항이 있어도 확인 없이 제거" }
     }
   },
   "task.isolation.apply": {
@@ -673,7 +673,7 @@
   },
   "task.batch": {
     "label": "일괄 task 호출",
-    "description": "task가 필수 공유 context와 tasks[]를 받아 항목별 서브에이전트를 실행합니다. async.enabled=true면 각각 백그라운드로, 아니면 결과를 합쳐 반환합니다. 끄면 단일 생성 형식입니다."
+    "description": "task는 필수 공유 context와 tasks[]를 받습니다. 항목별 격리·agent(기본값: 세션 생성 정책의 agent)를 정합니다. async.enabled=true면 각각 백그라운드, 아니면 결과를 합칩니다. 끄면 단일 생성입니다."
   },
   "task.steps": {
     "label": "순차 작업 단계",
@@ -841,7 +841,7 @@
     "label": "제목 생성 방식",
     "description": "제목이 없는 세션의 이름을 사용자 메시지에서 만드는 방식을 정합니다. 기본값인 별도 턴은 세션 모델의 프롬프트 캐시를 재사용합니다.",
     "options": {
-      "fork": { "label": "별도 턴", "detail": "세션 모델의 별도 턴, 카드 아이콘" },
+      "fork": { "label": "포크", "detail": "세션 모델의 별도 턴, 카드 아이콘" },
       "tiny": { "label": "제목 모델", "detail": "title 모델로 카드 없는 일반 제목 생성" }
     }
   },

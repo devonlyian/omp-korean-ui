@@ -468,7 +468,7 @@
   },
   "computer.takeover": {
     "label": "창 입력 제어권",
-    "description": "백그라운드 대신 실제 포인터·키보드로 창에 입력할 조건입니다. Escape로 중단합니다. ‘거부’는 명시적 제어권 요청, 창 전면 이동·활성화, 데스크톱 입력, macOS 메뉴도 차단합니다.",
+    "description": "실제 포인터·키보드를 쓸 조건입니다(Escape로 중단). 호출 때만 대상 창을 앞에 두고 사용자 앱에 포커스를 돌려줍니다(macOS는 입력 중에도). ‘거부’는 제어권 요청·창 전면화·활성화·데스크톱 입력·macOS 메뉴도 막습니다.",
     "options": {
       "fallback": {
         "label": "백그라운드 우선",
@@ -646,7 +646,7 @@
   },
   "ssh.multiplexing": {
     "label": "SSH 연결 공유",
-    "description": "ssh:// 읽기·쓰기·확인에 호스트별 OpenSSH ControlMaster 연결을 공유합니다. 끄면 ControlMaster/ControlPath/ControlPersist 옵션 없이 ssh_config나 ssh 래퍼 설정을 따르고 호출마다 연결합니다."
+    "description": "ssh:// 읽기·쓰기·확인에 호스트별 OpenSSH ControlMaster를 공유합니다. 끄면 ControlMaster/ControlPath/ControlPersist 없이 ssh_config나 ssh 래퍼로 매번 연결합니다."
   },
   "tools.commands": {
     "label": "도구 명령",
@@ -704,7 +704,7 @@
   },
   "bash.gitGuard": {
     "label": "Git 보호",
-    "description": "기본 체크아웃에서 공유 작업 삭제·이동을 막되, 진행 중 작업의 계속·중단과 rebase/merge 충돌 해결은 허용합니다. 비 bare 연결 작업 트리는 reset/checkout/switch/restore로 버릴 미커밋 변경을 먼저 저장합니다."
+    "description": "기본 체크아웃은 merge/rebase/pull/cherry-pick/revert, clean(모의 제외), stash, commit --amend, reset --hard, checkout/switch/restore를 막습니다. 연결 작업 트리는 허용하고 reset·전환·복원 전 버릴 변경을 백업합니다."
   },
   "bash.patterns": {
     "label": "Bash 승인 패턴",
@@ -825,7 +825,7 @@
   },
   "browser.relay": {
     "label": "브라우저 릴레이",
-    "description": "omp 릴레이로 Chrome 탭을 제어합니다(`omp browser-relay install`). CDP보다 우선합니다. PI_BROWSER_RELAY=0/1/only로 끔/켬/전용을 지정합니다. 서브에이전트는 전용이거나 app: \"relay\"일 때만 씁니다."
+    "description": "Chrome 실행 중 네이티브 호스트가 릴레이를 제공합니다(`omp browser-relay install`). CDP보다 우선하며 PI_BROWSER_RELAY=0(끔)·1(켬)·only(전용)로 지정합니다. 서브에이전트는 전용 또는 app: \"relay\"일 때만 씁니다."
   },
   "browser.relayUrl": {
     "label": "브라우저 릴레이 URL",
