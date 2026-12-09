@@ -28,6 +28,10 @@ function textRuns(value: unknown, translate: (source: string) => string): unknow
 }
 
 export function exact(entries: Readonly<Record<string, string>>): Translate {
-  return value => textRuns(value, source => Object.hasOwn(entries, source) ? entries[source]! : source);
+  return rewrite(source => Object.hasOwn(entries, source) ? entries[source]! : source);
+}
+
+export function rewrite(translate: (source: string) => string): Translate {
+  return value => textRuns(value, translate);
 }
 

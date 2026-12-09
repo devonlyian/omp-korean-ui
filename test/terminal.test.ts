@@ -95,17 +95,17 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
 
     const closeMouseSearch = output.length;
     terminal.write("\x1b");
-    await waitFor("Type to search", closeMouseSearch);
+    await waitFor("입력해 검색", closeMouseSearch);
     const description = output.length;
     terminal.write("\x1b[200~snapcompact.systemPrompt\x1b[201~");
     await waitFor("적용되지 않습니다.", description);
 
     const closeDescriptionSearch = output.length;
     terminal.write("\x1b");
-    await waitFor("Type to search", closeDescriptionSearch);
+    await waitFor("입력해 검색", closeDescriptionSearch);
     const backends = output.length;
     terminal.write("\x1b[200~images.urls.backends\x1b[201~");
-    await waitFor("1 match", backends);
+    await waitFor("1건", backends);
     terminal.write("\r\x1b[F");
     await waitFor("Cloudflare 이름 지정 터널", backends);
   } finally {

@@ -2,9 +2,10 @@ import type { AnyUiMetadata, SubmenuOption } from "@oh-my-pi/pi-coding-agent/con
 import type { UiNode } from "@oh-my-pi/pi-tui/node";
 import { computed } from "@oh-my-pi/pi-tui";
 import { definePainter, defineRolePainter, type Painter, painterFor, rolePainterRegistrations } from "@oh-my-pi/pi-tui/term/paint";
+import { truncate, visibleWidth } from "@oh-my-pi/pi-tui/text/width";
 import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
 import type { TspPrefsControl, TspPrefsProps, TspPrefsRow, TspPrefsSection } from "@oh-my-pi/pi-wire";
-import { exact, mapChanged, type Translate } from "./display";
+import { exact, mapChanged, rewrite, type Translate } from "./display";
 import appearance from "./settings-appearance.json";
 import models from "./settings-models.json";
 import tools from "./settings-tools.json";
@@ -191,10 +192,18 @@ function localizeSections(value: unknown): unknown {
 
 const prefs = { title: exact({ "omp settings": "omp 설정" }), pages: localizePages, sections: localizeSections, lead };
 const search = { placeholder: exact({ "Search settings": "설정 검색" }) };
-const composerPrompt = { placeholder: exact({ "Ask anything, edit files, run tools": "무엇이든 질문하거나 파일을 편집하고 도구를 실행하세요" }) };
+// The preview composer is one line wide in a terminal, so its prompt stays within the English width.
+const previewPrompt = "무엇이든 묻고, 파일 편집·도구 실행";
+const englishPrompt = "Ask anything, edit files, run tools";
+const composerPrompt = { placeholder: exact({ [englishPrompt]: previewPrompt }) };
 const previewCaption = { spans: exact({ "Preview:": "미리보기:" }) };
 const sampleLoading = { label: exact({ "rendering sample…": "예시 렌더링 중…" }) };
-const sampleFailure = { spans: exact({ "(sample render failed)": "예시 렌더링 실패" }) };
+const sampleCaption = /^Sample \(zoomed\) · (.+) · full frame (\d+)×(\d+) cells ≈ (\S+) chars ≈ (\S+) tokens$/u;
+const sampleText = {
+  spans: rewrite(text => text === "(sample render failed)"
+    ? "예시 렌더링 실패"
+    : text.replace(sampleCaption, "예시(확대) · $1 · 전체 프레임 $2×$3칸 ≈ $4자 ≈ $5 토큰")),
+};
 
 function isSettingsWindow(node: UiNode): boolean {
   if (node.kind !== "prefs") return false;
@@ -219,7 +228,7 @@ export function projectSettingsFields(fields: Fields, path: readonly UiNode[]): 
     else if (leaf.kind === "text" && parent?.children()[0] === leaf) copy = previewCaption;
   } else if (parentRole === "omp.preview.snapcompact-shape") {
     if (leaf.kind === "spinner") copy = sampleLoading;
-    else if (leaf.kind === "text") copy = sampleFailure;
+    else if (leaf.kind === "text") copy = sampleText;
   }
   if (!copy) return fields;
   return projectFields(fields, copy);
@@ -249,9 +258,54 @@ export function localizeTerminalSettings(root: UiNode): void {
   terminalWindows.add(window);
 }
 
-// The terminal painters draw these captions themselves rather than reading them from a node,
-// so the window's projected props never carry them: translate them as the painter styles them.
-const paintedText: Readonly<Record<string, string>> = { "Preview:": "미리보기:" };
+// The terminal painters draw these themselves rather than reading them from a node, so the
+// window's projected props never carry them: translate them as the painter styles them.
+const paintedCopy: Readonly<Record<string, string>> = {
+  "Preview:": "미리보기:",
+  "No matching settings": "일치하는 설정 없음",
+  "No settings available": "설정 없음",
+  "No matches": "일치 항목 없음",
+  "rendering sample…": "예시 렌더링 중…",
+  "(sample render failed)": "예시 렌더링 실패",
+  "(graphic sample needs a Kitty-graphics terminal)": "(그래픽 예시는 Kitty 그래픽 터미널에서 표시)",
+};
+// Footer and editor hints join these phrases with " · "; the key caps in front follow the theme.
+const hintPhrases: readonly (readonly [RegExp, string])[] = [
+  [/^Type to search$/u, "입력해 검색"],
+  [/^Clear field to unset$/u, "비우면 설정 해제"],
+  [/^drag selected items to reorder$/u, "선택 항목을 끌어 순서 변경"],
+  [/^1-9 place$/u, "1-9 위치 지정"],
+  [/^(\S+) to change$/u, "$1 변경"],
+  [/^(\S+) to jump sections$/u, "$1 섹션 이동"],
+  [/^(\S+) to switch tabs$/u, "$1 탭 전환"],
+  [/^(\S+) to jump tabs$/u, "$1 탭 이동"],
+  [/^(\S+) to exit search$/u, "$1 검색 종료"],
+  [/^(\S+) to settings$/u, "$1 설정 목록으로"],
+  [/^(\S+) to close$/u, "$1 닫기"],
+  [/^(\S+) to select$/u, "$1 선택"],
+  [/^(\S+) to go back$/u, "$1 뒤로"],
+  [/^(\S+) to save$/u, "$1 저장"],
+  [/^(\S+) to cancel$/u, "$1 취소"],
+  [/^(\S+) to toggle$/u, "$1 전환"],
+  [/^(\S+) move$/u, "$1 이동"],
+];
+const matchCount = /^(\d+) match(?:es)?$/u;
+
+function paintedText(text: string): string {
+  const body = text.trimStart();
+  const lead = text.slice(0, text.length - body.length);
+  if (Object.hasOwn(paintedCopy, body)) return lead + paintedCopy[body];
+  // The search banner sizes its field by the English count, so the Korean must not be wider.
+  if (matchCount.test(body)) return lead + body.replace(matchCount, "$1건");
+  const parts: string[] = [];
+  for (const part of body.split(" · ")) {
+    const rule = hintPhrases.find(([pattern]) => pattern.test(part));
+    if (!rule) return text;
+    parts.push(part.replace(rule[0], rule[1]));
+  }
+  return lead + parts.join(" · ").replaceAll("Click", "클릭");
+}
+
 const paintedThemes = new WeakMap<Theme, Theme>();
 
 function paintedTheme(theme: Theme): Theme {
@@ -265,7 +319,7 @@ function paintedTheme(theme: Theme): Theme {
       const value: unknown = Reflect.get(target, key, target);
       if (typeof value !== "function") return value;
       const method = key === "fg" || key === "style"
-        ? (name: string | undefined, text: string) => value.call(target, name, Object.hasOwn(paintedText, text) ? paintedText[text] : text)
+        ? (name: string | undefined, text: string) => value.call(target, name, paintedText(text))
         : value.bind(target);
       methods.set(key, method);
       return method;
@@ -275,25 +329,90 @@ function paintedTheme(theme: Theme): Theme {
   return localized;
 }
 
-function localizePainter(painter: Painter, owns: (node: UiNode) => boolean): Painter {
-  return (node, cx) => painter(node, owns(node) ? Object.create(cx, { theme: { get: () => paintedTheme(cx.theme) } }) : cx);
+// Node methods read private state, so a projected node keeps them bound to the real one.
+function projectNode(node: UiNode, key: PropertyKey, value: () => unknown): UiNode {
+  return new Proxy(node, {
+    get(target, name) {
+      if (name === key) return value;
+      const member: unknown = Reflect.get(target, name, target);
+      return typeof member === "function" ? member.bind(target) : member;
+    },
+  });
 }
 
-// The settings window's own caption, and the composer-shape preview it shows while that row is open.
+// The snapcompact preview paints its first child's text as the caption.
+function captionedNode(node: UiNode): UiNode {
+  return projectNode(node, "children", () => {
+    const [caption, ...rest] = node.children();
+    if (!caption) return rest;
+    return [projectNode(caption, "props", () => projectFields(caption.props() as Fields, sampleText)), ...rest];
+  });
+}
+
+// The composer-shape preview cuts the prompt to the row with the theme's ellipsis; the Korean
+// prompt takes the same cells so the row keeps its frame.
+function translatePrompt(rows: readonly string[], theme: Theme): readonly string[] {
+  const ellipsis = theme.symbols.ellipsis;
+  return mapChanged(rows, row => {
+    const at = row.indexOf(englishPrompt.slice(0, 3));
+    if (at === -1) return row;
+    let shown = 0;
+    while (shown < englishPrompt.length && row[at + shown] === englishPrompt[shown]) shown++;
+    const cut = shown < englishPrompt.length;
+    if (shown < 3 || (cut && !row.startsWith(ellipsis, at + shown))) return row;
+    const cells = shown + (cut ? visibleWidth(ellipsis) : 0);
+    const prompt = visibleWidth(previewPrompt) <= cells
+      ? previewPrompt + " ".repeat(cells - visibleWidth(previewPrompt))
+      : truncate(previewPrompt, cells, ellipsis);
+    return row.slice(0, at) + prompt + row.slice(at + shown + (cut ? ellipsis.length : 0));
+  });
+}
+
+function localizePainter(
+  painter: Painter,
+  owns: (node: UiNode) => boolean,
+  node: (node: UiNode) => UiNode = target => target,
+  rows?: (rows: readonly string[], theme: Theme) => readonly string[],
+): Painter {
+  return (target, cx) => {
+    if (!owns(target)) return painter(target, cx);
+    const block = painter(node(target), Object.create(cx, { theme: { get: () => paintedTheme(cx.theme) } }));
+    const next = rows?.(block.rows, cx.theme) ?? block.rows;
+    return next === block.rows ? block : { ...block, rows: next };
+  };
+}
+
+// The settings window, and the previews its composer-shape and snapcompact-shape rows open.
 const composerShapeRole = "omp.preview.composer-shape";
+const snapcompactShapeRole = "omp.preview.snapcompact-shape";
 const painted = (kind: UiNode["kind"], role?: string) =>
   painterFor({ kind, props: () => (role ? { role } : {}) } as unknown as UiNode);
 
 export function localizeTerminalPainters(): () => void {
+  const restores: (() => void)[] = [];
   const prefs = painted("prefs");
-  const shape = rolePainterRegistrations().has(`col|${composerShapeRole}`) ? painted("col", composerShapeRole) : undefined;
-  const localizedPrefs = prefs && localizePainter(prefs, node => terminalWindows.has(node));
-  const localizedShape = shape && localizePainter(shape, () => true);
-  if (localizedPrefs) definePainter("prefs", localizedPrefs);
-  if (localizedShape) defineRolePainter("col", composerShapeRole, localizedShape);
+  if (prefs) {
+    const localized = localizePainter(prefs, node => terminalWindows.has(node));
+    definePainter("prefs", localized);
+    restores.push(() => {
+      if (painted("prefs") === localized) definePainter("prefs", prefs);
+    });
+  }
+  const previews = [
+    [composerShapeRole, undefined, translatePrompt],
+    [snapcompactShapeRole, captionedNode, undefined],
+  ] as const;
+  for (const [role, node, rows] of previews) {
+    if (!rolePainterRegistrations().has(`col|${role}`)) continue;
+    const original = painted("col", role)!;
+    const localized = localizePainter(original, () => true, node, rows);
+    defineRolePainter("col", role, localized);
+    restores.push(() => {
+      if (painted("col", role) === localized) defineRolePainter("col", role, original);
+    });
+  }
   return () => {
-    if (prefs && painted("prefs") === localizedPrefs) definePainter("prefs", prefs);
-    if (shape && painted("col", composerShapeRole) === localizedShape) defineRolePainter("col", composerShapeRole, shape);
+    for (const restore of restores) restore();
   };
 }
 
