@@ -208,44 +208,58 @@ const sampleText = {
     : text.replace(sampleCaption, "예시(확대) · $1 · 프레임 $2×$3칸 ≈ $4자 ≈ $5토큰")),
 };
 
-// Footer and editor hints join these phrases with " · "; the key caps in front follow the theme
-// and may hold a modifier glyph and a key. The third column fits an 80-column footer of long caps.
-const keys = String.raw`(\S+(?: \S+){0,2})`;
-const hintPhrases: readonly (readonly [RegExp, string, string?])[] = [
-  [/^Type to search$/u, "입력해 검색"],
-  [/^Clear field to unset$/u, "비우면 설정 해제"],
-  [/^drag selected items to reorder$/u, "선택 항목을 끌어 순서 변경"],
-  [/^1-9 place$/u, "1-9 위치 지정"],
-  [new RegExp(`^${keys} to change$`, "u"), "$1 변경"],
-  [new RegExp(`^${keys} to jump sections$`, "u"), "$1 섹션 이동", "$1 섹션"],
-  [new RegExp(`^${keys} to switch tabs$`, "u"), "$1 탭 전환", "$1 탭"],
-  [new RegExp(`^${keys} to jump tabs$`, "u"), "$1 탭 이동"],
-  [new RegExp(`^${keys} to exit search$`, "u"), "$1 검색 종료"],
-  [new RegExp(`^${keys} to settings$`, "u"), "$1 설정 목록으로"],
-  [new RegExp(`^${keys} to close$`, "u"), "$1 닫기"],
-  [new RegExp(`^${keys} to select$`, "u"), "$1 선택"],
-  [new RegExp(`^${keys} to go back$`, "u"), "$1 뒤로"],
-  [new RegExp(`^${keys} to save$`, "u"), "$1 저장"],
-  [new RegExp(`^${keys} to cancel$`, "u"), "$1 취소"],
-  [new RegExp(`^${keys} to toggle$`, "u"), "$1 전환"],
-  [new RegExp(`^${keys} to edit provider$`, "u"), "$1 공급자 편집"],
-  [new RegExp(`^${keys} move$`, "u"), "$1 이동"],
+// Footer and editor hints join "<keys> <phrase>" parts with " · ". The key caps follow the theme
+// and may hold a modifier glyph and a key; Tern frames carry them as icon spans of their own,
+// which leaves bare phrases in the spans between. The third column fits an 80-column footer of
+// long key caps.
+const hintPhrases: readonly (readonly [string, string, string?])[] = [
+  ["Type to search", "입력해 검색"],
+  ["Clear field to unset", "비우면 설정 해제"],
+  ["drag selected items to reorder", "선택 항목을 끌어 순서 변경"],
+  ["1-9 place", "1-9 위치 지정"],
+  ["to change", "변경"],
+  ["to jump sections", "섹션 이동", "섹션"],
+  ["to switch tabs", "탭 전환", "탭"],
+  ["to jump tabs", "탭 이동"],
+  ["to exit search", "검색 종료"],
+  ["to settings", "설정 목록으로"],
+  ["to close", "닫기"],
+  ["to select", "선택"],
+  ["to go back", "뒤로"],
+  ["to save", "저장"],
+  ["to cancel", "취소"],
+  ["to toggle", "전환"],
+  ["to edit provider", "공급자 편집"],
+  ["move", "이동"],
 ];
+const hintRules = hintPhrases.map(([english, korean, compact]) =>
+  [new RegExp(String.raw`^(?:(\S+(?: \S+){0,2}) )?${english}$`, "u"), korean, compact ?? korean] as const);
 
 function translateHint(text: string, room = Number.POSITIVE_INFINITY): string | undefined {
-  const body = text.trimStart();
-  const lead = text.slice(0, text.length - body.length);
   const full: string[] = [];
   const compact: string[] = [];
-  for (const part of body.split(" · ")) {
-    const rule = hintPhrases.find(([pattern]) => pattern.test(part));
-    if (!rule) return undefined;
-    full.push(part.replace(rule[0], rule[1]));
-    compact.push(part.replace(rule[0], rule[2] ?? rule[1]));
+  let phrases = 0;
+  // Odd pieces are the separators; a span cut between key caps may start or end with one.
+  for (const [index, piece] of text.split(/(\s*·\s*)/u).entries()) {
+    const core = piece.trim();
+    const rule = index % 2 === 1 || core === "" ? undefined : hintRules.find(([pattern]) => pattern.test(core));
+    if (index % 2 === 0 && core !== "" && !rule) return undefined;
+    if (!rule) {
+      full.push(piece);
+      compact.push(piece);
+      continue;
+    }
+    phrases++;
+    const at = piece.indexOf(core);
+    const render = (korean: string) => piece.slice(0, at)
+      + core.replace(rule[0], (_match, keys?: string) => (keys ? `${keys.replaceAll("Click", "클릭")} ${korean}` : korean))
+      + piece.slice(at + core.length);
+    full.push(render(rule[1]));
+    compact.push(render(rule[2]));
   }
-  const hint = (parts: string[]) => lead + parts.join(" · ").replaceAll("Click", "클릭");
-  const wide = hint(full);
-  return visibleWidth(wide) <= room ? wide : hint(compact);
+  if (phrases === 0) return undefined;
+  const wide = full.join("");
+  return visibleWidth(wide) <= room ? wide : compact.join("");
 }
 
 // The provider-limits editor the window shows for `providers.maxInFlightRequests`.
