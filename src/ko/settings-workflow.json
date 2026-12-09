@@ -1,7 +1,7 @@
 {
   "workspace.additionalDirectories": {
     "label": "추가 작업 공간 디렉터리",
-    "description": "모든 세션에 작업 공간 루트로 추가할 디렉터리입니다. /add-dir과 /remove-dir로 실행 중에 관리합니다. 상대 경로는 현재 작업 디렉터리(cwd)를 기준으로 해석하며, 절대 경로 사용을 권장합니다. 에이전트에게 이 루트를 알리고 read, grep, glob으로 접근할 수 있게 합니다."
+    "description": "모든 세션의 추가 작업 공간 루트입니다. /add-dir 및 /remove-dir로 실행 중에 관리합니다. 상대 경로는 현재 작업 디렉터리(cwd) 기준이며 절대 경로를 권장합니다. 에이전트는 read, grep, glob으로 접근합니다."
   },
   "contextFiles.extra": {
     "label": "추가 컨텍스트 파일",
@@ -143,11 +143,11 @@
   },
   "snapcompact.toolResults": {
     "label": "Snapcompact 도구 결과",
-    "description": "실험적 기능입니다. 최신 결과를 포함한 대용량 도구 결과를 고밀도 PNG 이미지로 렌더링합니다. 비전 모델에서만 사용하며, 누적된 검색 결과와 명령 출력의 토큰을 절약합니다. 모델이 이미지를 보고 정확하게 편집할 수 있다고 알려진 경우를 제외하면 파일 읽기 결과는 텍스트로 유지합니다."
+    "description": "실험적 기능으로, 비전 모델에서 최신 항목을 포함한 대용량 도구 결과를 고밀도 PNG 이미지로 변환합니다. 모델이 이미지로 정확히 편집할 수 있다고 알려진 경우 외에는 읽기 결과를 텍스트로 유지합니다."
   },
   "tools.format": {
     "label": "도구 호출 모드",
-    "description": "모델에 도구를 제공하는 형식을 정합니다. 자동은 공급자 네이티브 도구 호출을 사용하며, 선택한 모델이 이를 지원하지 않는다고 표시된 경우 GLM 전용 형식으로 대체합니다. ‘공급자 네이티브’를 선택하면 해당 호출 형식을 강제하며, 그 밖의 값은 각각 지정된 전용 형식을 강제합니다.",
+    "description": "모델의 도구 호출 형식입니다. 자동은 공급자 네이티브 호출을 쓰되, 미지원으로 표시된 모델에는 GLM 전용 형식을 사용합니다. ‘공급자 네이티브’는 네이티브를, 나머지는 지정한 전용 형식을 강제합니다.",
     "options": {
       "auto": { "label": "자동", "detail": "네이티브 우선, 미지원 모델은 GLM" },
       "native": { "label": "공급자 네이티브", "detail": "공급자 네이티브 도구 호출 강제" },
@@ -537,11 +537,11 @@
   },
   "lsp.shared": {
     "label": "언어 서버 공유",
-    "description": "프로젝트별 데몬을 통해 언어 서버를 시작하며, 연결마다 전용 서버를 할당합니다. 같은 프로젝트의 다른 omp가 실행 중이면 사용이 끝난 서버를 계속 실행해 다음 연결에서 재사용합니다. 공유할 수 없으면 개별 서버를 사용합니다."
+    "description": "프로젝트별 데몬이 연결마다 언어 서버를 할당합니다. 같은 프로젝트의 다른 omp가 실행 중이면 반환된 서버를 다음 연결에 재사용합니다. 기능을 끄거나 공유할 수 없으면 개별 서버를 시작합니다."
   },
   "lsp.projectConfig": {
     "label": "프로젝트 LSP 설정",
-    "description": "프로젝트에서 언어 서버 정의를 불러옵니다. 작업 디렉터리의 lsp.json과 .lsp.*, .omp/와 .claude/ 등 프로젝트 설정 디렉터리의 lsp.*, 프로젝트 범위 플러그인이 대상입니다. 끄면 사용자 수준 설정만 적용합니다. 프로젝트 설정에서는 바꿀 수 없습니다."
+    "description": "작업 디렉터리의 lsp.json과 .lsp.*, .omp/·.claude/ 등의 lsp.*, 프로젝트 플러그인에서 언어 서버 정의를 불러옵니다. 끄면 사용자 설정만 적용합니다. 프로젝트 설정에서는 바꿀 수 없습니다."
   },
   "lsp.localBinaries": {
     "label": "프로젝트 로컬 LSP 바이너리",
@@ -549,7 +549,7 @@
   },
   "lsp.workspaceDiagnostics": {
     "label": "작업 공간 진단",
-    "description": "file을 \"*\"로 지정한 lsp diagnostics가 프로젝트 검사기(cargo check, npx tsc --noEmit, go build, pyright)를 실행하도록 허용합니다. 이 검사기는 프로젝트가 제어하는 코드와 설정을 실행합니다. 프로젝트 설정에서는 바꿀 수 없습니다."
+    "description": "file이 \"*\"인 lsp diagnostics에 프로젝트 검사기(cargo check, npx tsc --noEmit, go build, pyright) 실행을 허용합니다. 프로젝트가 제어하는 코드·설정이 실행됩니다. 프로젝트 설정으로 바꿀 수 없습니다."
   },
   "lsp.formatOnWrite": {
     "label": "쓰기 후 코드 서식 지정",
@@ -569,7 +569,7 @@
   },
   "lsp.requestTimeout": {
     "label": "언어 서버 요청 시간 제한",
-    "description": "에이전트가 시간 제한을 지정하지 않았을 때 언어 서버의 진단·호버 등 응답을 기다리는 시간(초)입니다. 편집 후 진단이 늦으면 최소 이 시간만큼 기다립니다. 서버를 새로 시작할 때 응답이 느리면 값을 높입니다. lsp 도구의 timeout 인수로 호출마다 시간을 늘리거나 줄일 수 있습니다.",
+    "description": "언어 서버 진단·호버 등의 기본 대기 시간(초)입니다. 편집 후 진단이 늦으면 최소 이 시간만큼 기다립니다. 호출마다 lsp의 timeout 인수로 시간을 바꿀 수 있습니다.",
     "options": {
       "10": { "label": "10초", "detail": "기본값입니다." },
       "20": { "label": "20초" },
@@ -600,7 +600,7 @@
   },
   "worktree.clone": {
     "label": "체크아웃을 새 작업 트리에 복제",
-    "description": "`github pr_checkout` 또는 bash의 `git worktree add`로 만든 작업 트리는 현재 체크아웃의 쓰기 시 복사(copy-on-write) 복제본으로 시작합니다. Git이 무시하는 빌드 아티팩트(node_modules, target)와 비밀 정보(.env 파일, 서명 키 등)도 함께 가져옵니다. 파일 시스템이 복제를 지원하지 않으면 일반 체크아웃을 사용합니다."
+    "description": "`github pr_checkout`나 bash의 `git worktree add`는 현재 체크아웃을 쓰기 시 복사합니다. Git이 무시하는 node_modules, target 및 비밀 정보(.env, 서명 키)도 복제합니다. 복제 불가 시 일반 체크아웃을 사용합니다."
   },
   "worktree.cleanSource": {
     "label": "/wt 실행 시 원래 체크아웃 정리",
@@ -631,7 +631,7 @@
   },
   "ovnfs.path": {
     "label": "ovnfs 실행 파일",
-    "description": "ovnfs 실행 파일을 지정합니다. 비워 두면 PATH에서 `ovnfs`를 찾습니다. 사용 가능하면 별도 복사본마다 ovnfs 체크아웃을 사용합니다. 이는 폴더 크기와 관계없이 약 1초 만에 준비되는 쓰기 시 복사 방식의 뷰입니다. 시스템 프롬프트는 에이전트에 git 작업 트리나 일반 복사본 대신 체크아웃을 열도록 안내합니다. `isolation.backend`가 자동이면 허용된 격리 서브에이전트를 네이티브 복제본 대신 체크아웃에서 실행하고, `/wt`는 연결된 작업 트리 대신 체크아웃으로 세션을 옮깁니다."
+    "description": "ovnfs 실행 파일입니다. 비우면 PATH에서 `ovnfs`를 찾습니다. 있으면 git 작업 트리나 복사 대신 ovnfs 체크아웃을 씁니다. `isolation.backend`가 자동이면 격리 서브에이전트와 `/wt`에도 적용합니다."
   },
   "task.isolation.merge": {
     "label": "격리 작업 병합 전략",
@@ -651,7 +651,7 @@
   },
   "worktree.base": {
     "label": "작업 트리 기본 디렉터리",
-    "description": "에이전트가 관리하는 작업 트리의 기본 디렉터리입니다(격리 작업, `github` PR 체크아웃, `omp worktree` 정리 대상). 절대 경로 또는 ~ 기준 경로만 사용하며, 상대 경로는 무시합니다. 비워 두면 ~/.omp/wt를 사용하며, 환경 변수 OMP_WORKTREE_DIR가 이 설정보다 우선합니다."
+    "description": "에이전트 작업 트리(`github` PR, 격리, `omp worktree` 정리)의 기본 디렉터리입니다. 절대 경로 또는 ~ 기준 경로만 허용합니다. 비우면 ~/.omp/wt를 사용합니다. OMP_WORKTREE_DIR가 우선합니다."
   },
   "task.eager": {
     "label": "작업 위임 권장",
@@ -673,19 +673,19 @@
   },
   "task.batch": {
     "label": "일괄 task 호출",
-    "description": "task 도구를 일괄 호출 형식으로 전환합니다. 한 번의 호출에 { context, tasks[] }를 전달하며, 항목마다 서브에이전트 하나를 실행합니다. 각 항목의 agent와 격리 여부는 선택 사항이며, agent의 기본값은 세션 생성 정책의 에이전트입니다. 필수 공유 context는 모든 작업 지시 앞에 붙입니다. async.enabled=true이면 각 서브에이전트를 독립 백그라운드 에이전트로 실행하며, 일반 에이전트와 같은 유휴 상태 및 디스크 보관 정책을 따릅니다. 그 외에는 결과를 합칠 때까지 호출이 대기합니다. 끄면 중첩 구조 없는 단일 생성 스키마로 돌아갑니다."
+    "description": "task가 필수 공유 context와 tasks[]를 받아 항목별 서브에이전트를 실행합니다. async.enabled=true면 각각 백그라운드로, 아니면 결과를 합쳐 반환합니다. 끄면 단일 생성 형식입니다."
   },
   "task.steps": {
     "label": "순차 작업 단계",
-    "description": "서브에이전트를 만들 때 단일 `task` 대신 순서가 있는 `steps`를 받습니다. 첫 단계를 전달한 뒤 각 단계가 끝날 때마다 다음 단계를 전달합니다. 단계가 4개를 넘으면 앞선 메시지에 두 개 이상의 단계를 담습니다. 마지막 단계의 결과를 전체 작업 결과로 반환합니다."
+    "description": "서브에이전트는 단일 `task` 대신 순서가 있는 `steps`를 받습니다. 단계가 끝날 때 다음 단계를 전달하되, 4개를 넘으면 앞선 메시지에 여러 단계를 담습니다. 마지막 단계의 결과를 반환합니다."
   },
   "task.structured": {
     "label": "구조화된 작업 결과",
-    "description": "task 도구에 outputSchema/schemaMode를 노출하고 에이전트의 출력 스키마를 적용합니다. 스키마가 있는 서브에이전트는 yield 도구로 스키마 검증을 거친 결과를 반환합니다. 끄면 정의에 structured: true가 있는 에이전트만 스키마를 적용합니다. 스키마가 없는 서브에이전트는 yield 도구 없이 최종 메시지를 반환합니다. eval의 agent()/workpool()으로 만든 에이전트에는 항상 스키마를 적용합니다."
+    "description": "task에 outputSchema/schemaMode를 제공하고 yield 결과를 검증합니다. 끄면 structured: true인 경우만 적용합니다. 스키마가 없으면 최종 메시지를 반환합니다. eval의 agent()/workpool()에는 항상 적용합니다."
   },
   "task.speculativeLaunch": {
     "label": "서브에이전트 미리 실행",
-    "description": "일괄 task 호출 전체가 끝나기를 기다리지 않고 해당 tasks[] 항목의 스트리밍이 끝나는 즉시 서브에이전트를 시작합니다. 최종 호출이 검증에 실패하거나 차단되거나 인수가 변경되면 이미 시작한 에이전트를 중단합니다. task가 자동 승인되어야 하며 확장 도구 수명 주기 핸들러가 없어야 합니다."
+    "description": "일괄 호출의 tasks[] 항목을 받는 즉시 서브에이전트를 시작합니다. 최종 호출이 검증에 실패하거나 차단되거나 인수가 바뀌면 중단합니다. task가 자동 승인되고 확장 도구 수명 주기 핸들러가 없어야 합니다."
   },
   "task.enableEffort": {
     "label": "작업별 추론 수준",
@@ -693,7 +693,7 @@
   },
   "task.perCallModel": {
     "label": "호출별 모델",
-    "description": "서브에이전트 호출에서 정확한 provider/model-id[@upstream][:level] 선택자 하나로 모델을 지정할 수 있는지 정합니다. @upstream 고정값은 모델 식별 정보의 일부이며 집계 공급자만 지원합니다. 설정에 이미 경로가 정의된 모델만 허용합니다. 프로젝트 설정에서는 이 기능을 끌 수만 있으며, 모델을 승인할 수 없습니다.",
+    "description": "서브에이전트 호출에서 provider/model-id[@upstream][:level]로 설정에 경로가 있는 모델만 지정합니다. @upstream은 집계 공급자만 지원합니다. 프로젝트는 기능을 끌 수만 있고 모델은 승인할 수 없습니다.",
     "options": {
       "off": { "label": "끔", "detail": "task·eval agent()/workpool() model 거부" },
       "eval": { "label": "eval만", "detail": "eval agent()/workpool()만 model 허용" },
@@ -702,7 +702,7 @@
   },
   "task.perCallModelAllow": {
     "label": "호출별 모델 허용 목록",
-    "description": "정확한 `provider/model-id` 선택자를 지정합니다. OpenRouter/Vercel의 고정 경로에만 `@upstream`을 포함합니다(예: `openrouter/x@y`). 이 목록을 설정하면 호출별 모델도 여기에 있어야 합니다. 비워 두면 설정에서 허용한 모든 모델을 사용할 수 있습니다. 프로젝트 목록으로는 이 범위를 좁힐 수만 있습니다."
+    "description": "호출별 모델의 `provider/model-id` 허용 목록입니다. OpenRouter/Vercel 고정 경로에만 `@upstream`을 붙입니다(`openrouter/x@y`). 비우면 설정이 허용한 모든 모델을 쓸 수 있습니다. 프로젝트는 범위를 좁힐 수만 있습니다."
   },
   "task.maxConcurrency": {
     "label": "최대 동시 작업 수",
@@ -765,7 +765,7 @@
   },
   "task.completionProbe": {
     "label": "서브에이전트 진행률 확인",
-    "description": "/btw처럼 캐시를 활용하는 별도 요청으로 작업 중인 서브에이전트에 진행률을 묻습니다. 각 확인 사이에 2분, 5분, 10분, 30분을 차례로 기다린 뒤 매시간 확인합니다. 추정치는 wait와 task 화면의 서브에이전트 옆에 표시합니다. 대화형 세션의 메인 에이전트가 만든 서브에이전트에만 묻습니다. print, RPC, ACP, SDK 실행에는 적용하지 않습니다."
+    "description": "대화형 세션에서 메인 에이전트가 만든 서브에이전트에만 /btw처럼 진행률을 물어 wait·task에 표시합니다. 2분, 5분, 10분, 30분을 차례로 기다린 뒤 매시간 확인합니다. print, RPC, ACP, SDK에서는 묻지 않습니다."
   },
   "task.agentIdleTtlMs": {
     "label": "유휴 에이전트 메모리 유지",
@@ -773,7 +773,7 @@
   },
   "task.softRequestBudget": {
     "label": "서브에이전트 요청 권장 한도",
-    "description": "서브에이전트 한 번 실행에 허용할 권장 어시스턴트 요청 수를 정합니다. 한도를 넘으면 마무리 안내를 추가합니다(task.softRequestBudgetNotice 참조). 1.5배에 도달하면 실행을 강제로 중단하고 에이전트는 그때까지의 결과를 반환합니다. 0이면 제한을 해제합니다. 내장 scout/sonic에는 더 낮은 자체 한도가 있으며, 이 설정이 그보다 낮으면 이 값을 적용합니다. task.agentSoftRequestBudget에 지정한 에이전트에는 해당 항목의 한도를 적용합니다.",
+    "description": "실행당 요청 한도입니다. 초과 시 task.softRequestBudgetNotice로 마무리를 안내합니다. 1.5배면 중단해 부분 결과를 반환합니다. 0이면 해제합니다. scout/sonic 상한과 task.agentSoftRequestBudget 재정의를 적용합니다.",
     "options": {
       "0": { "label": "비활성화" },
       "90": { "label": "요청 90회" },
@@ -787,7 +787,7 @@
   },
   "task.maxEffort": {
     "label": "서브에이전트 추론 수준 상한",
-    "description": "task로 에이전트를 생성할 때 지정하는 effort와 호출별 모델에 허용할 추론 수준의 상한입니다. `:level`을 지정하면 상한 이하에서 모델이 지원하는 가장 높은 수준으로 제한합니다. `:level`을 생략하면 에이전트의 추론 수준을 상속하되 상한을 적용하고, 디스크에서 에이전트를 복원할 때도 상한을 다시 적용합니다. 미설정, `:inherit`, `:off`의 의미는 바뀌지 않습니다. 호출별 모델은 상한 이하의 추론 수준을 지원해야 하며, 기본값은 모델이 지원하는 전 범위를 허용합니다.",
+    "description": "task의 effort와 호출별 모델의 추론 수준 상한입니다. `:level` 지정값 또는 상속값을 상한 이하의 지원 수준으로 제한합니다. `:inherit`·`:off` 의미는 그대로입니다. 기본값은 모델의 전 범위를 허용합니다.",
     "options": {
       "minimal": { "label": "최소", "detail": "매우 짧은 추론 (~1k 토큰)" },
       "low": { "label": "낮음", "detail": "간단한 추론 (~2k 토큰)" },
@@ -799,7 +799,7 @@
   },
   "task.prewalk": {
     "label": "기본 task 에이전트 모델 전환",
-    "description": "내장 범용 `task` 서브에이전트의 prewalk를 활성화합니다. 설정에 따라 선택된 모델로 계획하고 구현을 시작한 뒤 첫 edit/write 호출에서 smol 역할의 모델로 전환합니다. 에이전트별 재정의(/agents에서 설정하는 task.agentPrewalk)와 사용자 에이전트의 `prewalk` 프런트매터는 이 설정과 관계없이 적용합니다."
+    "description": "내장 범용 `task` 서브에이전트는 선택된 모델로 계획·구현을 시작하고 첫 edit/write에서 smol로 전환합니다. /agents의 task.agentPrewalk와 사용자 에이전트의 `prewalk` 설정이 우선합니다."
   },
   "task.pendingJobs": {
     "label": "서브에이전트 대기 작업",
