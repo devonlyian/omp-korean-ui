@@ -12,17 +12,26 @@ interface Suggestions {
 }
 
 const translations: Readonly<Record<string, string>> = descriptions;
-// omp also ships commands outside the builtin registry: embedded workflow commands such as /init
-// and /autoresearch from the builtin autoresearch extension.
-const shippedCommands: ReadonlySet<string> = new Set([
-  ...BUILTIN_SLASH_COMMAND_RESERVED_NAMES, ...loadBundledCommands().map(command => command.name), "autoresearch",
-]);
+// omp also ships commands outside the builtin registry: embedded workflow commands such as /init,
+// and /autoresearch from the builtin autoresearch extension. A project command or another
+// extension may take the same name, so only the text omp ships with is translated.
+const bundledCommands: ReadonlyMap<string, string> = new Map(loadBundledCommands().map(command => [command.name, command.description]));
+const extensionCommand = "autoresearch";
+
+function shipped(name: string, description: string): boolean {
+  if (BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(name)) return true;
+  if (bundledCommands.has(name)) return bundledCommands.get(name) === description;
+  return name === extensionCommand && Object.hasOwn(translations, description);
+}
+
 const loopState = /^Loop: on \((?:(?<remaining>\d+) of (?<total>\d+) iterations? remaining|(?<duration>\d+) (?<unit>hour|minute|second)s? limit)?(?:, )?(?:(?<condition>until|while) (?<command>`.*`) succeeds)?\)$/u;
 const loopUnits: Readonly<Record<string, string>> = { hour: "시간", minute: "분", second: "초" };
+const loopToggle = "반복 모드 전환. 턴마다 프롬프트 재제출, 횟수·시간·--until/--while로 제한, $1로 일시 정지";
 
 const commandText: readonly (readonly [RegExp, string])[] = [
-  [/^Toggle loop mode\. While enabled, .+\. (.+) suspends the ongoing loop; \/loop again to disable\.$/u,
-    "반복 모드 전환. 켜면 다음에 보낸 프롬프트가 에이전트가 제어권을 돌려줄 때마다 다시 제출됨. 횟수나 시간으로 반복 제한 가능. `--until '<cmd>'` / `--while '<cmd>'`를 지정하면 명령의 종료 상태에 따라 다음 반복 여부 결정. $1로 진행 중인 반복을 일시 정지, /loop를 다시 입력해 끄기"],
+  // The pause key follows the symbol preset (⎋, Esc or a Nerd Font glyph).
+  [/^Toggle loop mode\. While enabled, .+\. (\S+(?: \S+)?) suspends the ongoing loop\. While a loop runs, .+$/u, loopToggle],
+  [/^Toggle loop mode\. While enabled, .+\. (\S+(?: \S+)?) suspends the ongoing loop; \/loop again to disable\.$/u, loopToggle],
   [/^Switch model for this session \(same as (.+)\); accepts fuzzy ids, provider\/id, @role, (:level(?:, :speed)?)$/u,
     "이 세션의 모델 전환 ($1와 같은 기능). ID 유사 검색, provider/id, @role, $2 사용 가능"],
   [/^Set reasoning effort \(thinking level, intelligence\) for this session; (.+) cycles levels$/u,
@@ -72,13 +81,17 @@ function localize(suggestions: Suggestions | null, before: string): Suggestions 
   if (!suggestions || !slash) return suggestions;
   const [, command, argument] = slash;
   if (suggestions.prefix !== (argument ?? before)) return suggestions;
-  if (argument !== undefined && !shippedCommands.has(command!)) return suggestions;
+  if (argument !== undefined && !BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(command!) && command !== extensionCommand) return suggestions;
 
   const items = mapChanged(suggestions.items, item => {
     if (!item.description) return item;
     if (argument !== undefined) {
-      // Builtin subcommands complete to "name "; extension argument completions to "name".
-      if (item.value.trimEnd() !== item.label) return item;
+      // Builtin subcommands complete to "name "; /autoresearch completes its bare arguments.
+      if (command === extensionCommand) {
+        if (item.value !== item.label || !Object.hasOwn(translations, item.description)) return item;
+        return { ...item, description: translations[item.description]! };
+      }
+      if (item.value !== `${item.label} `) return item;
       if (command === "effort" && item.description.endsWith(" (current)")) {
         const label = item.description.slice(0, -" (current)".length);
         if (Object.hasOwn(translations, label)) return { ...item, description: `${translations[label]} (현재)` };
@@ -86,7 +99,7 @@ function localize(suggestions: Suggestions | null, before: string): Suggestions 
       const description = translateSlashText(item.description);
       return description === item.description ? item : { ...item, description };
     }
-    if (item.value !== "skill:" && !shippedCommands.has(item.value)) return item;
+    if (item.value !== "skill:" && !shipped(item.value, item.description)) return item;
     const description = translateSlashText(item.description);
     const nativeDetail = item.nativeDetail && translateSlashText(item.nativeDetail);
     // omp treats the text after the first colon as a separate live state in Tern.

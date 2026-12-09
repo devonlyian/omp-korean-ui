@@ -116,7 +116,7 @@
   },
   "images.noAutoResize": {
     "label": "원본 이미지 크기 유지",
-    "description": "켜면 첨부·@file 이미지의 1568px 한도를 해제합니다. before_agent_start와 사용자 지정 메시지의 이미지 한도는 유지합니다. 컨텍스트 훅 이미지는 축소하지 않고, 켜면 미지원 WebP를 원본 크기로 재인코딩합니다."
+    "description": "첨부·@file은 1568px 한도 없이 보내며 공급자가 원본을 거부할 수 있습니다. before_agent_start·사용자 지정 메시지는 한도를 유지합니다. 컨텍스트 훅 이미지는 축소하지 않고, 켜면 미지원 WebP만 원본 크기로 재인코딩합니다."
   },
   "images.blockImages": {
     "label": "이미지 전송 차단",
@@ -193,9 +193,9 @@
   },
   "tui.autoGraph": {
     "label": "표 차트 자동 표시",
-    "description": "그래픽을 지원하는 터미널에서 에이전트 답변에 숫자 표가 나오면 그 아래에 테마 색상의 차트를 그립니다.",
+    "description": "그래픽을 지원하는 터미널에서 에이전트 답변의 숫자 표 아래에 테마 색상으로 차트를 그립니다. ‘자동’은 판정 모델이 네이티브 TypeSafe jev일 때 차트를 조정하고, 그 외에는 내장 방식을 씁니다.",
     "options": {
-      "auto": { "label": "자동", "detail": "네이티브 TypeSafe jev: 조정, 그 외 내장" },
+      "auto": { "label": "자동", "detail": "판정 모델이 네이티브면 조정, 그 외 내장" },
       "smart": { "label": "모델로 조정", "detail": "판정 모델로 차트 유형·축 등 조정" },
       "always": { "label": "항상", "detail": "숫자 표마다 내장 방식으로 차트 생성" },
       "off": { "label": "끔", "detail": "차트 없이 표만 표시" }
@@ -203,7 +203,7 @@
   },
   "tui.reactions": {
     "label": "에이전트 반응",
-    "description": "에이전트가 사용자 메시지에 이모지로 반응하도록 유도하고, 반응을 에이전트 말풍선에 이모지 배지로 표시합니다."
+    "description": "에이전트가 사용자 메시지에 이모지로 반응하도록 유도하고, 사용자 말풍선에 반응 배지를 표시합니다."
   },
   "tui.codexResetFireworks": {
     "label": "Codex 초기화 축하 효과",
@@ -288,12 +288,12 @@
     }
   },
   "display.pinnedAgents": {
-    "label": "고정 에이전트",
-    "description": "실행 중인 고정 에이전트의 바로가기 목록을 편집기 위에 표시합니다. 목록을 숨기거나, 일부 행과 펼치기 버튼을 표시하거나, 전체를 표시합니다.",
+    "label": "서브에이전트 목록 고정",
+    "description": "실행 중인 서브에이전트의 바로가기 목록을 편집기 위에 고정합니다. 목록을 숨기거나, 일부 행과 펼치기 버튼을 표시하거나, 모두 표시할 수 있습니다.",
     "options": {
-      "off": { "label": "끔", "detail": "고정된 바로가기 목록 숨김" },
+      "off": { "label": "끔", "detail": "바로가기 목록 숨김" },
       "collapsed": { "label": "접기", "detail": "일부 행과 펼치기 버튼 표시" },
-      "full": { "label": "전체", "detail": "실행 중인 고정 에이전트 모두 표시" }
+      "full": { "label": "전체", "detail": "실행 중인 서브에이전트 모두 표시" }
     }
   },
   "display.subagentLivePreview": {
@@ -739,9 +739,9 @@
   },
   "title.icons": {
     "label": "세션 제목 아이콘",
-    "description": "자동 생성하거나 /rename으로 바꾼 새 세션 제목 앞에 붙일 아이콘과 짧은 코드를 선택합니다.",
+    "description": "자동 생성하거나 /rename으로 바꾼 세션 제목 앞의 아이콘과 짧은 코드를 선택합니다. 기본값은 기호 프리셋이 Nerd Font일 때만 Nerd Font 글리프를, 그 외에는 이모지를 씁니다.",
     "options": {
-      "nf+emoji": { "label": "Nerd Font + 이모지", "detail": "Nerd Font 우선, 이모지로 대체 (기본값)" },
+      "nf+emoji": { "label": "Nerd Font + 이모지", "detail": "Nerd Font 프리셋만 글리프 (기본값)" },
       "emoji": { "label": "이모지", "detail": "항상 이모지" },
       "boring": { "label": "일반", "detail": "아이콘·코드 없이 제목만 표시" }
     }

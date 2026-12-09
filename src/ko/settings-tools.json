@@ -252,7 +252,7 @@
   },
   "todo.midRunNudges": {
     "label": "작업 중 할 일 갱신 알림",
-    "description": "변경이 계속되는 긴 턴에서 할 일 목록을 갱신하라고 알리는 빈도입니다.",
+    "description": "‘할 일 알림’을 켜야 합니다. 긴 턴에서 편집·명령 횟수에 따라 할 일 목록 갱신을 알립니다. ‘횟수 제한’은 목록이 바뀌거나 사용자가 메시지를 보내면 알림 횟수를 초기화합니다.",
     "options": {
       "off": {
         "label": "끔",
@@ -264,7 +264,7 @@
       },
       "backoff": {
         "label": "간격 늘리기",
-        "detail": "편집·명령 간격 12→24→48→96→192회"
+        "detail": "간격 12→24→48→96회, 이후 192회씩 반복"
       }
     }
   },
@@ -468,7 +468,7 @@
   },
   "computer.takeover": {
     "label": "창 입력 제어권",
-    "description": "창에 백그라운드로 입력하는 대신 실제 포인터와 키보드의 제어권을 가져올 조건입니다. Escape 키로 중단할 수 있습니다.",
+    "description": "백그라운드 대신 실제 포인터·키보드로 창에 입력할 조건입니다. Escape로 중단합니다. ‘거부’는 명시적 제어권 요청, 창 전면 이동·활성화, 데스크톱 입력, macOS 메뉴도 차단합니다.",
     "options": {
       "fallback": {
         "label": "백그라운드 우선",
@@ -704,7 +704,7 @@
   },
   "bash.gitGuard": {
     "label": "Git 보호",
-    "description": "공유 작업을 버리거나 옮기는 Git 명령(stash, reset --hard, commit --amend 등)은 기본 체크아웃에서 차단합니다. bare가 아닌 연결 작업 트리에서는 reset/checkout/switch/restore로 버릴 미커밋 변경을 저장하고 허용합니다."
+    "description": "기본 체크아웃에서 공유 작업 삭제·이동을 막되, 진행 중 작업의 계속·중단과 rebase/merge 충돌 해결은 허용합니다. 비 bare 연결 작업 트리는 reset/checkout/switch/restore로 버릴 미커밋 변경을 먼저 저장합니다."
   },
   "bash.patterns": {
     "label": "Bash 승인 패턴",
@@ -845,7 +845,7 @@
   },
   "browser.webkit": {
     "label": "WebKit 브라우저",
-    "description": "설치된 헤드리스 WebKit을 씁니다. 실패하거나 뷰어 없이 창을 열면 Chromium을 씁니다. app·릴레이·CDP·Tern·cmux가 우선하며 app \"chromium\"은 제외합니다. PI_BROWSER_WEBKIT=0/PI_BROWSER_WEBKIT=1로 재정의합니다."
+    "description": "헤드리스 WebKit 우선, 실패·뷰어 없는 창·app \"chromium\"은 Chromium입니다. 브라우저가 없으면 Chrome for Testing에 앞서 ~/.o2/lib/abkit에 받습니다. app·릴레이·CDP·Tern·cmux와 PI_BROWSER_WEBKIT=0/1이 우선합니다."
   },
   "browser.webkitPath": {
     "label": "브라우저 WebKit 경로",
@@ -853,7 +853,7 @@
   },
   "browser.freezeOnTurnEnd": {
     "label": "턴 종료 시 브라우저 탭 정지",
-    "description": "턴이 끝나면 OMP가 관리하는 헤드리스 Chromium 탭을 멈춥니다. 열 때 `persist:true`를 지정한 탭은 제외합니다. 유휴 상태에서 애니메이션이 CPU/GPU를 사용하지 않으며, 다시 사용하면 탭을 자동으로 재개합니다. WebKit 탭은 요청이 있을 때만 화면을 그립니다."
+    "description": "턴이 끝나면 omp의 헤드리스 Chromium 탭을 멈춰 CPU/GPU 사용을 줄입니다. 다시 쓰면 자동 재개하며, 열 때 `persist:true`를 지정한 탭은 멈추지 않습니다. WebKit 탭은 요청이 있을 때만 화면을 그립니다."
   },
   "browser.idleCloseSec": {
     "label": "유휴 브라우저 탭 닫기",

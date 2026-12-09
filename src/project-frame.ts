@@ -3,7 +3,7 @@ import type { TspNode, TspOp } from "@oh-my-pi/pi-wire";
 import { mapChanged } from "./ko/display";
 import { projectSettingsFields } from "./ko/settings";
 
-const settingsKinds: Readonly<Record<string, true>> = { prefs: true, input: true, editor: true, text: true, spinner: true };
+const settingsKinds: Readonly<Record<string, true>> = { prefs: true, input: true, editor: true, text: true, spinner: true, list: true, item: true };
 
 function projectProps(reconciler: Reconciler, id: string, props: Readonly<Record<string, unknown>>) {
   const path = reconciler.resolve({ id });

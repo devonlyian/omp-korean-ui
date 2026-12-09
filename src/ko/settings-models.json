@@ -61,7 +61,7 @@
       },
       "escalate": {
         "label": "계획 모델로 전환",
-        "detail": "prewalk.from으로 먼저 전환 후 인계"
+        "detail": "초반 집중 판정 시 prewalk.from으로 전환"
       }
     }
   },
@@ -404,7 +404,7 @@
   },
   "tier.openai": {
     "label": "OpenAI 서비스 등급",
-    "description": "OpenAI·OpenAI-Codex 요청과 OpenRouter를 경유하는 OpenAI 계열 모델 요청의 서비스 등급을 지정합니다. `service_tier`로 전송하며 none이면 생략합니다.",
+    "description": "OpenAI·OpenAI-Codex와 OpenRouter 경유 OpenAI 계열의 `service_tier`를 지정합니다(none이면 생략). 초고속은 OpenAI API 미리보기 권한이 있거나 Codex/릴레이 모델이 지원을 명시할 때만 가능합니다.",
     "options": {
       "none": {
         "label": "없음",
@@ -432,7 +432,7 @@
       },
       "ultrafast": {
         "label": "초고속",
-        "detail": "최저 지연 (미리보기 권한·지원 모델)"
+        "detail": "최저 지연 처리"
       }
     }
   },
@@ -605,7 +605,7 @@
       },
       "except-usage-limit": {
         "label": "사용 한도 이외의 오류",
-        "detail": "한도 해제 대기 또는 오류 표시"
+        "detail": "사용 한도 시 대기·오류 표시, 그 외 전환"
       }
     }
   },
@@ -663,7 +663,7 @@
   },
   "retry.fallbackChains": {
     "label": "재시도 대체 모델 순서",
-    "description": "JSON으로 역할·\"provider/model-id\"·\"provider/*\"별 대체 순서를 정합니다. 와일드카드는 ID를 유지하고 \"openrouter/google/*\"는 접두사를 바꿉니다. \":low\" 등 접미사가 없으면 추론 수준을 상속합니다."
+    "description": "JSON으로 역할·\"provider/model-id\"·\"provider/*\"별 대체 순서를 정합니다. \"openrouter/google/*\"는 키면 공급자·ID 접두사를 제한하고 값이면 ID 앞에 새 경로를 붙입니다. \":low\" 등 생략 시 추론 수준을 상속합니다."
   },
   "retry.fallbackRevertPolicy": {
     "label": "기본 모델 복귀 정책",
@@ -914,7 +914,7 @@
   },
   "providers.openaiLiveSteering": {
     "label": "OpenAI 실시간 지시 반영",
-    "description": "GPT-6 응답이 스트리밍되는 동안 입력한 메시지를 Codex WebSocket을 통해 진행 중인 응답에 전달합니다. 도구 호출이 끝날 때까지 기다리지 않습니다."
+    "description": "GPT-6 응답 스트리밍 중 입력한 메시지를 다음 도구 호출까지 기다리지 않고 Codex WebSocket으로 진행 중인 응답에 전달합니다."
   },
   "providers.muse-code.storeResponses": {
     "label": "Muse Code 응답 저장",
@@ -922,7 +922,7 @@
   },
   "providers.openai-codex.daybreak": {
     "label": "Codex Daybreak Blue",
-    "description": "지원 대상 ChatGPT 계정에서 Daybreak Blue를 자동 요청합니다. OpenAI는 세션 내용을 모델 개선에 쓸 수 있습니다. 전용 모델(gpt-daybreak-blue-*)은 꺼도 Daybreak 세션으로 실행될 수 있습니다."
+    "description": "지원 대상 ChatGPT 계정에서 Daybreak Blue 프로그램을 자동 요청합니다. OpenAI는 Daybreak Blue 세션 내용을 모델 개선에 쓸 수 있습니다. 전용 모델(gpt-daybreak-blue-*)은 꺼도 Daybreak 세션으로 실행될 수 있습니다."
   },
   "providers.cacheRetention": {
     "label": "프롬프트 캐시 유지 기간",

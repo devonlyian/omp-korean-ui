@@ -192,6 +192,9 @@ function localizeSections(value: unknown): unknown {
 
 const prefs = { title: exact({ "omp settings": "omp 설정" }), pages: localizePages, sections: localizeSections, lead };
 const search = { placeholder: exact({ "Search settings": "설정 검색" }) };
+const composerShapeRole = "omp.preview.composer-shape";
+const snapcompactShapeRole = "omp.preview.snapcompact-shape";
+const editorRole = "omp.prefs.editor";
 // The preview composer is one line wide in a terminal, so its prompt stays within the English width.
 const previewPrompt = "무엇이든 묻고, 파일 편집·도구 실행";
 const englishPrompt = "Ask anything, edit files, run tools";
@@ -202,8 +205,70 @@ const sampleCaption = /^Sample \(zoomed\) · (.+) · full frame (\d+)×(\d+) cel
 const sampleText = {
   spans: rewrite(text => text === "(sample render failed)"
     ? "예시 렌더링 실패"
-    : text.replace(sampleCaption, "예시(확대) · $1 · 전체 프레임 $2×$3칸 ≈ $4자 ≈ $5 토큰")),
+    : text.replace(sampleCaption, "예시(확대) · $1 · 프레임 $2×$3칸 ≈ $4자 ≈ $5토큰")),
 };
+
+// Footer and editor hints join these phrases with " · "; the key caps in front follow the theme
+// and may hold a modifier glyph and a key. The third column fits an 80-column footer of long caps.
+const keys = String.raw`(\S+(?: \S+){0,2})`;
+const hintPhrases: readonly (readonly [RegExp, string, string?])[] = [
+  [/^Type to search$/u, "입력해 검색"],
+  [/^Clear field to unset$/u, "비우면 설정 해제"],
+  [/^drag selected items to reorder$/u, "선택 항목을 끌어 순서 변경"],
+  [/^1-9 place$/u, "1-9 위치 지정"],
+  [new RegExp(`^${keys} to change$`, "u"), "$1 변경"],
+  [new RegExp(`^${keys} to jump sections$`, "u"), "$1 섹션 이동", "$1 섹션"],
+  [new RegExp(`^${keys} to switch tabs$`, "u"), "$1 탭 전환", "$1 탭"],
+  [new RegExp(`^${keys} to jump tabs$`, "u"), "$1 탭 이동"],
+  [new RegExp(`^${keys} to exit search$`, "u"), "$1 검색 종료"],
+  [new RegExp(`^${keys} to settings$`, "u"), "$1 설정 목록으로"],
+  [new RegExp(`^${keys} to close$`, "u"), "$1 닫기"],
+  [new RegExp(`^${keys} to select$`, "u"), "$1 선택"],
+  [new RegExp(`^${keys} to go back$`, "u"), "$1 뒤로"],
+  [new RegExp(`^${keys} to save$`, "u"), "$1 저장"],
+  [new RegExp(`^${keys} to cancel$`, "u"), "$1 취소"],
+  [new RegExp(`^${keys} to toggle$`, "u"), "$1 전환"],
+  [new RegExp(`^${keys} to edit provider$`, "u"), "$1 공급자 편집"],
+  [new RegExp(`^${keys} move$`, "u"), "$1 이동"],
+];
+
+function translateHint(text: string, room = Number.POSITIVE_INFINITY): string | undefined {
+  const body = text.trimStart();
+  const lead = text.slice(0, text.length - body.length);
+  const full: string[] = [];
+  const compact: string[] = [];
+  for (const part of body.split(" · ")) {
+    const rule = hintPhrases.find(([pattern]) => pattern.test(part));
+    if (!rule) return undefined;
+    full.push(part.replace(rule[0], rule[1]));
+    compact.push(part.replace(rule[0], rule[2] ?? rule[1]));
+  }
+  const hint = (parts: string[]) => lead + parts.join(" · ").replaceAll("Click", "클릭");
+  const wide = hint(full);
+  return visibleWidth(wide) <= room ? wide : hint(compact);
+}
+
+// The provider-limits editor the window shows for `providers.maxInFlightRequests`.
+const englishLimits = "Max In-Flight Requests";
+const limitsLabel = catalog["providers.maxInFlightRequests"]?.label ?? englishLimits;
+const editorCopy: Readonly<Record<string, string>> = {
+  [englishLimits]: limitsLabel,
+  "Select a provider, enter a positive number to cap concurrent LLM requests, or clear it for unlimited.":
+    "공급자를 선택해 동시 LLM 요청 수의 상한을 양수로 입력하거나, 비워서 제한을 없앱니다.",
+  "Enter a positive number. Decimals round down. Clear the field to make this provider unlimited.":
+    "양수를 입력합니다. 소수점 이하는 버리며, 비우면 이 공급자의 제한을 없앱니다.",
+  "Limit must be a positive number.": "제한은 양수여야 합니다.",
+  Unlimited: "제한 없음",
+  "Clear all limits": "모든 제한 지우기",
+  "Make every provider unlimited": "모든 공급자의 제한 없애기",
+  "No items": "항목 없음",
+};
+const editorText = (text: string): string => {
+  if (Object.hasOwn(editorCopy, text)) return editorCopy[text]!;
+  if (text.startsWith(`${englishLimits}: `)) return `${limitsLabel}${text.slice(englishLimits.length)}`;
+  return translateHint(text) ?? text.replace(/^Limit: (\d+)$/u, "제한: $1");
+};
+const editor = { spans: rewrite(editorText), label: rewrite(editorText), detail: rewrite(editorText), empty: rewrite(editorText) };
 
 function isSettingsWindow(node: UiNode): boolean {
   if (node.kind !== "prefs") return false;
@@ -212,26 +277,30 @@ function isSettingsWindow(node: UiNode): boolean {
 }
 
 type Fields = Readonly<Record<string, unknown>>;
+type Copy = Readonly<Record<string, Translate>>;
 
-export function projectSettingsFields(fields: Fields, path: readonly UiNode[]): Fields {
-  const leaf = path.at(-1);
-  const window = path.findLast(isSettingsWindow);
-  if (!leaf || !window) return fields;
-
+// `path` runs from the window's child down to `leaf`.
+function descendantCopy(leaf: UiNode, path: readonly UiNode[]): Copy | undefined {
   const parent = path.at(-2);
   const parentRole = parent?.props().role;
-  let copy: Readonly<Record<string, Translate>> | undefined;
-  if (leaf === window) copy = prefs;
-  else if (leaf.kind === "input" && leaf.key() === "search" && leaf.props().role === "omp.prefs.search") copy = search;
-  else if (parentRole === "omp.preview.composer-shape") {
-    if (leaf.kind === "editor") copy = composerPrompt;
-    else if (leaf.kind === "text" && parent?.children()[0] === leaf) copy = previewCaption;
-  } else if (parentRole === "omp.preview.snapcompact-shape") {
-    if (leaf.kind === "spinner") copy = sampleLoading;
-    else if (leaf.kind === "text") copy = sampleText;
+  if (leaf.kind === "input" && leaf.key() === "search" && leaf.props().role === "omp.prefs.search") return search;
+  if (parentRole === composerShapeRole) {
+    if (leaf.kind === "editor") return composerPrompt;
+    return leaf.kind === "text" && parent?.children()[0] === leaf ? previewCaption : undefined;
   }
-  if (!copy) return fields;
-  return projectFields(fields, copy);
+  if (parentRole === snapcompactShapeRole) {
+    if (leaf.kind === "spinner") return sampleLoading;
+    return leaf.kind === "text" ? sampleText : undefined;
+  }
+  return path.some(node => node.props().role === editorRole) ? editor : undefined;
+}
+
+export function projectSettingsFields(fields: Fields, path: readonly UiNode[]): Fields {
+  const at = path.findLastIndex(isSettingsWindow);
+  const leaf = path.at(-1);
+  if (at === -1 || !leaf) return fields;
+  const copy = leaf === path[at] ? prefs : descendantCopy(leaf, path.slice(at + 1));
+  return copy ? projectFields(fields, copy) : fields;
 }
 
 const terminalPrefs = {
@@ -242,68 +311,63 @@ const terminalPrefs = {
   },
 };
 
-// Terminal windows whose props this plugin projects; only these get the painted captions below.
+// Terminal settings windows this plugin projects, and every node below them.
 const terminalWindows = new WeakSet<UiNode>();
+const terminalNodes = new WeakSet<UiNode>();
+
+// Keep the mounted node identity for focus, scrolling, hits and event dispatch.
+// Only the renderer-facing snapshots change. The host's source props stay intact.
+function projectProps(node: UiNode, copy: Copy): void {
+  if (!Object.getOwnPropertyDescriptor(node, "props")?.configurable) return;
+  const original = node.props;
+  const display = computed(() => projectFields(original() as Fields, copy));
+  Object.defineProperty(node, "props", { value: display });
+}
 
 export function localizeTerminalSettings(root: UiNode): void {
   if (root.kind !== "overlay" || root.key() !== "settings") return;
   const window = root.children().find(isSettingsWindow);
   if (!window || !Object.getOwnPropertyDescriptor(window, "props")?.configurable) return;
-
-  // Keep the mounted node identity for focus, scrolling, hits and event dispatch.
-  // Only the renderer-facing snapshots change. The host's source props stay intact.
-  const original = window.props;
-  const display = computed(() => projectFields(original() as Fields, terminalPrefs));
-  Object.defineProperty(window, "props", { value: display });
+  projectProps(window, terminalPrefs);
   terminalWindows.add(window);
 }
 
-// The terminal painters draw these themselves rather than reading them from a node, so the
-// window's projected props never carry them: translate them as the painter styles them.
-const paintedCopy: Readonly<Record<string, string>> = {
-  "Preview:": "미리보기:",
-  "No matching settings": "일치하는 설정 없음",
-  "No settings available": "설정 없음",
-  "No matches": "일치 항목 없음",
-  "rendering sample…": "예시 렌더링 중…",
-  "(sample render failed)": "예시 렌더링 실패",
-  "(graphic sample needs a Kitty-graphics terminal)": "(그래픽 예시는 Kitty 그래픽 터미널에서 표시)",
-};
-// Footer and editor hints join these phrases with " · "; the key caps in front follow the theme.
-const hintPhrases: readonly (readonly [RegExp, string])[] = [
-  [/^Type to search$/u, "입력해 검색"],
-  [/^Clear field to unset$/u, "비우면 설정 해제"],
-  [/^drag selected items to reorder$/u, "선택 항목을 끌어 순서 변경"],
-  [/^1-9 place$/u, "1-9 위치 지정"],
-  [/^(\S+) to change$/u, "$1 변경"],
-  [/^(\S+) to jump sections$/u, "$1 섹션 이동"],
-  [/^(\S+) to switch tabs$/u, "$1 탭 전환"],
-  [/^(\S+) to jump tabs$/u, "$1 탭 이동"],
-  [/^(\S+) to exit search$/u, "$1 검색 종료"],
-  [/^(\S+) to settings$/u, "$1 설정 목록으로"],
-  [/^(\S+) to close$/u, "$1 닫기"],
-  [/^(\S+) to select$/u, "$1 선택"],
-  [/^(\S+) to go back$/u, "$1 뒤로"],
-  [/^(\S+) to save$/u, "$1 저장"],
-  [/^(\S+) to cancel$/u, "$1 취소"],
-  [/^(\S+) to toggle$/u, "$1 전환"],
-  [/^(\S+) move$/u, "$1 이동"],
-];
-const matchCount = /^(\d+) match(?:es)?$/u;
-
-function paintedText(text: string): string {
-  const body = text.trimStart();
-  const lead = text.slice(0, text.length - body.length);
-  if (Object.hasOwn(paintedCopy, body)) return lead + paintedCopy[body];
-  // The search banner sizes its field by the English count, so the Korean must not be wider.
-  if (matchCount.test(body)) return lead + body.replace(matchCount, "$1건");
-  const parts: string[] = [];
-  for (const part of body.split(" · ")) {
-    const rule = hintPhrases.find(([pattern]) => pattern.test(part));
-    if (!rule) return text;
-    parts.push(part.replace(rule[0], rule[1]));
+// Children mount as rows open, so the window paint projects each new one, as Tern frames would,
+// before painting it.
+function localizeDescendants(node: UiNode, path: readonly UiNode[]): void {
+  for (const child of node.children()) {
+    const below = [...path, child];
+    if (!terminalNodes.has(child)) {
+      terminalNodes.add(child);
+      const copy = descendantCopy(child, below);
+      if (copy) projectProps(child, copy);
+    }
+    localizeDescendants(child, below);
   }
-  return lead + parts.join(" · ").replaceAll("Click", "클릭");
+}
+
+// The terminal painters draw these themselves rather than reading them from a node. Each is a
+// whole styled run with this indent, which a painted setting value never has.
+const paintedCopy: Readonly<Record<string, string>> = {
+  "  Type to search": "  입력해 검색",
+  "  No matching settings": "  일치하는 설정 없음",
+  "  No settings available": "  설정 없음",
+  "  No matches": "  일치 항목 없음",
+  "  rendering sample…": "  예시 렌더링 중…",
+  "  (sample render failed)": "  예시 렌더링 실패",
+  "  (graphic sample needs a Kitty-graphics terminal)": "  (그래픽 예시는 Kitty 그래픽 터미널에서 표시)",
+};
+const matchCount = /^(\d+) match(?:es)?$/u;
+// Cells a footer hint may take in the window being painted.
+let hintRoom = Number.POSITIVE_INFINITY;
+
+function paintedText(color: string | undefined, text: string): string {
+  if (Object.hasOwn(paintedCopy, text)) return paintedCopy[text]!;
+  // Values are painted muted, accented or dirty; counts and hints only dim (counts warn at zero).
+  if (color !== "dim" && color !== "warning") return text;
+  // The search banner sizes its field by the English count, so the Korean must not be wider.
+  if (matchCount.test(text)) return text.replace(matchCount, "$1건");
+  return color === "dim" ? translateHint(text, hintRoom) ?? text : text;
 }
 
 const paintedThemes = new WeakMap<Theme, Theme>();
@@ -319,7 +383,7 @@ function paintedTheme(theme: Theme): Theme {
       const value: unknown = Reflect.get(target, key, target);
       if (typeof value !== "function") return value;
       const method = key === "fg" || key === "style"
-        ? (name: string | undefined, text: string) => value.call(target, name, paintedText(text))
+        ? (name: string | undefined, text: string) => value.call(target, name, paintedText(name, text))
         : value.bind(target);
       methods.set(key, method);
       return method;
@@ -329,23 +393,14 @@ function paintedTheme(theme: Theme): Theme {
   return localized;
 }
 
-// Node methods read private state, so a projected node keeps them bound to the real one.
-function projectNode(node: UiNode, key: PropertyKey, value: () => unknown): UiNode {
-  return new Proxy(node, {
-    get(target, name) {
-      if (name === key) return value;
-      const member: unknown = Reflect.get(target, name, target);
-      return typeof member === "function" ? member.bind(target) : member;
-    },
-  });
-}
-
-// The snapcompact preview paints its first child's text as the caption.
-function captionedNode(node: UiNode): UiNode {
-  return projectNode(node, "children", () => {
-    const [caption, ...rest] = node.children();
-    if (!caption) return rest;
-    return [projectNode(caption, "props", () => projectFields(caption.props() as Fields, sampleText)), ...rest];
+// The window and the composer-shape preview draw "Preview:" as a row of its own; a setting row
+// always carries its label too. The Korean caption takes one cell from the row's padding.
+function translateCaption(rows: readonly string[], theme: Theme): readonly string[] {
+  const bar = theme.symbols.box.vertical;
+  return mapChanged(rows, row => {
+    let plain = Bun.stripANSI(row).trim();
+    if (plain.startsWith(bar) && plain.endsWith(bar)) plain = plain.slice(bar.length, -bar.length).trim();
+    return plain === "Preview:" ? row.replace(/Preview:((?:\x1b\[[0-9;:]*m)*) ?/u, "미리보기:$1") : row;
   });
 }
 
@@ -353,7 +408,7 @@ function captionedNode(node: UiNode): UiNode {
 // prompt takes the same cells so the row keeps its frame.
 function translatePrompt(rows: readonly string[], theme: Theme): readonly string[] {
   const ellipsis = theme.symbols.ellipsis;
-  return mapChanged(rows, row => {
+  return mapChanged(translateCaption(rows, theme), row => {
     const at = row.indexOf(englishPrompt.slice(0, 3));
     if (at === -1) return row;
     let shown = 0;
@@ -363,7 +418,7 @@ function translatePrompt(rows: readonly string[], theme: Theme): readonly string
     const cells = shown + (cut ? visibleWidth(ellipsis) : 0);
     const prompt = visibleWidth(previewPrompt) <= cells
       ? previewPrompt + " ".repeat(cells - visibleWidth(previewPrompt))
-      : truncate(previewPrompt, cells, ellipsis);
+      : truncate(previewPrompt, cells, ellipsis, true);
     return row.slice(0, at) + prompt + row.slice(at + shown + (cut ? ellipsis.length : 0));
   });
 }
@@ -371,20 +426,24 @@ function translatePrompt(rows: readonly string[], theme: Theme): readonly string
 function localizePainter(
   painter: Painter,
   owns: (node: UiNode) => boolean,
-  node: (node: UiNode) => UiNode = target => target,
-  rows?: (rows: readonly string[], theme: Theme) => readonly string[],
+  rows: (rows: readonly string[], theme: Theme) => readonly string[],
+  before?: (node: UiNode) => void,
 ): Painter {
-  return (target, cx) => {
-    if (!owns(target)) return painter(target, cx);
-    const block = painter(node(target), Object.create(cx, { theme: { get: () => paintedTheme(cx.theme) } }));
-    const next = rows?.(block.rows, cx.theme) ?? block.rows;
-    return next === block.rows ? block : { ...block, rows: next };
+  return (node, cx) => {
+    if (!owns(node)) return painter(node, cx);
+    before?.(node);
+    const room = hintRoom;
+    hintRoom = cx.width - 4;
+    try {
+      const block = painter(node, Object.create(cx, { theme: { get: () => paintedTheme(cx.theme) } }));
+      const next = rows(block.rows, cx.theme);
+      return next === block.rows ? block : { ...block, rows: next };
+    } finally {
+      hintRoom = room;
+    }
   };
 }
 
-// The settings window, and the previews its composer-shape and snapcompact-shape rows open.
-const composerShapeRole = "omp.preview.composer-shape";
-const snapcompactShapeRole = "omp.preview.snapcompact-shape";
 const painted = (kind: UiNode["kind"], role?: string) =>
   painterFor({ kind, props: () => (role ? { role } : {}) } as unknown as UiNode);
 
@@ -392,20 +451,18 @@ export function localizeTerminalPainters(): () => void {
   const restores: (() => void)[] = [];
   const prefs = painted("prefs");
   if (prefs) {
-    const localized = localizePainter(prefs, node => terminalWindows.has(node));
+    const owns = (node: UiNode) => terminalWindows.has(node);
+    const localized = localizePainter(prefs, owns, translateCaption, node => localizeDescendants(node, []));
     definePainter("prefs", localized);
     restores.push(() => {
       if (painted("prefs") === localized) definePainter("prefs", prefs);
     });
   }
-  const previews = [
-    [composerShapeRole, undefined, translatePrompt],
-    [snapcompactShapeRole, captionedNode, undefined],
-  ] as const;
-  for (const [role, node, rows] of previews) {
+  const previews = [[composerShapeRole, translatePrompt], [snapcompactShapeRole, translateCaption]] as const;
+  for (const [role, rows] of previews) {
     if (!rolePainterRegistrations().has(`col|${role}`)) continue;
     const original = painted("col", role)!;
-    const localized = localizePainter(original, () => true, node, rows);
+    const localized = localizePainter(original, node => terminalNodes.has(node), rows);
     defineRolePainter("col", role, localized);
     restores.push(() => {
       if (painted("col", role) === localized) defineRolePainter("col", role, original);
