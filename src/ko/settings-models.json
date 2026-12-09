@@ -67,7 +67,7 @@
   },
   "prewalk.autoTarget": {
     "label": "자동 Prewalk 인계 대상",
-    "description": "자동 Prewalk에서 처음 edit/write를 실행할 때 인계할 모델이나 역할(기본값 '@smol')을 지정합니다. '@initial'은 계획 모델로 전환 모드에서만 쓰며, 작업을 시작한 모델과 추론 수준으로 돌아갑니다."
+    "description": "자동 Prewalk의 첫 edit/write 인계 모델·역할입니다(기본값 @smol). @initial은 ‘계획 모델로 전환’에서 시작 모델·추론 수준으로 복귀합니다. 이미 계획 모델이고 추론 수준도 같으면 인계하지 않습니다."
   },
   "prewalk.escalateTimeoutMs": {
     "label": "계획 모델 전환 판정 제한 시간",
@@ -663,7 +663,7 @@
   },
   "retry.fallbackChains": {
     "label": "재시도 대체 모델 순서",
-    "description": "provider/* 값은 공급자만 바꿉니다. openrouter/google/* 값은 모델 ID(공급자 제외)에 openrouter/google/를 붙이며, 키면 공급자·ID 접두사를 맞춥니다. 추론 접미사 없는 값과 provider/*는 실패 턴 수준을 따릅니다."
+    "description": "역할·모델·공급자 패턴별 대체 배열(JSON 객체)입니다. p/*는 전체 ID부터, 없으면 마지막 이름을 찾습니다. p/q/*는 그 이름 앞에 q/를 붙입니다(키: 접두사 일치). :low 등 생략 시와 *는 실패 턴의 추론 수준을 상속합니다."
   },
   "retry.fallbackRevertPolicy": {
     "label": "기본 모델 복귀 정책",

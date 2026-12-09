@@ -1,7 +1,7 @@
 import type { AnyUiMetadata, SubmenuOption } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import { isUiNode, type UiNode } from "@oh-my-pi/pi-tui/node";
 import { computed, createRoot } from "@oh-my-pi/pi-tui";
-import { definePainter, type Painter, painterFor } from "@oh-my-pi/pi-tui/term/paint";
+import { definePainter, defineRolePainter, type Painter, painterFor, rolePainterRegistrations } from "@oh-my-pi/pi-tui/term/paint";
 import { truncate, visibleWidth } from "@oh-my-pi/pi-tui/text/width";
 import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
 import type { TspPrefsControl, TspPrefsProps, TspPrefsRow, TspPrefsSection } from "@oh-my-pi/pi-wire";
@@ -195,6 +195,7 @@ const search = { placeholder: exact({ "Search settings": "설정 검색" }) };
 const composerShapeRole = "omp.preview.composer-shape";
 const snapcompactShapeRole = "omp.preview.snapcompact-shape";
 const editorRole = "omp.prefs.editor";
+const previewStatusRole = "omp.prefs.preview.status";
 // The preview composer is one line wide in a terminal, so its prompt stays within the English width.
 const previewPrompt = "무엇이든 묻고, 파일 편집·도구 실행";
 const englishPrompt = "Ask anything, edit files, run tools";
@@ -230,6 +231,7 @@ const hintPhrases: readonly (readonly [string, string, string?])[] = [
   ["to cancel", "취소"],
   ["to toggle", "전환"],
   ["to edit provider", "공급자 편집"],
+  ["to edit search", "검색어 수정"],
   ["to edit", "편집"],
   ["to configure", "설정"],
   ["move", "이동"],
@@ -268,12 +270,16 @@ function translateHint(text: string, room = Number.POSITIVE_INFINITY, phrases = 
 }
 
 // A text node holding a hint. Tern sends each key cap as an icon run of its own, so the runs
-// between carry single phrases; otherwise the hint must join at least two phrases.
-function hintSpans(other: (text: string) => string = text => text): Translate {
+// between carry single phrases; otherwise the hint must join at least two phrases. `fixed`
+// translates the node's other known copy first.
+function hintSpans(fixed: (text: string) => string): Translate {
   return value => {
     const cut = Array.isArray(value) && value.some(span => span && typeof span === "object" && "s" in span
       && typeof span.s === "string" && /(?:^|\s)icon(?:\s|$)/u.test(span.s));
-    return rewrite(text => translateHint(text, Number.POSITIVE_INFINITY, cut ? 1 : 2) ?? other(text))(value);
+    return rewrite(text => {
+      const known = fixed(text);
+      return known !== text ? known : translateHint(text, Number.POSITIVE_INFINITY, cut ? 1 : 2) ?? text;
+    })(value);
   };
 }
 
@@ -286,21 +292,62 @@ const editorCopy: Readonly<Record<string, string>> = {
   "Select a provider, enter a positive number to cap concurrent LLM requests, or clear it for unlimited.":
     "공급자를 선택해 동시 LLM 요청 수의 상한을 양수로 입력하거나, 비워서 제한을 없앱니다.",
   "Enter a positive number. Decimals round down. Clear the field to make this provider unlimited.":
-    "양수를 입력합니다. 소수점 이하는 버리며, 비우면 이 공급자의 제한을 없앱니다.",
+    "양수를 입력합니다. 소수점 이하는 버리되 최솟값은 1이며, 비우면 이 공급자의 제한을 없앱니다.",
   "Limit must be a positive number.": "제한은 양수여야 합니다.",
+  "Type to search": "입력해 검색",
 };
 const editorText = {
-  spans: hintSpans(text => Object.hasOwn(editorCopy, text)
-    ? editorCopy[text]!
-    : text.startsWith(`${englishLimits}: `) ? `${limitsLabel}${text.slice(englishLimits.length)}` : text),
+  spans: hintSpans(text => Object.hasOwn(editorCopy, text) ? editorCopy[text]!
+    : text.startsWith(`${englishLimits}: `) ? `${limitsLabel}${text.slice(englishLimits.length)}`
+      : text.startsWith("Search: ") ? `검색: ${text.slice("Search: ".length)}`
+        : text),
 };
+// omp prints the stored limit as is, so a large one reads in exponent notation.
 const limitDetail = rewrite(text => text === "Unlimited" ? "제한 없음"
   : text === "Make every provider unlimited" ? "모든 공급자의 제한 없애기"
-    : text.replace(/^Limit: (\d+)$/u, "제한: $1"));
+    : text.replace(/^Limit: (?=\S)/u, "제한: "));
 const limitItem = { detail: limitDetail };
 const clearAllItem = { label: exact({ "Clear all limits": "모든 제한 지우기" }), detail: limitDetail };
 const editorList = { empty: exact({ "No items": "항목 없음" }) };
-const hintText = { spans: hintSpans() };
+
+// Terminal plugin pages are cards whose painter draws `head` and `term.blocks`; their children
+// only describe the page to Tern, which shows the window's plugin sections instead.
+const pluginRole = "omp.overlay.plugin-settings";
+const pluginFieldRole = `${pluginRole}.field`;
+const blockCopy = exact({
+  "No plugins installed": "설치된 플러그인 없음",
+  "Install npm plugins:        omp plugin install <package>": "npm 플러그인 설치:          omp plugin install <package>",
+  "Install marketplace plugins: omp plugin install <name>@<marketplace>": "마켓플레이스 플러그인 설치: omp plugin install <name>@<marketplace>",
+});
+
+function localizeBlock(block: unknown, head: unknown): unknown {
+  if (!block || typeof block !== "object" || !("k" in block)) return block;
+  if (block.k === "text" && "spans" in block) {
+    // An enum field without a schema description, and the type line of a text field.
+    const spans = rewrite(text => text === `Select value for ${String(head)}` ? `${String(head)} 값 선택`
+      : text.replace(/^Type: (?=\S+(?: \(.*\))?$)/u, "형식: "))(blockCopy(block.spans));
+    return spans === block.spans ? block : { ...block, spans };
+  }
+  if (block.k === "settings" && "rows" in block && Array.isArray(block.rows)) {
+    const rows = mapChanged<unknown>(block.rows, row => {
+      if (!row || typeof row !== "object" || !("id" in row) || row.id !== "__enabled__") return row;
+      if (!("label" in row) || row.label !== "Enabled") return row;
+      const description = "description" in row && typeof row.description === "string" ? pluginEnabledHint(row.description) : undefined;
+      return { ...row, label: "사용", ...(description === undefined ? {} : { description }) };
+    });
+    return rows === block.rows ? block : { ...block, rows };
+  }
+  return block;
+}
+
+const pluginCard: Copy = {
+  head: exact({ Plugins: "플러그인" }),
+  term(value, fields) {
+    if (!value || typeof value !== "object" || !("blocks" in value) || !Array.isArray(value.blocks)) return value;
+    const blocks = mapChanged<unknown>(value.blocks, block => localizeBlock(block, fields.head));
+    return blocks === value.blocks ? value : { ...value, blocks };
+  },
+};
 
 function isSettingsWindow(node: UiNode): boolean {
   if (node.kind !== "prefs") return false;
@@ -309,13 +356,15 @@ function isSettingsWindow(node: UiNode): boolean {
 }
 
 type Fields = Readonly<Record<string, unknown>>;
-type Copy = Readonly<Record<string, Translate>>;
+type Copy = Readonly<Record<string, (value: unknown, fields: Fields) => unknown>>;
 
 // `path` runs from the window's child down to `leaf`.
 function descendantCopy(leaf: UiNode, path: readonly UiNode[]): Copy | undefined {
   const parent = path.at(-2);
   const parentRole = parent?.props().role;
-  if (leaf.kind === "input" && leaf.key() === "search" && leaf.props().role === "omp.prefs.search") return search;
+  const role = leaf.props().role;
+  if (leaf.kind === "input" && leaf.key() === "search" && role === "omp.prefs.search") return search;
+  if (leaf.kind === "card" && (role === pluginRole || role === pluginFieldRole)) return pluginCard;
   if (parentRole === composerShapeRole) {
     if (leaf.kind === "editor") return composerPrompt;
     return leaf.kind === "text" && parent?.children()[0] === leaf ? previewCaption : undefined;
@@ -324,13 +373,10 @@ function descendantCopy(leaf: UiNode, path: readonly UiNode[]): Copy | undefined
     if (leaf.kind === "spinner") return sampleLoading;
     return leaf.kind === "text" ? sampleText : undefined;
   }
-  if (path.some(node => node.props().role === editorRole)) {
-    if (leaf.kind === "item") return leaf.key() === "__clear_all" ? clearAllItem : limitItem;
-    if (leaf.kind === "list") return editorList;
-    return leaf.kind === "text" ? editorText : undefined;
-  }
-  // Plugin pages and other editors in the window carry their key hints as text nodes.
-  return leaf.kind === "text" ? hintText : undefined;
+  if (!path.some(node => node.props().role === editorRole)) return undefined;
+  if (leaf.kind === "item") return leaf.key() === "__clear_all" ? clearAllItem : limitItem;
+  if (leaf.kind === "list") return editorList;
+  return leaf.kind === "text" ? editorText : undefined;
 }
 
 export function projectSettingsFields(fields: Fields, path: readonly UiNode[]): Fields {
@@ -341,11 +387,18 @@ export function projectSettingsFields(fields: Fields, path: readonly UiNode[]): 
   return copy ? projectFields(fields, copy) : fields;
 }
 
-const terminalPrefs = {
+// The terminal text editor shows a rejected JSON draft's error; the draft and setting id stay.
+const jsonError = /^Invalid (record|array) JSON for (\S+)$/u;
+const terminalPrefs: Copy = {
   ...prefs,
-  term(value: unknown): unknown {
-    if (!value || typeof value !== "object" || !("title" in value) || value.title !== "Settings") return value;
-    return { ...value, title: "omp 설정" };
+  term(value) {
+    if (!value || typeof value !== "object") return value;
+    const title = "title" in value && value.title === "Settings" ? "omp 설정" : undefined;
+    const error = "error" in value && typeof value.error === "string"
+      ? value.error.replace(jsonError, (_match, kind: string, id: string) => `${id}: JSON ${kind === "record" ? "객체" : "배열"}를 입력하세요.`)
+      : undefined;
+    if (title === undefined && (error === undefined || ("error" in value && error === value.error))) return value;
+    return { ...value, ...(title === undefined ? {} : { title }), ...(error === undefined ? {} : { error }) };
   },
 };
 
@@ -353,17 +406,27 @@ const terminalPrefs = {
 const terminalWindows = new WeakSet<UiNode>();
 const terminalNodes = new WeakSet<UiNode>();
 
+// Projections live as long as their node, or until the extension unloads.
+const projections = new Set<() => void>();
+
 // Keep the mounted node identity for focus, scrolling, hits and event dispatch.
 // Only the renderer-facing snapshots change. The host's source props stay intact. The projection
 // lives as long as the node, not as long as the paint that first meets it.
 function projectProps(node: UiNode, copy: Copy): void {
-  if (!Object.getOwnPropertyDescriptor(node, "props")?.configurable) return;
+  const source = Object.getOwnPropertyDescriptor(node, "props");
+  if (!source?.configurable) return;
   const original = node.props;
   const display = createRoot(dispose => {
-    node.onDispose(dispose);
+    const release = () => {
+      if (!projections.delete(release)) return;
+      dispose();
+      if (node.props === display) Object.defineProperty(node, "props", source);
+    };
+    projections.add(release);
+    node.onDispose(release);
     return computed(() => projectFields(original() as Fields, copy));
   });
-  Object.defineProperty(node, "props", { value: display });
+  Object.defineProperty(node, "props", { configurable: true, value: display });
 }
 
 export function localizeTerminalSettings(root: UiNode): void {
@@ -374,44 +437,87 @@ export function localizeTerminalSettings(root: UiNode): void {
   terminalWindows.add(window);
 }
 
-// Children mount as rows open, so the window paint projects each new one, as Tern frames would,
-// before painting it. A page body (the plugin pages) arrives on the window's `term` prop.
-function pageBody(window: UiNode): UiNode | undefined {
-  const props = window.props();
-  const term = "term" in props ? props.term : undefined;
-  return term && typeof term === "object" && "body" in term && isUiNode(term.body) ? term.body : undefined;
+// What a terminal painter paints below `node` besides its children: the window's page body and
+// the editor nodes inside a plugin card. A card paints its blocks rather than its children, and
+// the status-line preview paints a line it was handed.
+function paintedBelow(node: UiNode, root: boolean): readonly UiNode[] {
+  const props = node.props();
+  const term = "term" in props && props.term && typeof props.term === "object" ? props.term : undefined;
+  if (root) {
+    const body = term && "body" in term && isUiNode(term.body) ? term.body : undefined;
+    return body ? [...node.children(), body] : node.children();
+  }
+  if (node.kind === "card" && (props.role === pluginRole || props.role === pluginFieldRole)) {
+    if (!term || !("blocks" in term) || !Array.isArray(term.blocks)) return [];
+    return term.blocks.flatMap((block: unknown) =>
+      block && typeof block === "object" && "node" in block && isUiNode(block.node) ? [block.node] : []);
+  }
+  return props.role === previewStatusRole ? [] : node.children();
 }
 
-function localizeDescendants(node: UiNode, path: readonly UiNode[]): void {
-  const body = path.length === 0 ? pageBody(node) : undefined;
-  for (const child of body ? [...node.children(), body] : node.children()) {
-    const below = [...path, child];
+// Children mount as rows open, so the window paint projects each new one, as Tern frames would,
+// before painting it. `path` runs from the window's child down to `node`.
+function localizeDescendants(node: UiNode, path: UiNode[]): void {
+  for (const child of paintedBelow(node, path.length === 0)) {
+    path.push(child);
     if (!terminalNodes.has(child)) {
       terminalNodes.add(child);
-      const copy = descendantCopy(child, below);
+      const copy = descendantCopy(child, path);
       if (copy) projectProps(child, copy);
     }
-    localizeDescendants(child, below);
+    localizeDescendants(child, path);
+    path.pop();
   }
 }
+
+type PaintedCopy = (color: string | undefined, text: string) => string;
+const fixedCopy = (entries: Readonly<Record<string, string>>): PaintedCopy => (color, text) =>
+  entries[`${color}|${text}`] ?? text;
 
 const matchCount = /^(\d+) match(?:es)?$/u;
 // Cells a footer hint may take in the window being painted.
 let hintRoom = Number.POSITIVE_INFINITY;
 
-// The terminal painters draw counts and hints themselves; they paint them dim (a zero count
-// warns), which a setting value alone never is.
-function paintedText(color: string | undefined, text: string): string {
-  if (color !== "dim" && color !== "warning") return text;
+// Each painter's own copy, keyed by the color it paints it in; values never come through these.
+const windowNotices = fixedCopy({
+  "muted|  Type to search": "  입력해 검색",
+  "muted|Preview:": "미리보기:",
+  "dim|  No matching settings": "  일치하는 설정 없음",
+  "dim|  No settings available": "  설정 없음",
+  "muted|  No matches": "  일치 없음",
+});
+const windowCopy: PaintedCopy = (color, text) => {
+  const notice = windowNotices(color, text);
+  if (notice !== text || (color !== "dim" && color !== "warning")) return notice;
   // The search banner sizes its field by the English count, so the Korean must not be wider.
   if (matchCount.test(text)) return text.replace(matchCount, "$1건");
   return color === "dim" ? translateHint(text, hintRoom) ?? text : text;
-}
+};
+const fieldCopy = fixedCopy({ "muted|  Type to search": "  입력해 검색", "muted|  Search: ": "  검색: " });
+const composerCopy = fixedCopy({ "muted|Preview:": "미리보기:" });
+const snapcompactCopy = fixedCopy({
+  "dim|  rendering sample…": "  예시 렌더링 중…",
+  "dim|  (sample render failed)": "  예시 렌더링 실패",
+  "dim|  (graphic sample needs a Kitty-graphics terminal)": "  (그래픽 예시는 Kitty 그래픽 터미널에서 표시)",
+});
+const panelNotices = fixedCopy({
+  "dim|  No settings available": "  설정 없음",
+  "dim|  No matching settings": "  일치하는 설정 없음",
+  "dim|  Type to search": "  입력해 검색",
+});
+const panelCopy: PaintedCopy = (color, text) => {
+  const notice = panelNotices(color, text);
+  if (notice !== text || color !== "dim") return notice;
+  if (text.startsWith("  Search: ")) return `  검색: ${text.slice("  Search: ".length)}`;
+  return translateHint(text, Number.POSITIVE_INFINITY, 2) ?? text;
+};
 
-const paintedThemes = new WeakMap<Theme, Theme>();
+const paintedThemes = new WeakMap<PaintedCopy, WeakMap<Theme, Theme>>();
 
-function paintedTheme(theme: Theme): Theme {
-  const cached = paintedThemes.get(theme);
+function paintedTheme(theme: Theme, copy: PaintedCopy): Theme {
+  let themes = paintedThemes.get(copy);
+  if (!themes) paintedThemes.set(copy, themes = new WeakMap());
+  const cached = themes.get(theme);
   if (cached) return cached;
   const methods = new Map<PropertyKey, unknown>();
   // The resolved theme keeps its colors in private fields, so its methods stay bound to it.
@@ -421,53 +527,14 @@ function paintedTheme(theme: Theme): Theme {
       const value: unknown = Reflect.get(target, key, target);
       if (typeof value !== "function") return value;
       const method = key === "fg" || key === "style"
-        ? (name: string | undefined, text: string) => value.call(target, name, paintedText(name, text))
+        ? (name: string | undefined, text: string) => value.call(target, name, copy(name, text))
         : value.bind(target);
       methods.set(key, method);
       return method;
     },
   });
-  paintedThemes.set(theme, localized);
+  themes.set(theme, localized);
   return localized;
-}
-
-// Notices the painters draw as a row of their own; a setting row always carries its label too.
-const rowCopy: Readonly<Record<string, string>> = {
-  "Preview:": "미리보기:",
-  "Type to search": "입력해 검색",
-  "No matching settings": "일치하는 설정 없음",
-  "No settings available": "설정 없음",
-  "No matches": "일치 항목 없음",
-  "No items": "항목 없음",
-  "No matching items": "일치 항목 없음",
-  "rendering sample…": "예시 렌더링 중…",
-  "(sample render failed)": "예시 렌더링 실패",
-  "(graphic sample needs a Kitty-graphics terminal)": "(그래픽 예시는 Kitty 그래픽 터미널에서 표시)",
-};
-
-// Swaps `english` in a styled row, taking the width difference from the padding after it.
-function swapRun(row: string, english: string, korean: string): string {
-  const at = row.indexOf(english);
-  if (at === -1) return row;
-  const end = at + english.length;
-  const codes = /^(?:\x1b\[[0-9;:]*m)*/u.exec(row.slice(end))![0];
-  let rest = row.slice(end + codes.length);
-  const extra = visibleWidth(korean) - visibleWidth(english);
-  if (extra < 0) rest = " ".repeat(-extra) + rest;
-  else rest = rest.slice(Math.min(extra, /^ */u.exec(rest)![0].length));
-  return row.slice(0, at) + korean + codes + rest;
-}
-
-function translateNotices(rows: readonly string[], theme: Theme): readonly string[] {
-  const bar = theme.symbols.box.vertical;
-  return mapChanged(rows, row => {
-    const plain = Bun.stripANSI(row).replaceAll(bar, "").replace(/[█│┃]+\s*$/u, "").trim();
-    if (Object.hasOwn(rowCopy, plain)) return swapRun(row, plain, rowCopy[plain]!);
-    if (plain.startsWith("Search: ")) return swapRun(row, "Search: ", "검색: ");
-    // Panels painted inside the window (plugin pages) draw their key hints as rows of their own.
-    const hint = translateHint(plain, Number.POSITIVE_INFINITY, 2);
-    return hint ? swapRun(row, plain, hint) : row;
-  });
 }
 
 // The composer-shape preview cuts the prompt to the row with the theme's ellipsis; the Korean
@@ -475,12 +542,12 @@ function translateNotices(rows: readonly string[], theme: Theme): readonly strin
 function translatePrompt(rows: readonly string[], theme: Theme): readonly string[] {
   const ellipsis = theme.symbols.ellipsis;
   return mapChanged(rows, row => {
-    const at = row.indexOf(englishPrompt.slice(0, 8));
+    const at = row.indexOf(englishPrompt.slice(0, 3));
     if (at === -1) return row;
     let shown = 0;
     while (shown < englishPrompt.length && row[at + shown] === englishPrompt[shown]) shown++;
     const cut = shown < englishPrompt.length;
-    if (cut && !row.startsWith(ellipsis, at + shown)) return row;
+    if (shown < 3 || (cut && !row.startsWith(ellipsis, at + shown))) return row;
     const cells = shown + (cut ? visibleWidth(ellipsis) : 0);
     const prompt = visibleWidth(previewPrompt) <= cells
       ? previewPrompt + " ".repeat(cells - visibleWidth(previewPrompt))
@@ -489,42 +556,77 @@ function translatePrompt(rows: readonly string[], theme: Theme): readonly string
   });
 }
 
-// The window's rows hold every child it paints (editors, previews, plugin pages), so its own
-// output is where their notices and the preview prompt are translated.
+function localizePainter(
+  painter: Painter,
+  owns: (node: UiNode) => boolean,
+  copy: PaintedCopy,
+  rows?: (rows: readonly string[], theme: Theme) => readonly string[],
+): Painter {
+  return (node, cx) => {
+    if (!owns(node)) return painter(node, cx);
+    const block = painter(node, Object.create(cx, { theme: { get: () => paintedTheme(cx.theme, copy) } }));
+    const next = rows?.(block.rows, cx.theme) ?? block.rows;
+    return next === block.rows ? block : { ...block, rows: next };
+  };
+}
+
 function localizeWindow(painter: Painter): Painter {
+  const localized = localizePainter(painter, node => terminalWindows.has(node), windowCopy);
   return (node, cx) => {
     if (!terminalWindows.has(node)) return painter(node, cx);
     localizeDescendants(node, []);
     const room = hintRoom;
     hintRoom = cx.width - 4;
     try {
-      const block = painter(node, Object.create(cx, { theme: { get: () => paintedTheme(cx.theme) } }));
-      const rows = translatePrompt(translateNotices(block.rows, cx.theme), cx.theme);
-      return rows === block.rows ? block : { ...block, rows };
+      return localized(node, cx);
     } finally {
       hintRoom = room;
     }
   };
 }
 
-const painted = (kind: UiNode["kind"]) => painterFor({ kind, props: () => ({}) } as unknown as UiNode);
+const painted = (kind: UiNode["kind"], role?: string) =>
+  painterFor({ kind, props: () => (role ? { role } : {}) } as unknown as UiNode);
 
 export function localizeTerminalPainters(): () => void {
+  const restores: (() => void)[] = [];
   const prefs = painted("prefs");
-  if (!prefs) return () => undefined;
-  const localized = localizeWindow(prefs);
-  definePainter("prefs", localized);
+  if (prefs) {
+    const localized = localizeWindow(prefs);
+    definePainter("prefs", localized);
+    restores.push(() => {
+      if (painted("prefs") === localized) definePainter("prefs", prefs);
+    });
+  }
+  const owned = (node: UiNode) => terminalNodes.has(node);
+  const roles = [
+    ["col", "omp.form.field", fieldCopy],
+    ["col", composerShapeRole, composerCopy, translatePrompt],
+    ["col", snapcompactShapeRole, snapcompactCopy],
+    ["card", pluginRole, panelCopy],
+    ["card", pluginFieldRole, panelCopy],
+  ] as const;
+  for (const [kind, role, copy, rows] of roles) {
+    if (!rolePainterRegistrations().has(`${kind}|${role}`)) continue;
+    const original = painted(kind, role)!;
+    const localized = localizePainter(original, owned, copy, rows);
+    defineRolePainter(kind, role, localized);
+    restores.push(() => {
+      if (painted(kind, role) === localized) defineRolePainter(kind, role, original);
+    });
+  }
   return () => {
-    if (painted("prefs") === localized) definePainter("prefs", prefs);
+    for (const restore of restores) restore();
+    for (const release of [...projections]) release();
   };
 }
 
-function projectFields(fields: Fields, copy: Readonly<Record<string, Translate>>): Fields {
+function projectFields(fields: Fields, copy: Copy): Fields {
   let next: Record<string, unknown> | undefined;
   for (const [field, translate] of Object.entries(copy)) {
     if (!Object.hasOwn(fields, field)) continue;
     const before = fields[field];
-    const after = translate(before);
+    const after = translate(before, fields);
     if (after !== before) (next ??= { ...fields })[field] = after;
   }
   return next ?? fields;

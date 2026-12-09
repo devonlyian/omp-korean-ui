@@ -5,7 +5,7 @@
   },
   "git.enabled": {
     "label": "Git 연동",
-    "description": "TUI에 Git 브랜치, 상태, PR 정보를 표시하고 저장소 메타데이터의 변경을 감시합니다."
+    "description": "TUI에 Git 분기, 상태, PR 정보를 표시하고 저장소 메타데이터의 변경을 감시합니다."
   },
   "git.childRepoDiscovery": {
     "label": "하위 저장소 찾기",
@@ -133,7 +133,7 @@
   },
   "tui.screen": {
     "label": "화면 모드",
-    "description": "Tern은 별도입니다. PgUp/PgDn·Ctrl+Home/Ctrl+End·휠로 이동합니다. 종료 시 기록 출력은 끌 수 있습니다. 드래그로 선택하며 두 번 클릭은 단어, 세 번은 줄을 고릅니다. ⇧+drag(iTerm2: Option+drag)는 터미널 선택입니다.",
+    "description": "전체 화면(Tern 제외)에서는 PgUp/PgDn·Ctrl+Home/Ctrl+End·휠로 스크롤하고 종료 시 기록을 출력합니다(끌 수 있음). 드래그로 선택합니다(두 번 클릭: 단어, 세 번: 줄). ⇧+drag(iTerm2: Option+drag)는 터미널 선택입니다.",
     "options": {
       "inline": { "label": "인라인", "detail": "셸 프롬프트 아래, 기록은 스크롤백에" },
       "fullscreen": { "label": "전체 화면", "detail": "대체 화면 하단 입력창, omp 스크롤" }
@@ -181,7 +181,7 @@
   },
   "tui.renderMermaid": {
     "label": "Mermaid 다이어그램 표시",
-    "description": "```mermaid로 시작하는 코드 블록을 ASCII 다이어그램으로 표시합니다."
+    "description": "언어를 mermaid로 지정한 Markdown 코드 블록을 ASCII 다이어그램으로 표시합니다."
   },
   "tui.renderSvg": {
     "label": "SVG 그림 표시",
@@ -483,7 +483,8 @@
     "label": "세션 트리 필터",
     "description": "세션 트리를 열 때 적용할 기본 필터를 선택합니다.",
     "options": {
-      "default": { "label": "기본값" },
+      "branches": { "label": "분기 보기" },
+      "default": { "label": "기본 목록" },
       "no-tools": { "label": "도구 제외" },
       "user-only": { "label": "사용자 메시지만" },
       "labeled-only": { "label": "라벨이 있는 항목만" },
@@ -807,6 +808,6 @@
   },
   "stream.redactPatterns": {
     "label": "추가 가림 패턴",
-    "description": "env/secrets.yml의 값과 내장 자격 증명 패턴에 더해, 스트리밍하는 각 행에서 가릴 문자열을 정규식으로 지정합니다."
+    "description": "환경 변수와 secrets.yml의 비밀 정보, 내장 자격 증명 패턴 외에 스트리밍하는 각 행에서 가릴 문자열을 정규식으로 지정합니다."
   }
 }

@@ -288,7 +288,13 @@
   },
   "todo.backend": {
     "label": "할 일 목록 백엔드",
-    "description": "할 일 목록을 반영할 확장을 선택합니다. Native를 선택하면 목록을 세션에만 보관합니다."
+    "description": "할 일 목록을 반영할 확장을 선택합니다. ‘세션에만 저장’을 선택하면 목록을 세션에만 보관합니다.",
+    "options": {
+      "native": {
+        "label": "세션에만 저장",
+        "detail": "할 일 목록을 확장에 보내지 않음"
+      }
+    }
   },
   "tasks.todoClearDelay": {
     "label": "할 일 자동 정리 대기 시간",
@@ -646,7 +652,7 @@
   },
   "ssh.multiplexing": {
     "label": "SSH 연결 공유",
-    "description": "ssh:// 읽기·쓰기·확인에 호스트별 OpenSSH ControlMaster를 공유합니다. 끄면 ControlMaster/ControlPath/ControlPersist 없이 ssh_config나 ssh 래퍼로 매번 연결합니다."
+    "description": "ssh:// 읽기·쓰기·확인에 호스트별 연결을 공유합니다. 끄면 호출마다 ssh를 실행하며 ControlMaster/ControlPath/ControlPersist는 ssh_config나 래퍼에 맡깁니다."
   },
   "tools.commands": {
     "label": "도구 명령",
@@ -692,7 +698,7 @@
   },
   "bash.allowCompoundCommands": {
     "label": "복합 명령 허용",
-    "description": "&&로 연결한 명령은 각각 평가합니다. 일치하는 규칙이 없는 명령은 일반 bash 승인 정책과 모드를 따릅니다."
+    "description": "셸 확장·glob 패턴·cd 등이 없는 단순 명령을 &&로 이은 경우만 명령별로 평가합니다. 일치하는 규칙이 없는 명령은 일반 bash 승인 정책과 모드를 따릅니다."
   },
   "bash.autoBackground.enabled": {
     "label": "Bash 자동 백그라운드 실행",
@@ -704,7 +710,7 @@
   },
   "bash.gitGuard": {
     "label": "Git 보호",
-    "description": "기본 체크아웃은 merge/rebase/pull/cherry-pick/revert, clean(모의 제외), stash, commit --amend, reset --hard, checkout/switch/restore를 막습니다. 연결 작업 트리는 허용하고 reset·전환·복원 전 버릴 변경을 백업합니다."
+    "description": "주 체크아웃: merge/rebase/pull/cherry-pick/revert(계속·중단 외), reset --hard/커밋 이동·checkout/switch/restore(병합·리베이스 충돌 외)·stash, --amend·clean(-n 외) 차단. 비 bare 연결 작업 트리는 백업 후 허용합니다."
   },
   "bash.patterns": {
     "label": "Bash 승인 패턴",
@@ -825,7 +831,7 @@
   },
   "browser.relay": {
     "label": "브라우저 릴레이",
-    "description": "Chrome 실행 중 네이티브 호스트가 릴레이를 제공합니다(`omp browser-relay install`). CDP보다 우선하며 PI_BROWSER_RELAY=0(끔)·1(켬)·only(전용)로 지정합니다. 서브에이전트는 전용 또는 app: \"relay\"일 때만 씁니다."
+    "description": "에이전트가 내 Chrome 탭을 제어합니다(`omp browser-relay install`). Chrome 실행 중 CDP보다 우선합니다(PI_BROWSER_RELAY=0/1/only: 끔/켬/전용). 서브에이전트는 only 또는 app: \"relay\"일 때만 씁니다."
   },
   "browser.relayUrl": {
     "label": "브라우저 릴레이 URL",
