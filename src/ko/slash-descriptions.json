@@ -302,5 +302,9 @@
   "Show live provider SSE frames": "공급자의 실시간 SSE 프레임 보기",
   "Expose JavaScriptCore inspector socket (experimental)": "JavaScriptCore 검사기 소켓 공개 (실험적)",
   "Write visible TUI conversation to a temp txt": "화면의 TUI 대화를 임시 txt 파일로 저장",
-  "Remove saved tool outputs from sessions unused for 30 days": "30일간 안 쓴 세션의 저장된 도구 출력 제거"
+  "Remove saved tool outputs from sessions unused for 30 days": "30일간 안 쓴 세션의 저장된 도구 출력 제거",
+  "Generate AGENTS.md for current codebase": "현재 코드베이스의 AGENTS.md 생성",
+  "Toggle builtin autoresearch mode, or pass off / clear, or a goal message.": "내장 autoresearch 모드 전환. off·clear 또는 목표 메시지 지정 가능",
+  "Leave autoresearch mode": "autoresearch 모드 종료",
+  "Reset worktree to baseline and close the active session": "작업 트리를 기준선으로 되돌리고 세션 종료"
 }

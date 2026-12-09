@@ -1,6 +1,7 @@
 import type { AutocompleteItem } from "@oh-my-pi/pi-coding-agent/autocomplete/autocomplete";
 import type { AutocompleteProviderFactory } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/types";
 import { BUILTIN_SLASH_COMMAND_RESERVED_NAMES } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
+import { loadBundledCommands } from "@oh-my-pi/pi-coding-agent/task/commands";
 import { mapChanged } from "./display";
 import descriptions from "./slash-descriptions.json";
 
@@ -11,6 +12,11 @@ interface Suggestions {
 }
 
 const translations: Readonly<Record<string, string>> = descriptions;
+// omp also ships commands outside the builtin registry: embedded workflow commands such as /init
+// and /autoresearch from the builtin autoresearch extension.
+const shippedCommands: ReadonlySet<string> = new Set([
+  ...BUILTIN_SLASH_COMMAND_RESERVED_NAMES, ...loadBundledCommands().map(command => command.name), "autoresearch",
+]);
 const loopState = /^Loop: on \((?:(?<remaining>\d+) of (?<total>\d+) iterations? remaining|(?<duration>\d+) (?<unit>hour|minute|second)s? limit)?(?:, )?(?:(?<condition>until|while) (?<command>`.*`) succeeds)?\)$/u;
 const loopUnits: Readonly<Record<string, string>> = { hour: "시간", minute: "분", second: "초" };
 
@@ -66,12 +72,13 @@ function localize(suggestions: Suggestions | null, before: string): Suggestions 
   if (!suggestions || !slash) return suggestions;
   const [, command, argument] = slash;
   if (suggestions.prefix !== (argument ?? before)) return suggestions;
-  if (argument !== undefined && !BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(command!)) return suggestions;
+  if (argument !== undefined && !shippedCommands.has(command!)) return suggestions;
 
   const items = mapChanged(suggestions.items, item => {
     if (!item.description) return item;
     if (argument !== undefined) {
-      if (item.value !== `${item.label} `) return item;
+      // Builtin subcommands complete to "name "; extension argument completions to "name".
+      if (item.value.trimEnd() !== item.label) return item;
       if (command === "effort" && item.description.endsWith(" (current)")) {
         const label = item.description.slice(0, -" (current)".length);
         if (Object.hasOwn(translations, label)) return { ...item, description: `${translations[label]} (현재)` };
@@ -79,7 +86,7 @@ function localize(suggestions: Suggestions | null, before: string): Suggestions 
       const description = translateSlashText(item.description);
       return description === item.description ? item : { ...item, description };
     }
-    if (item.value !== "skill:" && !BUILTIN_SLASH_COMMAND_RESERVED_NAMES.has(item.value)) return item;
+    if (item.value !== "skill:" && !shippedCommands.has(item.value)) return item;
     const description = translateSlashText(item.description);
     const nativeDetail = item.nativeDetail && translateSlashText(item.nativeDetail);
     // omp treats the text after the first colon as a separate live state in Tern.

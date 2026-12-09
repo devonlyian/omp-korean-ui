@@ -5667,6 +5667,10 @@
     "/record": "Start or stop recording this screen to a replayable file (omp play)",
     "/pause": "Freeze all agents (main, subagents, advisor) until resumed",
     "/forget-approvals": "Forget every file and folder approval Ask and remember has recorded",
-    "/quit": "Quit the application"
+    "/quit": "Quit the application",
+    "/init": "Generate AGENTS.md for current codebase",
+    "/autoresearch": "Toggle builtin autoresearch mode, or pass off / clear, or a goal message.",
+    "/autoresearch clear": "Reset worktree to baseline and close the active session",
+    "/autoresearch off": "Leave autoresearch mode"
   }
 }

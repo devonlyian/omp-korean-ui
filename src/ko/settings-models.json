@@ -14,7 +14,7 @@
       "30s": { "label": "30초" },
       "1m": { "label": "1분" },
       "5m": { "label": "5분" },
-      "off": { "label": "끔", "detail": "백그라운드에서 사용량 API를 조회하지 않습니다." }
+      "off": { "label": "끔", "detail": "백그라운드 사용량 API 조회 안 함" }
     }
   },
   "modelRoleStorage": {
@@ -23,11 +23,11 @@
     "options": {
       "global": {
         "label": "전역",
-        "detail": "역할별 모델을 활성 프로필의 설정에 저장합니다(현재 동작)."
+        "detail": "활성 프로필 설정에 저장 (현재 동작)"
       },
       "project": {
         "label": "프로젝트별",
-        "detail": "역할별 모델을 프로젝트의 .omp/config.yml에 저장합니다. 프로젝트에 지정되지 않은 역할은 전역 기본값을 사용합니다."
+        "detail": ".omp/config.yml 저장·미지정은 전역값"
       }
     }
   },
@@ -49,19 +49,19 @@
     "options": {
       "off": {
         "label": "끔",
-        "detail": "Prewalk를 위해 프롬프트를 분류하지 않습니다."
+        "detail": "Prewalk용 프롬프트 분류 안 함"
       },
       "suggest": {
         "label": "제안",
-        "detail": "작업을 분류해 결과를 알리고, ‘계획 모델로 전환’ 모드라면 다른 모델이 계획을 맡을지 여부도 알려 줍니다. 실제로 인계를 예약하지는 않습니다."
+        "detail": "분류 결과·계획 모델 전환 여부만 안내"
       },
       "on": {
         "label": "켬",
-        "detail": "어려운 추론이 초반에 집중된다고 확실히 판단하면, 활성 모델에서 자동 인계 대상으로 넘기도록 예약합니다. 다음 작업은 이번 계획을 시작한 활성 모델로 돌아갑니다."
+        "detail": "초반 추론 집중 판정 시 인계 예약"
       },
       "escalate": {
         "label": "계획 모델로 전환",
-        "detail": "켬과 같은 방식으로 인계하되 먼저 Prewalk 계획 모델(prewalk.from)에서 계획합니다. 어려운 추론이 초반에 집중된다고 확실히 판단한 작업은 준비 전에 이 모델로 전환한 뒤 이 모델에서 인계합니다. 다음 작업은 이번 작업을 시작했던 모델에서 시작합니다. 계획 모델이 이미 활성 상태라면 켬과 동일하게 동작하며, 이 경우 '@initial'로 돌려보낼 별도의 모델이 없습니다."
+        "detail": "prewalk.from으로 먼저 전환 후 인계"
       }
     }
   },
@@ -87,31 +87,31 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "프롬프트마다 자동으로 판단합니다."
+        "detail": "프롬프트별 자동 판단"
       },
       "minimal": {
         "label": "최소",
-        "detail": "매우 짧게 추론합니다(약 1k 토큰)."
+        "detail": "매우 짧은 추론 (약 1k 토큰)"
       },
       "low": {
         "label": "낮음",
-        "detail": "가볍게 추론합니다(약 2k 토큰)."
+        "detail": "가벼운 추론 (약 2k 토큰)"
       },
       "medium": {
         "label": "보통",
-        "detail": "적당한 깊이로 추론합니다(약 8k 토큰)."
+        "detail": "적당한 깊이의 추론 (약 8k 토큰)"
       },
       "high": {
         "label": "높음",
-        "detail": "깊게 추론합니다(약 16k 토큰)."
+        "detail": "깊은 추론 (약 16k 토큰)"
       },
       "xhigh": {
         "label": "매우 높음",
-        "detail": "더 길게 추론합니다(약 32k 토큰)."
+        "detail": "더 긴 추론 (약 32k 토큰)"
       },
       "max": {
         "label": "최대",
-        "detail": "모델이 지원하는 최대 수준으로 추론합니다."
+        "detail": "모델이 지원하는 최대 추론 수준"
       }
     }
   },
@@ -170,15 +170,15 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "Gemini 모델에서는 설명을 프롬프트에 넣고 다른 모델에서는 도구 스키마에 유지합니다."
+        "detail": "Gemini만 프롬프트에 도구 설명 포함"
       },
       "on": {
         "label": "켬",
-        "detail": "항상 시스템 프롬프트에 도구 설명을 넣습니다."
+        "detail": "항상 시스템 프롬프트에 도구 설명 포함"
       },
       "off": {
         "label": "끔",
-        "detail": "공급자 도구 스키마에만 설명을 유지합니다."
+        "detail": "공급자 도구 스키마에만 설명 유지"
       }
     }
   },
@@ -204,19 +204,19 @@
     "options": {
       "default": {
         "label": "기본값",
-        "detail": "간결하고 근거를 우선하는 엔지니어처럼, 핵심 정보와 실행 방안을 담아 짧게 답합니다."
+        "detail": "근거 우선, 간결하고 실행 중심인 답변"
       },
       "friendly": {
         "label": "친근함",
-        "detail": "따뜻하게 격려하며 꾸준히 진척을 내고 의욕을 유지하도록 돕습니다."
+        "detail": "따뜻한 격려로 진척과 의욕 유지"
       },
       "pragmatic": {
         "label": "실용적",
-        "detail": "명확성과 엄밀함을 중시하며 요점을 효율적으로 전달합니다."
+        "detail": "명확하고 엄밀한 요점 전달"
       },
       "none": {
         "label": "없음",
-        "detail": "말투 블록 전체를 생략합니다."
+        "detail": "말투 블록 생략"
       }
     }
   },
@@ -256,27 +256,27 @@
     "options": {
       "-1": {
         "label": "기본값",
-        "detail": "공급자 기본값을 사용합니다."
+        "detail": "공급자 기본값 사용"
       },
       "0.1": {
         "label": "0.1",
-        "detail": "선택 범위를 매우 좁힙니다."
+        "detail": "매우 좁은 선택 범위"
       },
       "0.3": {
         "label": "0.3",
-        "detail": "선택 범위를 좁힙니다."
+        "detail": "좁은 선택 범위"
       },
       "0.5": {
         "label": "0.5",
-        "detail": "일관성과 다양성의 균형을 맞춥니다."
+        "detail": "일관성과 다양성의 균형"
       },
       "0.9": {
         "label": "0.9",
-        "detail": "선택 범위를 넓힙니다."
+        "detail": "넓은 선택 범위"
       },
       "1": {
         "label": "1",
-        "detail": "누적 확률로 샘플링 후보를 걸러내지 않습니다."
+        "detail": "누적 확률 필터링 없음"
       }
     }
   },
@@ -312,19 +312,19 @@
     "options": {
       "-1": {
         "label": "기본값",
-        "detail": "공급자 기본값을 사용합니다."
+        "detail": "공급자 기본값 사용"
       },
       "0.01": {
         "label": "0.01",
-        "detail": "기준을 매우 낮게 적용합니다."
+        "detail": "매우 낮은 확률 기준"
       },
       "0.05": {
         "label": "0.05",
-        "detail": "선택 범위와 필터 강도의 균형을 맞춥니다."
+        "detail": "선택 범위와 필터 강도의 균형"
       },
       "0.1": {
         "label": "0.1",
-        "detail": "기준을 엄격하게 적용합니다."
+        "detail": "엄격한 확률 기준"
       }
     }
   },
@@ -408,31 +408,31 @@
     "options": {
       "none": {
         "label": "없음",
-        "detail": "service_tier를 생략합니다(표준 처리)."
+        "detail": "service_tier 생략 (표준 처리)"
       },
       "auto": {
         "label": "자동",
-        "detail": "공급자가 기본 방식으로 등급을 선택합니다."
+        "detail": "공급자의 기본 등급 선택 방식"
       },
       "default": {
         "label": "기본값",
-        "detail": "표준 우선순위로 처리합니다."
+        "detail": "표준 우선순위로 처리"
       },
       "flex": {
         "label": "Flex",
-        "detail": "지원되는 경우 비용은 낮고 지연 시간은 깁니다."
+        "detail": "지원 시 낮은 비용·긴 지연"
       },
       "scale": {
         "label": "Scale",
-        "detail": "사용 가능한 경우 Scale Tier 크레딧을 사용합니다."
+        "detail": "지원 시 Scale Tier 크레딧 사용"
       },
       "priority": {
         "label": "우선",
-        "detail": "더 빠르게 처리하며 프리미엄 요금이 적용됩니다."
+        "detail": "빠른 처리·프리미엄 요금"
       },
       "ultrafast": {
         "label": "초고속",
-        "detail": "지연 시간이 가장 짧습니다. OpenAI API 미리보기 이용 권한이 있거나 Codex 또는 릴레이 모델이 이 등급을 지원한다고 명시한 경우에 사용할 수 있습니다."
+        "detail": "최저 지연 (미리보기 권한·지원 모델)"
       }
     }
   },
@@ -442,11 +442,11 @@
     "options": {
       "none": {
         "label": "없음",
-        "detail": "표준 방식으로 처리합니다."
+        "detail": "표준 처리"
       },
       "priority": {
         "label": "우선",
-        "detail": "직접 연결한 Claude 모델이 지원할 경우 고속 모드(`speed: \"fast\"`)를 사용합니다. Bedrock/Vertex에서는 적용되지 않습니다."
+        "detail": "지원 Claude 직접 연결 시 고속 모드"
       }
     }
   },
@@ -456,15 +456,15 @@
     "options": {
       "none": {
         "label": "없음",
-        "detail": "표준 방식으로 처리합니다."
+        "detail": "표준 처리"
       },
       "flex": {
         "label": "Flex",
-        "detail": "비용은 낮고 지연 시간은 깁니다(Gemini API + Vertex)."
+        "detail": "낮은 비용·긴 지연 (Gemini API + Vertex)"
       },
       "priority": {
         "label": "우선",
-        "detail": "처리 속도와 안정성이 높습니다(Gemini API + Vertex)."
+        "detail": "안정적 고속 처리 (Gemini API + Vertex)"
       }
     }
   },
@@ -474,11 +474,11 @@
     "options": {
       "none": {
         "label": "없음",
-        "detail": "표준 경로를 사용합니다."
+        "detail": "표준 경로 사용"
       },
       "priority": {
         "label": "우선",
-        "detail": "모델이 지원하면 고속 경로(`-fast`/`-priority`/`-lightning`)를 사용합니다."
+        "detail": "지원 시 -fast/-priority/-lightning"
       }
     }
   },
@@ -488,35 +488,35 @@
     "options": {
       "inherit": {
         "label": "상속",
-        "detail": "메인 에이전트에서 현재 쓰는 계열별 등급을 따릅니다."
+        "detail": "메인 에이전트의 현재 계열별 등급"
       },
       "none": {
         "label": "없음",
-        "detail": "표준 방식으로 처리합니다."
+        "detail": "표준 처리"
       },
       "auto": {
         "label": "자동",
-        "detail": "공급자가 기본 방식으로 등급을 선택합니다(OpenAI 계열)."
+        "detail": "공급자 기본 선택 방식 (OpenAI 계열)"
       },
       "default": {
         "label": "기본값",
-        "detail": "표준 우선순위로 처리합니다(OpenAI 계열)."
+        "detail": "표준 우선순위 (OpenAI 계열)"
       },
       "flex": {
         "label": "Flex",
-        "detail": "처리 용량을 유연하게 할당하는 등급을 사용합니다(OpenAI/Google 계열)."
+        "detail": "유연한 용량 (OpenAI/Google 계열)"
       },
       "scale": {
         "label": "Scale",
-        "detail": "Scale Tier 크레딧을 사용합니다(OpenAI 계열)."
+        "detail": "Scale Tier 크레딧 (OpenAI 계열)"
       },
       "priority": {
         "label": "우선",
-        "detail": "서브에이전트가 쓰는 모델 계열에서 지원하는 경우 우선 등급을 적용합니다."
+        "detail": "지원 계열에만 우선 등급 적용"
       },
       "ultrafast": {
         "label": "초고속",
-        "detail": "지원되는 경우 초고속으로 처리합니다(OpenAI 계열)."
+        "detail": "지원 시 초고속 처리 (OpenAI 계열)"
       }
     }
   },
@@ -526,35 +526,35 @@
     "options": {
       "inherit": {
         "label": "상속",
-        "detail": "메인 에이전트에서 현재 쓰는 계열별 등급을 따릅니다."
+        "detail": "메인 에이전트의 현재 계열별 등급"
       },
       "none": {
         "label": "없음",
-        "detail": "표준 방식으로 처리합니다."
+        "detail": "표준 처리"
       },
       "auto": {
         "label": "자동",
-        "detail": "공급자가 기본 방식으로 등급을 선택합니다(OpenAI 계열)."
+        "detail": "공급자 기본 선택 방식 (OpenAI 계열)"
       },
       "default": {
         "label": "기본값",
-        "detail": "표준 우선순위로 처리합니다(OpenAI 계열)."
+        "detail": "표준 우선순위 (OpenAI 계열)"
       },
       "flex": {
         "label": "Flex",
-        "detail": "처리 용량을 유연하게 할당하는 등급을 사용합니다(OpenAI/Google 계열)."
+        "detail": "유연한 용량 (OpenAI/Google 계열)"
       },
       "scale": {
         "label": "Scale",
-        "detail": "Scale Tier 크레딧을 사용합니다(OpenAI 계열)."
+        "detail": "Scale Tier 크레딧 (OpenAI 계열)"
       },
       "priority": {
         "label": "우선",
-        "detail": "자문 모델 계열에서 지원하는 경우 우선 등급을 적용합니다."
+        "detail": "지원 계열에만 우선 등급 적용"
       },
       "ultrafast": {
         "label": "초고속",
-        "detail": "지원되는 경우 초고속으로 처리합니다(OpenAI 계열)."
+        "detail": "지원 시 초고속 처리 (OpenAI 계열)"
       }
     }
   },
@@ -597,15 +597,15 @@
     "options": {
       "any": {
         "label": "모든 오류",
-        "detail": "어떤 공급자 오류에서도 모델을 전환할 수 있습니다."
+        "detail": "모든 공급자 오류 시 전환 허용"
       },
       "usage-limit": {
         "label": "사용 한도만",
-        "detail": "사용 한도에 도달했을 때만 전환합니다. 다른 오류는 같은 모델로 재시도한 뒤 표시합니다."
+        "detail": "사용 한도 시에만 전환, 그 외는 재시도"
       },
       "except-usage-limit": {
         "label": "사용 한도 이외의 오류",
-        "detail": "사용 한도가 풀릴 때까지 기다리거나 오류를 표시합니다. 다른 오류가 발생하면 모델을 전환합니다."
+        "detail": "한도 해제 대기 또는 오류 표시"
       }
     }
   },
@@ -623,23 +623,23 @@
     "options": {
       "5": {
         "label": "5%",
-        "detail": "할당량이 거의 소진되었을 때만 대체를 시도합니다."
+        "detail": "거의 소진된 경우에만 대체 시도"
       },
       "10": {
         "label": "10%",
-        "detail": "적당한 여유를 남깁니다."
+        "detail": "적당한 여유 확보"
       },
       "15": {
         "label": "15%",
-        "detail": "여유를 넉넉히 남깁니다."
+        "detail": "넉넉한 여유 확보"
       },
       "20": {
         "label": "20%",
-        "detail": "일찍 대체를 시도해 할당량을 보호합니다."
+        "detail": "조기 대체로 할당량 보호"
       },
       "25": {
         "label": "25%",
-        "detail": "여유를 최대한 넉넉히 남깁니다."
+        "detail": "최대한 넉넉한 여유 확보"
       }
     }
   },
@@ -649,15 +649,15 @@
     "options": {
       "confirm": {
         "label": "사용자 확인",
-        "detail": "대화형 세션은 사용자가 확인할 때까지 기본 모델을 유지합니다. 백그라운드 에이전트는 자동 전환합니다."
+        "detail": "대화형 확인 후 전환·백그라운드 자동"
       },
       "auto": {
         "label": "자동 전환",
-        "detail": "항상 설정된 대체 모델 중 다음으로 사용할 수 있는 모델을 선택합니다."
+        "detail": "설정된 대체 모델 중 다음 후보 선택"
       },
       "fail-closed": {
         "label": "실패 처리",
-        "detail": "기준 미만의 잔여 할당량을 쓰지 않으며, 대체 모델도 선택하지 않습니다."
+        "detail": "잔여 할당량 사용·대체 모델 전환 차단"
       }
     }
   },
@@ -671,11 +671,11 @@
     "options": {
       "cooldown-expiry": {
         "label": "대기 시간 만료",
-        "detail": "기본 모델 사용이 제한된 시간이 지나면 돌아갑니다."
+        "detail": "기본 모델 사용 제한이 끝나면 복귀"
       },
       "never": {
         "label": "복귀 안 함",
-        "detail": "직접 바꿀 때까지 대체 모델을 유지합니다."
+        "detail": "직접 바꿀 때까지 대체 모델 유지"
       }
     }
   },
@@ -722,11 +722,11 @@
     "options": {
       "standard": {
         "label": "표준",
-        "detail": "기본 처리 경로를 사용합니다(service_tier 생략)."
+        "detail": "기본 처리 경로 (service_tier 생략)"
       },
       "priority": {
         "label": "우선",
-        "detail": "안정성이 더 높은 우선 처리 경로를 사용하며 토큰당 프리미엄 요금이 적용됩니다."
+        "detail": "높은 안정성·토큰당 프리미엄 요금"
       }
     }
   },
@@ -736,63 +736,63 @@
     "options": {
       "default": {
         "label": "기본값",
-        "detail": "CPU만으로 추론합니다."
+        "detail": "CPU 전용 추론"
       },
       "gpu": {
         "label": "GPU",
-        "detail": "가속을 지원하는 공급자(WebGPU/Metal, CUDA 또는 DirectML)를 사용합니다."
+        "detail": "WebGPU/Metal·CUDA·DirectML 가속"
       },
       "cpu": {
         "label": "CPU",
-        "detail": "CPU만으로 추론합니다."
+        "detail": "CPU 전용 추론"
       },
       "mlx": {
         "label": "MLX",
-        "detail": "mlx-lm을 통해 Apple silicon GPU를 사용합니다(Python 하위 프로세스, macOS arm64)."
+        "detail": "Apple silicon GPU (mlx-lm, macOS arm64)"
       },
       "metal": {
         "label": "Metal",
-        "detail": "MLX의 별칭입니다."
+        "detail": "MLX 별칭"
       },
       "webgpu": {
         "label": "WebGPU",
-        "detail": "WebGPU/Metal 백엔드를 사용합니다."
+        "detail": "WebGPU/Metal 백엔드"
       },
       "cuda": {
         "label": "CUDA",
-        "detail": "NVIDIA CUDA를 사용합니다(Linux x64)."
+        "detail": "NVIDIA CUDA (Linux x64)"
       },
       "dml": {
         "label": "DirectML",
-        "detail": "DirectML 백엔드를 사용합니다(Windows)."
+        "detail": "DirectML 백엔드 (Windows)"
       },
       "coreml": {
         "label": "CoreML",
-        "detail": "Apple CoreML을 사용합니다. 직접 선택해야 하며 로딩에 실패할 수 있습니다."
+        "detail": "Apple CoreML 수동 선택·로딩 실패 가능"
       },
       "auto": {
         "label": "자동",
-        "detail": "ONNX Runtime이 실행 공급자를 선택합니다."
+        "detail": "ONNX Runtime이 실행 공급자 선택"
       },
       "wasm": {
         "label": "WASM",
-        "detail": "WebAssembly 백엔드를 사용합니다."
+        "detail": "WebAssembly 백엔드"
       },
       "webnn": {
         "label": "WebNN",
-        "detail": "WebNN 백엔드를 사용합니다."
+        "detail": "WebNN 백엔드"
       },
       "webnn-gpu": {
         "label": "WebNN GPU",
-        "detail": "WebNN GPU 장치를 사용합니다."
+        "detail": "WebNN GPU 장치"
       },
       "webnn-cpu": {
         "label": "WebNN CPU",
-        "detail": "WebNN CPU 장치를 사용합니다."
+        "detail": "WebNN CPU 장치"
       },
       "webnn-npu": {
         "label": "WebNN NPU",
-        "detail": "WebNN NPU 장치를 사용합니다."
+        "detail": "WebNN NPU 장치"
       }
     }
   },
@@ -802,59 +802,59 @@
     "options": {
       "default": {
         "label": "기본값",
-        "detail": "각 모델에 포함된 dtype을 사용합니다(현재 q4)."
+        "detail": "모델에 포함된 dtype (현재 q4)"
       },
       "q4": {
         "label": "q4",
-        "detail": "4비트 가중치를 사용합니다. 크기가 가장 작고 속도가 가장 빠릅니다."
+        "detail": "4비트 가중치 (최소 크기·최고 속도)"
       },
       "q4f16": {
         "label": "q4f16",
-        "detail": "4비트 가중치와 fp16 활성값을 사용합니다."
+        "detail": "4비트 가중치·fp16 활성값"
       },
       "q8": {
         "label": "q8",
-        "detail": "8비트 양자화를 사용합니다."
+        "detail": "8비트 양자화"
       },
       "fp16": {
         "label": "fp16",
-        "detail": "16비트 부동 소수점을 사용합니다. 원본에 더 가깝고 크기가 더 큽니다."
+        "detail": "16비트 부동 소수점 (정밀도·크기 증가)"
       },
       "fp32": {
         "label": "fp32",
-        "detail": "최대 정밀도를 사용합니다. 크기가 가장 크고 속도가 가장 느립니다."
+        "detail": "최대 정밀도 (최대 크기·최저 속도)"
       },
       "int8": {
         "label": "int8",
-        "detail": "부호 있는 8비트 정수를 사용합니다."
+        "detail": "부호 있는 8비트 정수"
       },
       "uint8": {
         "label": "uint8",
-        "detail": "부호 없는 8비트 정수를 사용합니다."
+        "detail": "부호 없는 8비트 정수"
       },
       "bnb4": {
         "label": "bnb4",
-        "detail": "bitsandbytes 4비트를 사용합니다."
+        "detail": "bitsandbytes 4비트"
       },
       "q2": {
         "label": "q2",
-        "detail": "2비트 가중치를 사용합니다."
+        "detail": "2비트 가중치"
       },
       "q2f16": {
         "label": "q2f16",
-        "detail": "2비트 가중치와 fp16 활성값을 사용합니다."
+        "detail": "2비트 가중치·fp16 활성값"
       },
       "q1": {
         "label": "q1",
-        "detail": "1비트 가중치를 사용합니다."
+        "detail": "1비트 가중치"
       },
       "q1f16": {
         "label": "q1f16",
-        "detail": "1비트 가중치와 fp16 활성값을 사용합니다."
+        "detail": "1비트 가중치·fp16 활성값"
       },
       "auto": {
         "label": "자동",
-        "detail": "transformers.js가 장치별로 선택합니다."
+        "detail": "transformers.js가 장치별로 선택"
       }
     }
   },
@@ -864,11 +864,11 @@
     "options": {
       "xhigh": {
         "label": "xhigh",
-        "detail": "분류기는 xhigh까지만 선택합니다(기본값)."
+        "detail": "분류기 상한 xhigh (기본값)"
       },
       "max": {
         "label": "max",
-        "detail": "모델이 지원하면 분류기가 max를 선택할 수 있습니다."
+        "detail": "모델이 지원하면 max까지 선택 가능"
       }
     }
   },
@@ -878,7 +878,7 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "서버가 모델에 지정한 프로토콜을 사용합니다."
+        "detail": "서버가 모델에 지정한 프로토콜"
       },
       "openai": {
         "label": "OpenAI",
@@ -896,15 +896,15 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "Codex 모델의 기본값을 사용합니다."
+        "detail": "Codex 모델 기본값 사용"
       },
       "off": {
         "label": "끔",
-        "detail": "OpenAI Codex 모델의 WebSockets를 끕니다."
+        "detail": "WebSockets 사용 안 함"
       },
       "on": {
         "label": "켬",
-        "detail": "OpenAI Codex 모델에서 WebSockets를 강제로 사용합니다."
+        "detail": "WebSockets 강제 사용"
       }
     }
   },
@@ -930,19 +930,19 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "공급자 기본값을 사용합니다. Anthropic OAuth 구독 세션은 기본 1시간, API 키는 5분을 사용합니다. PI_CACHE_RETENTION도 계속 적용됩니다."
+        "detail": "공급자 기본값·PI_CACHE_RETENTION 적용"
       },
       "short": {
         "label": "짧게(5분)",
-        "detail": "캐시 쓰기 비용이 가장 낮습니다. 캐시를 미리 갱신하면 유휴 상태에서도 5분 캐시를 유지할 수 있습니다."
+        "detail": "최저 쓰기 비용·유휴 중에도 갱신 가능"
       },
       "long": {
         "label": "길게(1시간 이상)",
-        "detail": "지원하는 경우 더 긴 TTL을 사용합니다(Anthropic/Bedrock 1시간, OpenAI GPT-5.6+ Responses 12시간). 쓰기 비용이 더 높고 실행 중에만 미리 갱신합니다."
+        "detail": "높은 쓰기 비용·실행 중에만 미리 갱신"
       },
       "none": {
         "label": "끔",
-        "detail": "프롬프트 캐시와 캐시 재사용을 우선하는 라우팅을 끕니다."
+        "detail": "프롬프트 캐시·캐시 우선 라우팅 끔"
       }
     }
   },
@@ -952,15 +952,15 @@
     "options": {
       "off": {
         "label": "끔",
-        "detail": "캐시 미리 갱신을 끕니다."
+        "detail": "미리 갱신 안 함"
       },
       "streaming": {
         "label": "작업 중",
-        "detail": "에이전트 작업 중 오래 걸리는 도구 호출에서도 재생성 비용이 큰 프롬프트 접두사를 보호합니다. 작업을 마치면 갱신을 멈춥니다."
+        "detail": "긴 도구 호출 중 보호·작업 종료 시 중단"
       },
       "idle": {
         "label": "유휴 중에도",
-        "detail": "예상 절감액이 최소 기준을 넘는 동안 실행 사이에도 5분 캐시를 갱신합니다."
+        "detail": "유휴 중 절감 기준 충족 시 5분 캐시 갱신"
       }
     }
   },
@@ -970,15 +970,15 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "마지막 실제 요청 이후의 누적 갱신 비용에 다음 갱신 비용을 더한 금액이 더 저렴한 대안의 비용을 넘지 않으면 갱신합니다. 넘으면 큰 프롬프트를 압축하거나 캐시가 만료되도록 둡니다."
+        "detail": "이득이면 갱신, 아니면 압축 또는 만료"
       },
       "keepalive": {
         "label": "갱신 유지",
-        "detail": "압축하지 않으며 비용 이점이 있는 동안 갱신합니다."
+        "detail": "압축 없이 비용 이점이 있는 동안 갱신"
       },
       "compact": {
         "label": "압축",
-        "detail": "프롬프트가 캐시 만료 전 압축 기준에 도달하면 처음 전략을 결정할 때 압축합니다."
+        "detail": "압축 기준 도달 시 첫 판단에서 압축"
       }
     }
   },
@@ -1030,11 +1030,11 @@
     "options": {
       "-1": {
         "label": "자동",
-        "detail": "공급자 기본값과 PI_* 제한 시간 환경 변수를 사용합니다."
+        "detail": "공급자 기본값 및 PI_* 환경 변수 사용"
       },
       "0": {
         "label": "끔",
-        "detail": "첫 이벤트의 제한 시간을 끕니다."
+        "detail": "첫 이벤트 제한 시간 없음"
       },
       "300": {
         "label": "5분"
@@ -1053,11 +1053,11 @@
     "options": {
       "-1": {
         "label": "자동",
-        "detail": "공급자 기본값과 PI_* 제한 시간 환경 변수를 사용합니다."
+        "detail": "공급자 기본값 및 PI_* 환경 변수 사용"
       },
       "0": {
         "label": "끔",
-        "detail": "유휴 제한 시간을 끕니다."
+        "detail": "유휴 제한 시간 없음"
       },
       "300": {
         "label": "5분"
@@ -1076,23 +1076,23 @@
     "options": {
       "default": {
         "label": "기본값",
-        "detail": "접미사 없이 OpenRouter 기본 라우팅을 사용합니다."
+        "detail": "접미사 없이 OpenRouter 기본 라우팅"
       },
       "nitro": {
         "label": ":nitro",
-        "detail": "높은 처리량과 짧은 지연 시간을 우선합니다."
+        "detail": "높은 처리량·짧은 지연 우선"
       },
       "floor": {
         "label": ":floor",
-        "detail": "사용 가능한 공급자 중 비용이 가장 낮은 곳을 우선합니다."
+        "detail": "가장 저렴한 공급자 우선"
       },
       "online": {
         "label": ":online",
-        "detail": "OpenRouter 웹 검색 플러그인을 켭니다."
+        "detail": "OpenRouter 웹 검색 플러그인 켬"
       },
       "exacto": {
         "label": ":exacto",
-        "detail": "엄선된 공급자를 사용합니다. 일부 모델에서만 쓸 수 있습니다."
+        "detail": "엄선된 공급자 (일부 모델만 지원)"
       }
     }
   },
@@ -1192,9 +1192,9 @@
     "label": "실시간 음성 절전 방지",
     "description": "실시간 음성 통화가 연결된 동안 듣는 중이나 턴 사이에도 컴퓨터가 깨어 있도록 합니다. 직접 화면을 잠그는 기능은 그대로 동작합니다.",
     "options": {
-      "off": { "label": "끔", "detail": "에이전트가 턴을 진행할 때만 `power.sleepPrevention` 설정에 따라 절전을 방지합니다." },
-      "idle": { "label": "유휴 절전 방지", "detail": "시스템이 깨어 있도록 합니다(macOS `caffeinate -i`)." },
-      "display": { "label": "디스플레이 절전 방지", "detail": "유휴 상태에서 디스플레이가 꺼지는 것도 방지합니다(macOS `caffeinate -i -d`)." }
+      "off": { "label": "끔", "detail": "턴 중에만 power.sleepPrevention 적용" },
+      "idle": { "label": "유휴 절전 방지", "detail": "시스템 유지 (macOS `caffeinate -i`)" },
+      "display": { "label": "디스플레이 절전 방지", "detail": "화면도 유지 (macOS `caffeinate -i -d`)" }
     }
   },
   "tts.localVoice": {
@@ -1362,23 +1362,23 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "local > parallel > firecrawl > jina 순으로 사용합니다."
+        "detail": "local > parallel > firecrawl > jina"
       },
       "local": {
         "label": "로컬",
-        "detail": "프로세스 내 읽기 엔진을 사용합니다(항상 사용 가능)."
+        "detail": "프로세스 내 읽기 엔진 (항상 사용 가능)"
       },
       "parallel": {
         "label": "Parallel",
-        "detail": "PARALLEL_API_KEY가 필요합니다."
+        "detail": "PARALLEL_API_KEY 필요"
       },
       "firecrawl": {
         "label": "Firecrawl",
-        "detail": "FIRECRAWL_API_KEY가 필요합니다."
+        "detail": "FIRECRAWL_API_KEY 필요"
       },
       "jina": {
         "label": "Jina",
-        "detail": "r.jina.ai 읽기 기능을 사용합니다(JINA_API_KEY는 선택 사항)."
+        "detail": "r.jina.ai (JINA_API_KEY 선택 사항)"
       }
     }
   },
@@ -1392,15 +1392,15 @@
     "options": {
       "unset": {
         "label": "미설정",
-        "detail": "사용하기 전에 묻고 확인 없이 사용하지 않습니다."
+        "detail": "사용자 확인 후 초기화권 사용"
       },
       "yes": {
         "label": "사용",
-        "detail": "조건을 충족하는 저장된 초기화권을 묻지 않고 사용합니다."
+        "detail": "확인 없이 초기화권 사용"
       },
       "no": {
         "label": "사용 안 함",
-        "detail": "이 한도 기간에는 저장된 초기화권을 사용하지 않습니다."
+        "detail": "이 한도에 초기화권 사용 안 함"
       }
     }
   },
@@ -1410,20 +1410,20 @@
     "options": {
       "unset": {
         "label": "미설정",
-        "detail": "사용하기 전에 묻고 확인 없이 사용하지 않습니다."
+        "detail": "사용자 확인 후 초기화권 사용"
       },
       "yes": {
         "label": "사용",
-        "detail": "조건을 충족하는 저장된 초기화권을 묻지 않고 사용합니다."
+        "detail": "확인 없이 초기화권 사용"
       },
       "no": {
         "label": "사용 안 함",
-        "detail": "이 한도 기간에는 저장된 초기화권을 사용하지 않습니다."
+        "detail": "이 한도에 초기화권 사용 안 함"
       }
     }
   },
   "codexResets.minBlockedMinutes": {
-    "label": "Codex 자동 사용 최소 차단 시간",
+    "label": "Codex 자동 사용 최소 차단(분)",
     "description": "자연 해제까지 남은 시간(소진된 5시간 및 주간 한도 중 가장 늦은 초기화까지의 시간)이 이 값(분) 이상일 때만 초기화권을 자동 사용합니다. 짧은 대기를 줄이려고 한정된 초기화권을 쓰는 일을 방지합니다. 값을 높이면(예: 360) 5시간 한도만 소진된 경우에는 자동 사용하지 않습니다."
   },
   "codexResets.keepCredits": {
@@ -1444,15 +1444,15 @@
     "options": {
       "unset": {
         "label": "미설정",
-        "detail": "사용하기 전에 묻고 확인 없이 사용하지 않습니다."
+        "detail": "사용자 확인 후 초기화권 사용"
       },
       "yes": {
         "label": "사용",
-        "detail": "조건을 충족하는 저장된 초기화권을 묻지 않고 사용합니다."
+        "detail": "확인 없이 초기화권 사용"
       },
       "no": {
         "label": "사용 안 함",
-        "detail": "이 한도 기간에는 저장된 초기화권을 사용하지 않습니다."
+        "detail": "이 한도에 초기화권 사용 안 함"
       }
     }
   },
@@ -1462,15 +1462,15 @@
     "options": {
       "unset": {
         "label": "미설정",
-        "detail": "사용하기 전에 묻고 확인 없이 사용하지 않습니다."
+        "detail": "사용자 확인 후 초기화권 사용"
       },
       "yes": {
         "label": "사용",
-        "detail": "조건을 충족하는 저장된 초기화권을 묻지 않고 사용합니다."
+        "detail": "확인 없이 초기화권 사용"
       },
       "no": {
         "label": "사용 안 함",
-        "detail": "이 한도 기간에는 저장된 초기화권을 사용하지 않습니다."
+        "detail": "이 한도에 초기화권 사용 안 함"
       }
     }
   },
@@ -1480,20 +1480,20 @@
     "options": {
       "unset": {
         "label": "미설정",
-        "detail": "사용하기 전에 묻고 확인 없이 사용하지 않습니다."
+        "detail": "사용자 확인 후 초기화권 사용"
       },
       "yes": {
         "label": "사용",
-        "detail": "조건을 충족하는 저장된 초기화권을 묻지 않고 사용합니다."
+        "detail": "확인 없이 초기화권 사용"
       },
       "no": {
         "label": "사용 안 함",
-        "detail": "이 한도 기간에는 저장된 초기화권을 사용하지 않습니다."
+        "detail": "이 한도에 초기화권 사용 안 함"
       }
     }
   },
   "claudeResets.minBlockedMinutes": {
-    "label": "Claude 자동 사용 최소 차단 시간",
+    "label": "Claude 자동 사용 최소 차단(분)",
     "description": "초기화 대상 중 소진된 한도가 모두 자연 해제되기까지 이 값(분) 이상 남았을 때만 자동 사용합니다. 주간 또는 모델별 한도 차단에는 5시간 전용 초기화권을 쓰지 않습니다."
   },
   "claudeResets.keepCredits": {
@@ -1510,15 +1510,15 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "접두사 캐시를 지원한다고 알려진 공급자에 이 기능을 켭니다(권장)."
+        "detail": "접두사 캐시 지원 확인 시 켬 (권장)"
       },
       "on": {
         "label": "켬",
-        "detail": "항상 추가 전용 컨텍스트를 사용합니다."
+        "detail": "항상 추가 전용 컨텍스트 사용"
       },
       "off": {
         "label": "끔",
-        "detail": "추가 전용 컨텍스트를 끕니다."
+        "detail": "추가 전용 컨텍스트 사용 안 함"
       }
     }
   },
@@ -1583,15 +1583,15 @@
     "options": {
       "nit": {
         "label": "사소한 지적",
-        "detail": "최종 답변 뒤 어떤 의견이든 받으면 작업을 재개합니다."
+        "detail": "모든 자문 의견에 작업 재개"
       },
       "concern": {
         "label": "우려",
-        "detail": "최종 답변 뒤 우려나 진행 불가 의견을 받으면 작업을 재개합니다(기본값)."
+        "detail": "우려·진행 불가 시 재개 (기본값)"
       },
       "blocker": {
         "label": "진행 불가",
-        "detail": "최종 답변 뒤 진행 불가 의견을 받아야 작업을 재개합니다."
+        "detail": "진행 불가 의견에만 작업 재개"
       }
     }
   },
@@ -1601,11 +1601,11 @@
     "options": {
       "turn": {
         "label": "매 턴",
-        "detail": "메인 에이전트의 모든 업데이트(도구 호출 라운드)를 검토합니다."
+        "detail": "도구 호출 라운드마다 검토"
       },
       "agent-end": {
         "label": "에이전트 종료 시",
-        "detail": "최종 응답을 보낼 때만 검토합니다(실행당 1회)."
+        "detail": "최종 응답만 검토 (실행당 1회)"
       }
     }
   },
@@ -1637,7 +1637,7 @@
     "options": {
       "1": {
         "label": "1개",
-        "detail": "의견이 과도하게 쌓이지 않도록 엄격히 제한합니다."
+        "detail": "의견 과다 방지를 위한 엄격한 제한"
       },
       "2": {
         "label": "2개"
@@ -1647,7 +1647,7 @@
       },
       "4": {
         "label": "4개",
-        "detail": "최신 고성능 추론 모델에 적합합니다. 기본값입니다."
+        "detail": "최신 고성능 추론 모델에 적합 (기본값)"
       },
       "5": {
         "label": "5개"
@@ -1670,8 +1670,8 @@
     "label": "Exa 검색 모드",
     "description": "API 키로 Exa가 검색하는 방식을 지정합니다.",
     "options": {
-      "lite": { "label": "라이트", "detail": "지연 시간이 짧은 검색으로 검색어와 관련된 주요 대목을 발췌해 표시합니다." },
-      "full": { "label": "전체", "detail": "자동 검색으로 각 결과의 요약과 결과를 종합한 답변을 제공합니다. Exa는 요약마다 요금을 부과합니다." }
+      "lite": { "label": "라이트", "detail": "짧은 지연 시간·검색어 관련 대목 발췌" },
+      "full": { "label": "전체", "detail": "결과별 요약·종합 답변 (요약당 과금)" }
     }
   },
   "searxng.endpoint": {
@@ -1688,11 +1688,11 @@
     "options": {
       "imgur": {
         "label": "Imgur",
-        "detail": "업로드하려면 Imgur 액세스 토큰 또는 클라이언트 ID가 필요합니다."
+        "detail": "Imgur 액세스 토큰 또는 클라이언트 ID"
       },
       "imageshack": {
         "label": "ImageShack",
-        "detail": "API를 사용하려면 유료 구독이 필요합니다."
+        "detail": "유료 구독 필요"
       },
       "flickr": {
         "label": "Flickr",
@@ -1724,7 +1724,7 @@
       },
       "puush": {
         "label": "puush 호환 엔드포인트",
-        "detail": "공개 서비스가 종료되어 대체 엔드포인트가 필요합니다."
+        "detail": "공개 서비스 종료·대체 엔드포인트 필요"
       },
       "box": {
         "label": "Box",
@@ -1744,7 +1744,7 @@
       },
       "backblaze-b2": {
         "label": "Backblaze B2",
-        "detail": "B2 네이티브 애플리케이션 키 또는 S3 호환 액세스 키를 설정해야 합니다."
+        "detail": "B2 앱 키 또는 S3 호환 액세스 키 필요"
       },
       "owncloud": {
         "label": "ownCloud / Nextcloud",
@@ -1752,19 +1752,19 @@
       },
       "mediafire": {
         "label": "MediaFire 호환 엔드포인트",
-        "detail": "공개 API는 더 이상 사용이 권장되지 않으며 대체 엔드포인트가 필요합니다."
+        "detail": "공개 API 비권장·대체 엔드포인트 필요"
       },
       "sendspace": {
         "label": "SendSpace 호환 엔드포인트",
-        "detail": "공개 검색 API는 더 이상 사용이 권장되지 않으며 대체 엔드포인트가 필요합니다."
+        "detail": "검색 API 비권장·대체 엔드포인트 필요"
       },
       "localhostr": {
         "label": "Hostr 호환 엔드포인트",
-        "detail": "공개 서비스가 중단되어 대체 엔드포인트가 필요합니다."
+        "detail": "공개 서비스 중단·대체 엔드포인트 필요"
       },
       "lambda": {
         "label": "Lambda 호환 엔드포인트",
-        "detail": "공개 서비스가 중단되어 대체 엔드포인트가 필요합니다."
+        "detail": "공개 서비스 중단·대체 엔드포인트 필요"
       },
       "pomf": {
         "label": "Pomf",
@@ -1772,7 +1772,7 @@
       },
       "uguu": {
         "label": "Uguu",
-        "detail": "공개 업로드는 약 3시간 후 만료됩니다."
+        "detail": "공개 업로드 약 3시간 후 만료"
       },
       "seafile": {
         "label": "Seafile",
@@ -1784,11 +1784,11 @@
       },
       "lobfile": {
         "label": "LobFile 호환 엔드포인트",
-        "detail": "공개 서비스가 중단되어 대체 엔드포인트가 필요합니다."
+        "detail": "공개 서비스 중단·대체 엔드포인트 필요"
       },
       "transfer-sh": {
         "label": "transfer.sh 호환 엔드포인트",
-        "detail": "운영이 종료된 공개 엔드포인트는 차단됩니다. 자체 호스팅한 대체 엔드포인트가 필요합니다."
+        "detail": "공개 경로 종료·차단, 자체 호스팅 필수"
       },
       "plik": {
         "label": "Plik",
@@ -1804,15 +1804,15 @@
       },
       "litterbox": {
         "label": "Litterbox",
-        "detail": "업로드한 파일은 임시로 보관됩니다."
+        "detail": "업로드 파일 임시 보관"
       },
       "0x0": {
         "label": "0x0.st",
-        "detail": "공개 업로드는 파일 크기에 따라 정해진 보관 기간이 지나면 만료됩니다."
+        "detail": "공개 업로드 만료 기간은 파일 크기 기준"
       },
       "tmpfiles": {
         "label": "tmpfiles.org",
-        "detail": "공개 업로드는 임시로 보관됩니다."
+        "detail": "공개 업로드 임시 보관"
       },
       "discord": {
         "label": "Discord",
@@ -1820,7 +1820,7 @@
       },
       "provider-files": {
         "label": "모델 공급자 파일",
-        "detail": "공개 이미지 URL이 아닌 파일 참조를 사용하며, 해당 공급자의 API 내에서만 유효합니다."
+        "detail": "공개 URL 대신 공급자 API 전용 파일 참조"
       },
       "direct": {
         "label": "직접 공개 URL",
@@ -1856,11 +1856,11 @@
       },
       "devtunnel": {
         "label": "Microsoft 개발 터널",
-        "detail": "로컬에서 devtunnel CLI로 로그인해야 합니다."
+        "detail": "로컬 devtunnel CLI 로그인 필요"
       },
       "zrok": {
         "label": "zrok",
-        "detail": "로컬 zrok 환경을 활성화해야 합니다."
+        "detail": "로컬 zrok 환경 활성화 필요"
       },
       "bore": {
         "label": "bore",

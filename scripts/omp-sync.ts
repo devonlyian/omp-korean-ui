@@ -10,7 +10,10 @@ import { parseArgs } from "node:util";
 import type { AnyUiMetadata } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import { all } from "@oh-my-pi/pi-coding-agent/config/registry";
 import "@oh-my-pi/pi-coding-agent/config/all-settings";
+import { createAutoresearchExtension } from "@oh-my-pi/pi-coding-agent/autoresearch";
+import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/types";
 import { BUILTIN_SLASH_COMMAND_DEFS } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
+import { loadBundledCommands } from "@oh-my-pi/pi-coding-agent/task/commands";
 import { keyRules } from "../src/ko/settings";
 import { translateSlashText } from "../src/ko/slash-autocomplete";
 import {
@@ -123,6 +126,25 @@ function englishSlash(): Record<string, string> {
   for (const command of BUILTIN_SLASH_COMMAND_DEFS) {
     texts[`/${command.name}`] = command.description;
     for (const sub of command.subcommands ?? []) texts[`/${command.name} ${sub.name}`] = sub.description;
+  }
+  for (const command of loadBundledCommands()) texts[`/${command.name}`] = command.description;
+  // The builtin autoresearch extension registers /autoresearch when loaded; an API that only
+  // records registerCommand captures it, and each letter prefix collects its argument completions.
+  type CommandOptions = Parameters<ExtensionAPI["registerCommand"]>[1];
+  const registered: [string, CommandOptions][] = [];
+  const api = new Proxy({}, {
+    get: (_target, key) => key === "registerCommand"
+      ? (name: string, options: CommandOptions) => registered.push([name, options])
+      : () => undefined,
+  }) as ExtensionAPI;
+  void createAutoresearchExtension(api);
+  for (const [name, options] of registered) {
+    if (options.description) texts[`/${name}`] = options.description;
+    for (const letter of "abcdefghijklmnopqrstuvwxyz") {
+      for (const item of options.getArgumentCompletions?.(letter) ?? []) {
+        if (item.description) texts[`/${name} ${item.label}`] = item.description;
+      }
+    }
   }
   return texts;
 }
