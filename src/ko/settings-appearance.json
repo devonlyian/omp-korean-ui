@@ -284,7 +284,7 @@
     "options": {
       "full": { "label": "전체", "detail": "각 애니메이션에 개별 설정을 적용합니다(기본값)." },
       "reduced": { "label": "줄이기", "detail": "스피너 간격을 250 ms로 설정하고 빛나는 효과, 깜빡임, 페이드 효과를 끕니다." },
-      "none": { "label": "끄기", "detail": "스피너와 제목을 고정해 표시하고 빛나는 효과, 깜빡임, 페이드 효과를 끕니다." }
+      "none": { "label": "끔", "detail": "스피너와 제목을 고정해 표시하고 빛나는 효과, 깜빡임, 페이드 효과를 끕니다." }
     }
   },
   "display.pinnedAgents": {
@@ -389,7 +389,7 @@
     "description": "현재 Vim 모드를 상태 표시줄에 표시하는 방식을 선택합니다.",
     "options": {
       "text": { "label": "텍스트", "detail": "전체 모드 이름인 NORMAL, INSERT, VISUAL, V-LINE, REPLACE를 표시합니다." },
-      "icon": { "label": "아이콘", "detail": "모드마다 작은 기호 하나를 표시합니다." },
+      "icon": { "label": "아이콘", "detail": "모드마다 작은 글리프 하나를 표시합니다." },
       "none": { "label": "숨기기", "detail": "모드 표시를 숨깁니다. ‘Vim 입력 중 명령 표시’가 켜져 있으면 입력 중인 명령은 계속 표시합니다." }
     }
   },

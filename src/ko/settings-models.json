@@ -404,7 +404,7 @@
   },
   "tier.openai": {
     "label": "OpenAI 서비스 등급",
-    "description": "OpenAI·OpenAI-Codex 요청과 OpenRouter를 경유하는 OpenAI 계열 모델 요청의 처리 등급을 지정합니다. `service_tier`로 전송하며 none이면 생략합니다.",
+    "description": "OpenAI·OpenAI-Codex 요청과 OpenRouter를 경유하는 OpenAI 계열 모델 요청의 서비스 등급을 지정합니다. `service_tier`로 전송하며 none이면 생략합니다.",
     "options": {
       "none": {
         "label": "없음",
@@ -438,7 +438,7 @@
   },
   "tier.anthropic": {
     "label": "Anthropic 서비스 등급",
-    "description": "Claude 요청의 처리 등급을 선택합니다. `priority`는 직접 연결한 Anthropic 모델이 지원할 경우 고속 모드(`speed: \"fast\"`)를 켭니다. Bedrock/Vertex의 Claude 및 OpenRouter를 경유하는 요청에는 적용되지 않습니다.",
+    "description": "Claude 요청의 서비스 등급을 선택합니다. `priority`는 직접 연결한 Anthropic 모델이 지원할 경우 고속 모드(`speed: \"fast\"`)를 켭니다. Bedrock/Vertex의 Claude 및 OpenRouter를 경유하는 요청에는 적용되지 않습니다.",
     "options": {
       "none": {
         "label": "없음",
@@ -452,7 +452,7 @@
   },
   "tier.google": {
     "label": "Google 서비스 등급",
-    "description": "Gemini(Google AI Studio + Vertex) 요청과 OpenRouter를 경유하는 Google 계열 모델 요청에 적용할 처리 등급을 선택합니다(none = 생략). 최상위 `serviceTier` 필드로 전송합니다.",
+    "description": "Gemini(Google AI Studio + Vertex) 요청과 OpenRouter를 경유하는 Google 계열 모델 요청에 적용할 서비스 등급을 선택합니다(none = 생략). 최상위 `serviceTier` 필드로 전송합니다.",
     "options": {
       "none": {
         "label": "없음",
@@ -470,7 +470,7 @@
   },
   "tier.devin": {
     "label": "Devin 서비스 등급",
-    "description": "Devin 요청의 처리 등급을 선택합니다. `priority`는 모델에 고속 경로가 있을 때 해당 요청 ID(`-fast`, `-priority`, `-lightning`)를 사용합니다. Devin 모델에서 `/fast`를 쓰는 것과 같습니다.",
+    "description": "Devin 요청의 서비스 등급을 선택합니다. `priority`는 모델에 고속 경로가 있을 때 해당 요청 ID(`-fast`, `-priority`, `-lightning`)를 사용합니다. Devin 모델에서 `/fast`를 쓰는 것과 같습니다.",
     "options": {
       "none": {
         "label": "없음",
@@ -717,7 +717,7 @@
     "description": "OpenAI API 웹 검색이 실시간으로 페이지를 가져오도록 허용합니다. 끄면 OpenAI의 캐시된 색인만 검색하며, 의료용 모델은 임상 색인만 검색합니다."
   },
   "providers.fireworksTier": {
-    "label": "Fireworks 처리 등급",
+    "label": "Fireworks 서비스 등급",
     "description": "Fireworks 요청의 처리 경로를 선택합니다. 우선은 `service_tier: \"priority\"`를 보내 부하가 높을 때 안정성을 높이며 요금도 더 높습니다. 표준은 이 필드를 생략합니다. 고속(`-fast`) 모델은 고유한 처리 경로를 사용하므로 이 설정이 적용되지 않습니다.",
     "options": {
       "standard": {
