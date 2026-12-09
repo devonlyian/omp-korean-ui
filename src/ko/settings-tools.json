@@ -692,6 +692,10 @@
     "label": "Auto QA 보고 주소",
     "description": "Auto QA JSON 보고서를 받을 전체 URL을 지정합니다. 기본값은 https://qa.omp.sh/v1/grievances입니다."
   },
+  "dev.perfSampling": {
+    "label": "백그라운드 CPU 샘플링",
+    "description": "에이전트 실행 중 임의 간격으로 모든 스레드의 CPU를 5~20초씩 프로파일링합니다. 데몬이 CPU 사용 집중 지점과 이벤트 루프 멈춤을 에이전트 디렉터리의 perf/perf.db에 집계합니다."
+  },
   "bash.enabled": {
     "label": "Bash",
     "description": "셸 명령을 실행하는 bash 도구를 사용합니다."
@@ -836,6 +840,20 @@
   "browser.relayUrl": {
     "label": "브라우저 릴레이 URL",
     "description": "로컬 릴레이 자동 검색을 이 URL로 대체합니다. 다른 기기에서 전달한 릴레이에도 연결할 수 있습니다."
+  },
+  "browser.relayBrowser": {
+    "label": "브라우저 릴레이 대상",
+    "description": "`omp browser-relay install`이 확장을 등록하고 `chill`이 재시작할 브라우저입니다. 자동은 Chrome이 있으면 Chrome, 없으면 처음 찾은 지원 브라우저입니다. 지정한 브라우저가 없으면 알리고 대체하지 않습니다.",
+    "options": {
+      "auto": { "label": "자동", "detail": "Chrome 우선, 없으면 처음 찾은 브라우저" },
+      "chrome": { "label": "Google Chrome" },
+      "chrome-beta": { "label": "Google Chrome Beta" },
+      "chrome-dev": { "label": "Google Chrome Dev" },
+      "chrome-canary": { "label": "Google Chrome Canary" },
+      "chromium": { "label": "Chromium" },
+      "brave": { "label": "Brave" },
+      "helium": { "label": "Helium" }
+    }
   },
   "browser.headless": {
     "label": "헤드리스 브라우저",

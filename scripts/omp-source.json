@@ -1,5 +1,5 @@
 {
-  "omp": "19.4.9",
+  "omp": "19.4.10",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -175,13 +175,9 @@
       "label": "AST Grep",
       "description": "Enable the ast_grep tool for structural AST search"
     },
-    "async.enabled": {
-      "label": "Async Execution",
-      "description": "Enable async bash commands and background task execution"
-    },
     "async.printWake": {
       "label": "Wake Print Mode on Job Results",
-      "description": "In print mode (-p, --mode json), keep running after the last prompt while this run's background jobs are active, and start another turn in the same session with each job's result; exits once no job or result is pending. Off: print mode exits after its prompts and cancels running jobs, and slow bash/eval calls are not auto-backgrounded"
+      "description": "In print mode (-p, --mode json), keep running after the last prompt for managed job results and wake the session to handle them. Shell children left running with & do not hold the final answer. Off: print mode exits after its prompts, and slow bash/eval calls stay in the foreground"
     },
     "async.widgets": {
       "label": "Live Job Widgets",
@@ -236,10 +232,6 @@
       "label": "Bash Allowed Environment Variables",
       "description": "Exact environment variable names allowed as leading KEY=VALUE prefixes when matching bash.patterns allow rules (no wildcards). Any value is accepted, so list only benign build/test variables; execution-altering variables (PATH, LD_PRELOAD, BASH_ENV, *_RUNNER, *_WRAPPER) allow arbitrary command execution."
     },
-    "bash.autoBackground.enabled": {
-      "label": "Bash Auto-Background",
-      "description": "Automatically background long-running bash commands and deliver the result later"
-    },
     "bash.direnv": {
       "label": "direnv Auto-Load",
       "description": "Load project environment variables with the embedded direnv builtin, honoring direnv's allow and deny rules"
@@ -259,10 +251,6 @@
     "bash.patterns": {
       "label": "Bash Approval Patterns",
       "description": "Ordered bash command approval rules. Each item has match and approval fields; only '*' wildcards are supported."
-    },
-    "bash.reapBackground": {
-      "label": "Reap Background Processes",
-      "description": "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in non-interactive runs (print, RPC, ACP)"
     },
     "bashInterceptor.enabled": {
       "label": "Bash Interceptor",
@@ -321,6 +309,37 @@
     "browser.relay": {
       "label": "Browser Relay",
       "description": "Drive your own Chrome tabs through the omp browser relay. Install the extension once (`omp browser-relay install`); its native host serves the relay while Chrome runs. Takes precedence over Browser CDP URL; set PI_BROWSER_RELAY=0 or PI_BROWSER_RELAY=1 to override, or PI_BROWSER_RELAY=only to make it the only browser (sessions started from the extension's side panel). Subagents skip it unless an open passes app: \"relay\" or the relay is the only browser."
+    },
+    "browser.relayBrowser": {
+      "label": "Browser Relay Browser",
+      "description": "The browser `omp browser-relay install` registers the extension in and `omp browser-relay chill` restarts. Auto picks Google Chrome when installed, else the first supported browser found; a named browser that is not installed is reported, never replaced by another.",
+      "options": {
+        "auto": {
+          "label": "Auto",
+          "description": "Google Chrome when installed, else the first browser found"
+        },
+        "chrome": {
+          "label": "Google Chrome"
+        },
+        "chrome-beta": {
+          "label": "Google Chrome Beta"
+        },
+        "chrome-dev": {
+          "label": "Google Chrome Dev"
+        },
+        "chrome-canary": {
+          "label": "Google Chrome Canary"
+        },
+        "chromium": {
+          "label": "Chromium"
+        },
+        "brave": {
+          "label": "Brave"
+        },
+        "helium": {
+          "label": "Helium"
+        }
+      }
     },
     "browser.relayUrl": {
       "label": "Browser Relay URL",
@@ -555,7 +574,41 @@
     },
     "compaction.idleEnabled": {
       "label": "Idle Compaction",
-      "description": "Compact context while idle when token count exceeds threshold"
+      "description": "Compact context when idle exceeds threshold (warm-prefix methods run on the idle timer; prefix-free methods run on cold resumption)"
+    },
+    "compaction.idleMethodOrder": {
+      "label": "Idle Compaction Method Order",
+      "description": "Preferred fallback order for idle compaction; prefix-free methods (spotlight, shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer",
+      "options": {
+        "remote": {
+          "label": "Server compaction",
+          "description": "Use provider-native server compaction (OpenAI Responses compact, Anthropic compaction beta, including on Bedrock) when the active route supports it"
+        },
+        "snapcompact": {
+          "label": "Snapcompact",
+          "description": "Archive history onto dense bitmap images the active vision model reads back; no LLM call"
+        },
+        "handoff": {
+          "label": "Handoff",
+          "description": "Generate a handoff document and continue from it as the compaction summary"
+        },
+        "spotlight": {
+          "label": "Spotlight",
+          "description": "Rank conversation context against the followup query with Spotlight and progressively trim to budget"
+        },
+        "shake": {
+          "label": "Shake",
+          "description": "Progressively compact and elide recoverable heavy content in place without an LLM call"
+        },
+        "smolscan": {
+          "label": "Smolscan",
+          "description": "Have the @smol model scan the turn index, mark key turns verbatim, and deliver a grounded digest"
+        },
+        "soft": {
+          "label": "Soft compaction",
+          "description": "Summarize in place with a compaction model without using server compaction"
+        }
+      }
     },
     "compaction.idleThresholdTokens": {
       "label": "Idle Compaction Threshold",
@@ -630,13 +683,21 @@
           "label": "Handoff",
           "description": "Generate a handoff document and continue from it as the compaction summary"
         },
-        "soft": {
-          "label": "Soft compaction",
-          "description": "Summarize in place with a compaction model without using server compaction"
+        "spotlight": {
+          "label": "Spotlight",
+          "description": "Rank conversation context against the followup query with Spotlight and progressively trim to budget"
         },
         "shake": {
           "label": "Shake",
-          "description": "Drop recoverable heavy content in place without an LLM call"
+          "description": "Progressively compact and elide recoverable heavy content in place without an LLM call"
+        },
+        "smolscan": {
+          "label": "Smolscan",
+          "description": "Have the @smol model scan the turn index, mark key turns verbatim, and deliver a grounded digest"
+        },
+        "soft": {
+          "label": "Soft compaction",
+          "description": "Summarize in place with a compaction model without using server compaction"
         }
       }
     },
@@ -647,6 +708,27 @@
     "compaction.remoteStreamingV2Enabled": {
       "label": "Remote Compaction V2",
       "description": "Use Responses streaming compaction for compatible remote compaction models"
+    },
+    "compaction.spotlightTargetTokens": {
+      "label": "Spotlight Target Tokens",
+      "description": "Target token budget for Spotlight contextual compaction and progressive trimming",
+      "options": {
+        "32000": {
+          "label": "32K tokens"
+        },
+        "48000": {
+          "label": "48K tokens"
+        },
+        "64000": {
+          "label": "64K tokens"
+        },
+        "96000": {
+          "label": "96K tokens"
+        },
+        "128000": {
+          "label": "128K tokens"
+        }
+      }
     },
     "compaction.supersedeReads": {
       "label": "Supersede Stale Reads",
@@ -760,6 +842,24 @@
       "label": "Composer Predictions",
       "description": "After a completed turn, ask the active model to predict your next message and show it as ghost text in the empty composer; ⇥ or → inserts it without sending. Extra usage: every completed turn sends one more billed request over the whole conversation (counted in /stats)"
     },
+    "composer.predictionTimeoutMs": {
+      "label": "Prediction Timeout",
+      "description": "How long to wait for a prediction; one that has not arrived by then is no longer shown. Raise it on slow providers where predictions regularly time out",
+      "options": {
+        "5000": {
+          "label": "5 seconds"
+        },
+        "15000": {
+          "label": "15 seconds"
+        },
+        "30000": {
+          "label": "30 seconds"
+        },
+        "60000": {
+          "label": "1 minute"
+        }
+      }
+    },
     "composer.providerIcon": {
       "label": "Provider Icon",
       "description": "In the native composer bar, lead the model name with the provider's icon: the one set in the /model hub (`providerIcons` in models.yml), else Tern's logo for it."
@@ -867,6 +967,10 @@
     "dev.autoqaPush.endpoint": {
       "label": "Auto QA Push Endpoint",
       "description": "Full URL receiving Auto QA JSON reports (default https://qa.omp.sh/v1/grievances)"
+    },
+    "dev.perfSampling": {
+      "label": "Background CPU Sampling",
+      "description": "While an agent run is active, CPU-profile every thread for 5-20 s at random intervals; the daemon aggregates CPU hotspots and event-loop stalls into perf/perf.db under the agent dir"
     },
     "disassembler.backend": {
       "label": "Disassembler",
@@ -1106,10 +1210,6 @@
     "error.notify": {
       "label": "Error Notification",
       "description": "Notify when the agent stops with an error"
-    },
-    "eval.autoBackground.enabled": {
-      "label": "Eval Auto-Background",
-      "description": "Automatically background long-running eval cells and deliver the result later"
     },
     "eval.autoProvision": {
       "label": "Eval Environment Provisioning",
@@ -3737,7 +3837,7 @@
     },
     "task.agentIdleTtlMs": {
       "label": "Agent Idle TTL",
-      "description": "How long an idle subagent stays live in memory before being parked to disk (ms). Parked agents are revived automatically when messaged or resumed. 0 keeps idle agents live until exit."
+      "description": "How long an idle subagent stays live in memory before being parked to disk (ms). Parked agents are revived automatically when messaged or resumed. 0 turns the timer off; Max Idle Agents still applies."
     },
     "task.autoParallel": {
       "label": "Auto Parallel",
@@ -3759,7 +3859,7 @@
     },
     "task.batch": {
       "label": "Batch Task Calls",
-      "description": "Switch the task tool to its batch shape: one call carries { context, tasks[] } — one subagent per item, with an optional per-item agent (defaulting to the session spawn-policy agent), per-item isolation, and a required shared context prepended to every assignment. With async.enabled=true, each spawn runs as an independent background agent with the normal idle/parked lifecycle; otherwise the call blocks for merged results. Disable to restore the flat single-spawn schema."
+      "description": "Switch the task tool to its batch shape: one call carries { context, tasks[] } — one subagent per item, with an optional per-item agent (defaulting to the session spawn-policy agent), per-item isolation, and a required shared context prepended to every assignment. Nonblocking agents return job IDs; blocking agents return inline. Disable to restore the flat single-spawn schema."
     },
     "task.completionProbe": {
       "label": "Subagent Completion Probe",
@@ -3890,6 +3990,10 @@
           "description": "Maximum reasoning the model supports"
         }
       }
+    },
+    "task.maxIdleAgents": {
+      "label": "Max Idle Agents",
+      "description": "How many finished subagents stay live in memory at once. Beyond this, the ones idle longest are parked to disk right away, even before their idle TTL; they are revived automatically when messaged or resumed. 0 removes the limit."
     },
     "task.maxRecursionDepth": {
       "label": "Max Task Recursion",
@@ -5537,6 +5641,7 @@
     "/usage show": "Show provider usage and limits",
     "/usage reset": "Spend a saved provider rate-limit reset",
     "/stats": "Launch the local stats dashboard",
+    "/perf": "Show the CPU sampling report: top CPU eaters and worst stalls",
     "/changelog": "Show changelog entries",
     "/changelog full": "Show complete changelog",
     "/changelog last": "Show the last N releases (default 1)",
@@ -5582,10 +5687,13 @@
     "/clear": "Clear the conversation context in place, keeping the session",
     "/delete": "Delete the current session and start a new one",
     "/compact": "Manually compact the session context",
-    "/compact soft": "Summarize locally with the active model (skip server compaction)",
-    "/compact remote": "Summarize via OpenAI-compatible server compaction, then fall back to a local summary",
+    "/compact remote": "Summarize via OpenAI-compatible or Anthropic server compaction, then fall back to a local summary",
     "/compact snapcompact": "Archive history onto dense bitmap images the model reads back (no LLM call)",
     "/compact handoff": "Generate a handoff summary in the background and compact in place",
+    "/compact spotlight": "Rank context against a followup query with Spotlight and progressively trim to budget",
+    "/compact shake": "Progressively compact and elide heavy tool results, arguments, and blocks in place (no LLM call)",
+    "/compact smolscan": "Use @smol to extract and mark key turns verbatim tailored to a followup query",
+    "/compact soft": "Summarize locally with the active model (skip server compaction)",
     "/shake": "Drop heavy content from context (tool results, large blocks)",
     "/shake elide": "Strip tool results + large blocks (default)",
     "/shake images": "Strip image blocks",
@@ -5609,7 +5717,7 @@
     "/debug system": "Show environment details",
     "/debug terminal": "Subprotocols, geometry, scrollback strategy",
     "/debug protocols": "Styling, links, text sizing, graphics, notify",
-    "/debug request": "Follow the current request's phase, timing, retries and headers",
+    "/debug request": "Every agent's current request: phase, timing, retries and headers",
     "/debug raw-sse": "Show live provider SSE frames",
     "/debug remote-debugger": "Expose JavaScriptCore inspector socket (experimental)",
     "/debug transcript": "Write visible TUI conversation to a temp txt",
