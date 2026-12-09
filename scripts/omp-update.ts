@@ -263,9 +263,8 @@ async function merge({ issue, omp, pr, rehearsal }: Required<Update>): Promise<v
     "pr", "merge", String(pr.number), "-R", repo, "--squash", "--delete-branch", "--match-head-commit", pr.headRefOid,
     "--subject", subject, "--body", body,
   ]);
-  if (!pr.closingIssuesReferences.nodes.some(ref => ref.number === issue.number)) {
-    await gh("bot", ["issue", "close", String(issue.number), "-R", repo, "--reason", "completed"]);
-  }
+  // Closing keywords do not reliably close the issue on a bot merge, and an open issue blocks the next update.
+  await gh("bot", ["issue", "close", String(issue.number), "-R", repo, "--reason", "completed"]);
   console.log(`Merged #${pr.number} for omp ${omp}.`);
 }
 
