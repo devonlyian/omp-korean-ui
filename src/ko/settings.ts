@@ -1,6 +1,8 @@
 import type { AnyUiMetadata, SubmenuOption } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import type { UiNode } from "@oh-my-pi/pi-tui/node";
 import { computed } from "@oh-my-pi/pi-tui";
+import { definePainter, defineRolePainter, type Painter, painterFor, rolePainterRegistrations } from "@oh-my-pi/pi-tui/term/paint";
+import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
 import type { TspPrefsControl, TspPrefsProps, TspPrefsRow, TspPrefsSection } from "@oh-my-pi/pi-wire";
 import { exact, mapChanged, type Translate } from "./display";
 import appearance from "./settings-appearance.json";
@@ -231,6 +233,9 @@ const terminalPrefs = {
   },
 };
 
+// Terminal windows whose props this plugin projects; only these get the painted captions below.
+const terminalWindows = new WeakSet<UiNode>();
+
 export function localizeTerminalSettings(root: UiNode): void {
   if (root.kind !== "overlay" || root.key() !== "settings") return;
   const window = root.children().find(isSettingsWindow);
@@ -241,6 +246,55 @@ export function localizeTerminalSettings(root: UiNode): void {
   const original = window.props;
   const display = computed(() => projectFields(original() as Fields, terminalPrefs));
   Object.defineProperty(window, "props", { value: display });
+  terminalWindows.add(window);
+}
+
+// The terminal painters draw these captions themselves rather than reading them from a node,
+// so the window's projected props never carry them: translate them as the painter styles them.
+const paintedText: Readonly<Record<string, string>> = { "Preview:": "미리보기:" };
+const paintedThemes = new WeakMap<Theme, Theme>();
+
+function paintedTheme(theme: Theme): Theme {
+  const cached = paintedThemes.get(theme);
+  if (cached) return cached;
+  const methods = new Map<PropertyKey, unknown>();
+  // The resolved theme keeps its colors in private fields, so its methods stay bound to it.
+  const localized = new Proxy(theme, {
+    get(target, key) {
+      if (methods.has(key)) return methods.get(key);
+      const value: unknown = Reflect.get(target, key, target);
+      if (typeof value !== "function") return value;
+      const method = key === "fg" || key === "style"
+        ? (name: string | undefined, text: string) => value.call(target, name, Object.hasOwn(paintedText, text) ? paintedText[text] : text)
+        : value.bind(target);
+      methods.set(key, method);
+      return method;
+    },
+  });
+  paintedThemes.set(theme, localized);
+  return localized;
+}
+
+function localizePainter(painter: Painter, owns: (node: UiNode) => boolean): Painter {
+  return (node, cx) => painter(node, owns(node) ? Object.create(cx, { theme: { get: () => paintedTheme(cx.theme) } }) : cx);
+}
+
+// The settings window's own caption, and the composer-shape preview it shows while that row is open.
+const composerShapeRole = "omp.preview.composer-shape";
+const painted = (kind: UiNode["kind"], role?: string) =>
+  painterFor({ kind, props: () => (role ? { role } : {}) } as unknown as UiNode);
+
+export function localizeTerminalPainters(): () => void {
+  const prefs = painted("prefs");
+  const shape = rolePainterRegistrations().has(`col|${composerShapeRole}`) ? painted("col", composerShapeRole) : undefined;
+  const localizedPrefs = prefs && localizePainter(prefs, node => terminalWindows.has(node));
+  const localizedShape = shape && localizePainter(shape, () => true);
+  if (localizedPrefs) definePainter("prefs", localizedPrefs);
+  if (localizedShape) defineRolePainter("col", composerShapeRole, localizedShape);
+  return () => {
+    if (prefs && painted("prefs") === localizedPrefs) definePainter("prefs", prefs);
+    if (shape && painted("col", composerShapeRole) === localizedShape) defineRolePainter("col", composerShapeRole, shape);
+  };
 }
 
 function projectFields(fields: Fields, copy: Readonly<Record<string, Translate>>): Fields {

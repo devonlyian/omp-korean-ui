@@ -6,7 +6,7 @@ import * as factory from "@oh-my-pi/pi-coding-agent/config/settings-ui";
 import * as selector from "@oh-my-pi/pi-coding-agent/modes/controllers/selector-controller";
 import type { InteractiveModeContext } from "@oh-my-pi/pi-coding-agent/modes/types";
 import { isUiNode } from "@oh-my-pi/pi-tui/node";
-import { localizeSettingMetadata, localizeTerminalSettings } from "./ko/settings";
+import { localizeSettingMetadata, localizeTerminalPainters, localizeTerminalSettings } from "./ko/settings";
 
 const settingsSelector = new AsyncLocalStorage<object>();
 
@@ -43,7 +43,9 @@ export function installSettingsScope(sessionManager: ExtensionContext["sessionMa
           }, options);
         };
         if (Reflect.set(overlays, "show", localize)) {
+          const restorePainters = localizeTerminalPainters();
           releaseTerminalProjection = () => {
+            restorePainters();
             if (overlays.show !== localize) return;
             if (previous) Object.defineProperty(overlays, "show", previous);
             else Reflect.deleteProperty(overlays, "show");

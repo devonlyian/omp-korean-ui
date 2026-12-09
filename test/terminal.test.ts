@@ -86,6 +86,8 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     terminal.write("\r");
     const settings = await waitFor("omp 설정");
     expect(settings).toContain("모양");
+    // The terminal window painter draws this caption itself.
+    await waitFor("미리보기:");
 
     const search = output.length;
     terminal.write("\x1b[200~마우스 클릭으로 포커스 이동\x1b[201~");
