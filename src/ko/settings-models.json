@@ -1,15 +1,15 @@
 {
   "auth.unpausedProviders": {
-    "label": "일시 중지 해제 공급자",
+    "label": "공급자 일시 중지 해제",
     "description": "일시 중지된 공급자를 다시 활성화해 로그인, 토큰 갱신, 저장된 자격 증명을 다시 사용할 수 있게 합니다. 각 중지 항목에는 해제 시 감수할 계정 위험이 표시됩니다. 프로젝트 설정에서는 지정할 수 없습니다."
   },
   "relocateForeignReasoning": {
     "label": "Claude에 다른 모델의 추론 전달",
-    "description": "Claude로 전환한 뒤에도 다른 모델의 추론에서 코드 블록과 기술 메모를 버리지 않고 도구 결과에 유지합니다."
+    "description": "Claude로 전환할 때 다른 모델의 추론을 그대로 버리는 대신, 추론에 담긴 코드 블록과 기술 메모를 해당 모델의 도구 결과에 남깁니다."
   },
   "usage.refreshInterval": {
     "label": "사용량 갱신 간격",
-    "description": "상태 표시줄의 한도와 계정 순위에 사용할 공급자 사용량 API를 omp가 조회하는 간격입니다. 끔: 백그라운드 조회를 하지 않고 응답 헤더, /usage, 초기화 시각의 정보를 사용합니다. 인증 브로커는 자체 일정으로 조회합니다.",
+    "description": "상태 표시줄의 한도 표시와 계정 순위에 사용할 공급자 사용량 API를 omp가 조회하는 간격입니다. 끄면 백그라운드에서 조회하지 않고 응답 헤더, /usage 및 한도 초기화 정보로 사용량을 파악합니다. 인증 브로커는 자체 일정으로 조회합니다.",
     "options": {
       "30s": { "label": "30초" },
       "1m": { "label": "1분" },
@@ -33,11 +33,11 @@
   },
   "prewalk.enabled": {
     "label": "Prewalk 사용",
-    "description": "활성 모델에서 시작합니다. 이 모델이 계획을 세워 안내에 따른 할 일 목록을 확정하고 구현에 착수합니다. 목록이 생긴 뒤 첫 edit/write에서 빠르고 비용이 낮은 모델(기본값은 'smol' 역할)로 넘깁니다. 세션별로 --prewalk / --no-prewalk로 바꿀 수 있습니다."
+    "description": "활성 모델로 시작합니다. 이 모델이 계획을 세우고 계획 안내에 따라 할 일 목록을 확정한 뒤 구현에 착수합니다. 목록이 만들어진 뒤 첫 edit/write에서 더 빠르고 저렴한 모델(기본값은 'smol' 역할)로 인계합니다. 세션별로 --prewalk / --no-prewalk로 바꿀 수 있습니다."
   },
   "prewalk.from": {
     "label": "Prewalk 계획 모델",
-    "description": "계획에 사용할 모델이나 역할(기본값 '@default')을 지정합니다. /prewalk restart는 이 모델로 돌아갑니다. 자동 Prewalk의 계획 모델로 전환 모드는 어려운 추론이 초반에 집중된 작업을 계획 전에 이 모델로 전환합니다."
+    "description": "계획에 사용할 모델이나 역할(기본값 '@default')을 지정합니다. /prewalk restart는 이 모델로 돌아갑니다. 자동 Prewalk에서 ‘계획 모델로 전환’을 선택하면 어려운 추론이 초반에 집중된 작업을 계획하기 전에 이 모델로 전환합니다."
   },
   "prewalk.into": {
     "label": "Prewalk 인계 대상",
@@ -53,7 +53,7 @@
       },
       "suggest": {
         "label": "제안",
-        "detail": "작업마다 분류 결과와 계획 모델로 전환 모드에서 다른 모델이 계획을 맡을지 알려 줍니다. Prewalk 인계를 예약하지 않습니다."
+        "detail": "작업을 분류해 결과를 알리고, ‘계획 모델로 전환’ 모드라면 다른 모델이 계획을 맡을지 여부도 알려 줍니다. 실제로 인계를 예약하지는 않습니다."
       },
       "on": {
         "label": "켬",
@@ -75,7 +75,7 @@
   },
   "providers.maxInFlightRequests": {
     "label": "최대 동시 요청 수",
-    "description": "공급자 ID(예: \"openai\" 또는 \"anthropic\")별 최대 동시 LLM 요청 수를 지정합니다. 이 설정 루트를 사용하는 로컬 OMP 프로세스가 한도를 공유합니다. 지정하지 않은 공급자에는 한도가 없습니다."
+    "description": "공급자 ID(예: \"openai\" 또는 \"anthropic\")별 최대 동시 LLM 요청 수를 지정합니다. 같은 설정 루트 디렉터리를 쓰는 로컬 OMP 프로세스는 한도를 공유합니다. 지정하지 않은 공급자에는 한도가 없습니다."
   },
   "images.describeForTextModels": {
     "label": "텍스트 모델에 이미지 설명 제공",
@@ -129,7 +129,7 @@
   },
   "omitThinking": {
     "label": "추론 요약 생략",
-    "description": "지원하는 공급자에게 응답에 추론 요약을 포함하지 않도록 요청합니다."
+    "description": "이 기능을 지원하는 공급자에게 응답에서 추론 요약을 완전히 생략하도록 요청합니다."
   },
   "thinkingProgressUpdates": {
     "label": "추론 요약 대신 진행 상황 표시",
@@ -137,7 +137,7 @@
   },
   "externalThinking": {
     "label": "외부 추론",
-    "description": "사용자에게 숨긴 비공개 메모를 쓰고, 지원되는 GPT·Claude·Gemini 추론을 끕니다.",
+    "description": "사용자에게 표시하지 않는 비공개 메모를 사용합니다. 해당 기능을 지원하는 GPT·Claude·Gemini 모델의 자체 추론은 끕니다.",
     "warning": "일부 공급자가 이 요청 형식을 남용으로 표시해 계정 차원의 제재까지 받을 수 있습니다. 사용 위험은 사용자가 부담합니다."
   },
   "model.loopGuard.enabled": {
@@ -187,8 +187,8 @@
     "description": "에이전트가 현재 사용하는 모델을 알 수 있도록 시스템 프롬프트에 활성 모델 식별자를 넣습니다."
   },
   "includeWorkspaceTree": {
-    "label": "작업 공간 트리 프롬프트 포함",
-    "description": "시스템 프롬프트에 작업 공간의 디렉터리 트리를 넣습니다. 경고! 파일이 변경되면 기존 프롬프트 캐시를 다른 세션에서 재사용하지 못할 수 있습니다."
+    "label": "프롬프트에 작업 공간 트리 포함",
+    "description": "시스템 프롬프트에 작업 공간의 디렉터리 트리를 넣습니다. 주의: 파일이 변경되면 기존 프롬프트 캐시를 다른 세션에서 재사용하지 못할 수 있습니다."
   },
   "encourageEdits": {
     "label": "edit 도구 사용 요구",
@@ -196,15 +196,15 @@
   },
   "skillful": {
     "label": "프롬프트에 스킬 목록 포함",
-    "description": "시스템 프롬프트에 사용 가능한 스킬을 나열합니다. 끄면 컨텍스트를 절약합니다. /skillful로 세션별 전환."
+    "description": "시스템 프롬프트에 사용 가능한 스킬을 나열합니다. 끄면 컨텍스트를 절약합니다. /skillful로 세션마다 켜거나 끌 수 있습니다."
   },
   "personality": {
     "label": "말투",
     "description": "시스템 프롬프트의 말투 블록에 넣을 소통 방식을 선택합니다.",
     "options": {
       "default": {
-        "label": "기본",
-        "detail": "근거를 우선하는 간결한 엔지니어 스타일로, 핵심과 실행할 일을 밀도 있게 전달합니다."
+        "label": "기본값",
+        "detail": "간결하고 근거를 우선하는 엔지니어처럼, 핵심 정보와 실행 방안을 담아 짧게 답합니다."
       },
       "friendly": {
         "label": "친근함",
@@ -225,7 +225,7 @@
     "description": "샘플링 온도를 설정합니다(0 = 결정적, 1 = 창의적, -1 = 공급자 기본값).",
     "options": {
       "-1": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "공급자 기본값을 사용합니다."
       },
       "0": {
@@ -252,10 +252,10 @@
   },
   "topP": {
     "label": "Top P",
-    "description": "누적 확률 기준의 핵 샘플링 한계를 설정합니다(0-1, -1 = 공급자 기본값).",
+    "description": "누적 확률 기반 샘플링의 상한을 설정합니다(0-1, -1 = 공급자 기본값).",
     "options": {
       "-1": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "공급자 기본값을 사용합니다."
       },
       "0.1": {
@@ -276,7 +276,7 @@
       },
       "1": {
         "label": "1",
-        "detail": "핵 샘플링 필터를 적용하지 않습니다."
+        "detail": "누적 확률로 샘플링 후보를 걸러내지 않습니다."
       }
     }
   },
@@ -285,7 +285,7 @@
     "description": "확률이 높은 상위 K개 토큰에서 샘플링합니다(-1 = 공급자 기본값).",
     "options": {
       "-1": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "공급자 기본값을 사용합니다."
       },
       "1": {
@@ -311,7 +311,7 @@
     "description": "최소 확률 기준을 설정합니다(0-1, -1 = 공급자 기본값).",
     "options": {
       "-1": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "공급자 기본값을 사용합니다."
       },
       "0.01": {
@@ -333,7 +333,7 @@
     "description": "이미 나온 토큰을 다시 선택할 때 적용하는 페널티를 설정합니다(-1 = 공급자 기본값).",
     "options": {
       "-1": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "공급자 기본값을 사용합니다."
       },
       "0": {
@@ -359,7 +359,7 @@
     "description": "반복되는 토큰에 적용하는 페널티를 설정합니다(-1 = 공급자 기본값).",
     "options": {
       "-1": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "공급자 기본값을 사용합니다."
       },
       "0.8": {
@@ -404,7 +404,7 @@
   },
   "tier.openai": {
     "label": "OpenAI 서비스 등급",
-    "description": "OpenAI·OpenAI-Codex와 OpenRouter 경유 OpenAI 계열의 처리 등급. `service_tier`로 전송하며 none이면 생략합니다.",
+    "description": "OpenAI·OpenAI-Codex 요청과 OpenRouter를 경유하는 OpenAI 계열 모델 요청의 처리 등급을 지정합니다. `service_tier`로 전송하며 none이면 생략합니다.",
     "options": {
       "none": {
         "label": "없음",
@@ -415,7 +415,7 @@
         "detail": "공급자가 기본 방식으로 등급을 선택합니다."
       },
       "default": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "표준 우선순위로 처리합니다."
       },
       "flex": {
@@ -432,7 +432,7 @@
       },
       "ultrafast": {
         "label": "초고속",
-        "detail": "지연 시간이 가장 짧습니다. OpenAI API 프리뷰 액세스가 있거나 이 등급을 지원한다고 표시한 Codex 및 릴레이 모델에서 사용할 수 있습니다."
+        "detail": "지연 시간이 가장 짧습니다. OpenAI API 미리보기 이용 권한이 있거나 Codex 또는 릴레이 모델이 이 등급을 지원한다고 명시한 경우에 사용할 수 있습니다."
       }
     }
   },
@@ -484,7 +484,7 @@
   },
   "tier.subagent": {
     "label": "서브에이전트 서비스 등급",
-    "description": "생성되는 task/eval 서브에이전트의 등급. 상속은 메인 에이전트의 현재 계열별 등급과 /fast 변경을 따릅니다. 직접 고르면 서브에이전트 모델 계열에 적용합니다.",
+    "description": "새로 실행하는 task/eval 서브에이전트의 서비스 등급을 지정합니다. 상속을 선택하면 /fast 변경을 포함해 메인 에이전트의 현재 계열별 등급을 따릅니다. 등급을 직접 선택하면 서브에이전트 모델이 속한 계열에 적용합니다.",
     "options": {
       "inherit": {
         "label": "상속",
@@ -499,7 +499,7 @@
         "detail": "공급자가 기본 방식으로 등급을 선택합니다(OpenAI 계열)."
       },
       "default": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "표준 우선순위로 처리합니다(OpenAI 계열)."
       },
       "flex": {
@@ -522,7 +522,7 @@
   },
   "tier.advisor": {
     "label": "자문 모델 서비스 등급",
-    "description": "자문 모델에 적용할 서비스 등급을 선택합니다. 없음은 표준 처리로 요청합니다. 상속은 메인 에이전트에서 현재 쓰는 계열별 등급을 따릅니다. 등급을 직접 선택하면 자문 모델이 속한 계열에 적용합니다.",
+    "description": "자문 모델에 적용할 서비스 등급을 선택합니다. 없음을 선택하면 표준 방식으로 처리합니다. 상속을 선택하면 메인 에이전트의 현재 계열별 등급을 따릅니다. 등급을 직접 선택하면 자문 모델이 속한 계열에 적용합니다.",
     "options": {
       "inherit": {
         "label": "상속",
@@ -537,7 +537,7 @@
         "detail": "공급자가 기본 방식으로 등급을 선택합니다(OpenAI 계열)."
       },
       "default": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "표준 우선순위로 처리합니다(OpenAI 계열)."
       },
       "flex": {
@@ -581,11 +581,11 @@
   },
   "retry.maxDelayMs": {
     "label": "최대 재시도 대기 시간",
-    "description": "재시도 사이의 최대 대기 시간(ms). 상한을 넘겨 기다려야 하고 자격 증명이나 모델을 바꿔도 요청이 성공하지 않으면 즉시 실패 처리합니다(예: Anthropic의 3시간 요청 제한). 0은 상한을 해제합니다."
+    "description": "재시도 사이의 최대 대기 시간을 밀리초 단위로 지정합니다. 상한을 넘겨 기다려야 하고 대체 자격 증명이나 모델로도 요청이 성공하지 않으면, 기다리지 않고 즉시 실패 처리합니다(예: Anthropic의 3시간 요청 제한 구간). 0은 상한을 해제합니다."
   },
   "retry.waitForUsageReset": {
     "label": "사용 한도 초기화 대기",
-    "description": "retry.maxDelayMs 이내의 사용 한도 대기는 이미 허용됩니다. 이 설정을 켜면 공급자가 5시간 또는 주간 할당량의 초기화 시각을 알려 줄 때 상한을 넘겨 기다릴 수 있습니다. 대기는 ⎋로 취소할 수 있지만 서브에이전트도 함께 기다리므로 무인 실행에서는 꺼 두는 편이 좋습니다."
+    "description": "사용 한도가 초기화되기까지 남은 시간이 retry.maxDelayMs 이내이면 이 설정과 관계없이 기다릴 수 있습니다. 이 설정을 켜면 공급자가 초기화 시각을 알려 줄 때(예: 5시간 또는 주간 한도) 상한을 넘겨 기다릴 수 있습니다. 대기는 ⎋로 취소할 수 있지만 서브에이전트도 함께 기다리므로 무인 실행에서는 꺼 두는 편이 좋습니다."
   },
   "retry.modelFallback": {
     "label": "재시도 시 대체 모델 사용",
@@ -593,7 +593,7 @@
   },
   "retry.fallbackOn": {
     "label": "대체 모델 전환 조건",
-    "description": "어떤 요청 실패에서 설정된 대체 모델로 전환할 수 있는지 선택합니다.",
+    "description": "어떤 오류로 요청이 실패했을 때 설정된 대체 모델로 전환할 수 있는지 선택합니다.",
     "options": {
       "any": {
         "label": "모든 오류",
@@ -615,7 +615,7 @@
   },
   "retry.usageAwareFallback": {
     "label": "사용량에 따른 대체 선택",
-    "description": "신뢰할 수 있는 코딩 요금제 할당량 정보를 바탕으로 사용 한도에 도달하기 전에 같은 공급자의 다른 계정부터 우선 사용하고, 그다음에 설정된 대체 모델을 사용합니다. 일반 설정 API 키는 적용 대상에서 제외합니다."
+    "description": "신뢰할 수 있는 코딩 요금제 할당량 정보를 바탕으로 사용 한도에 도달하기 전에 같은 공급자의 다른 계정을 우선 사용하고, 그다음에 설정된 대체 모델을 사용합니다. 일반 API 키를 설정해 쓰는 경우는 제외합니다."
   },
   "retry.usageReservePct": {
     "label": "잔여 할당량 기준",
@@ -663,7 +663,7 @@
   },
   "retry.fallbackChains": {
     "label": "재시도 대체 모델 순서",
-    "description": "모델 역할, 모델 선택자(\"provider/model-id\"), 공급자 와일드카드(\"provider/*\")를 순서가 있는 대체 선택자 목록에 매핑하는 JSON 객체를 지정합니다. 예시는 {\"default\":[\"openai/gpt-4o-mini\"],\"google/*\":[\"google-vertex/*\"]}입니다. 모델이나 공급자를 지정한 키는 해당 모델이나 공급자가 활성 상태일 때 역할에 관계없이 적용합니다. \"provider/*\" 대체 항목은 실패한 모델의 ID를 유지하고 공급자만 바꿉니다. ID 접두사가 있는 와일드카드(\"openrouter/google/*\")는 실패한 모델의 접두사 없는 ID에 새 접두사를 붙입니다(google/gemini-x -> openrouter/google/gemini-x). 이 와일드카드를 키로 사용하면 해당 공급자에서 그 접두사가 붙은 ID에만 일치합니다. 대체 항목에 추론 접미사(\"provider/model:low\", \":high\", \":max\", \":off\")를 명시할 수 있습니다. 접미사가 없는 항목과 모든 \"provider/*\" 항목은 실패한 턴의 추론 수준을 상속합니다."
+    "description": "모델 역할, 모델 선택자(\"provider/model-id\"), 공급자 와일드카드(\"provider/*\")를 대체 선택자의 우선순위 목록에 매핑하는 JSON 객체를 지정합니다. 예시는 {\"default\":[\"openai/gpt-4o-mini\"],\"google/*\":[\"google-vertex/*\"]}입니다. 모델이나 공급자를 지정한 키는 해당 모델이나 공급자가 활성 상태일 때 역할에 관계없이 적용합니다. \"provider/*\" 대체 항목은 실패한 모델의 ID를 유지하고 공급자만 바꿉니다. ID 접두사가 있는 와일드카드(\"openrouter/google/*\")는 실패한 모델의 접두사 없는 ID에 새 접두사를 붙입니다(google/gemini-x -> openrouter/google/gemini-x). 이 와일드카드를 키로 사용하면 해당 공급자에서 그 접두사가 붙은 ID에만 일치합니다. 대체 항목에 추론 수준 접미사(\"provider/model:low\", \":high\", \":max\", \":off\")를 명시할 수 있습니다. 접미사가 없는 항목과 모든 \"provider/*\" 항목은 실패한 턴의 추론 수준을 상속합니다."
   },
   "retry.fallbackRevertPolicy": {
     "label": "기본 모델 복귀 정책",
@@ -685,7 +685,7 @@
   },
   "providers.anthropic.cacheKeepalive": {
     "label": "Anthropic 캐시 유지",
-    "description": "사용자가 활동하는 동안 Claude 구독 세션의 1시간 프롬프트 캐시를 30초마다 갱신해 유지합니다(계정에서 제공하는 경우 Anthropic `cache-keepalive-2026-09-03` 베타). 갱신하는 동안 캐시는 마지막 요청 후 1시간이 아니라 마지막 갱신 후 약 5분 뒤에 만료됩니다."
+    "description": "사용자가 활동하는 동안 Claude 구독 세션의 1시간 프롬프트 캐시를 30초마다 갱신해 유지합니다(계정에서 지원하는 경우 Anthropic `cache-keepalive-2026-09-03` 베타). 갱신된 캐시는 마지막 요청으로부터 1시간 뒤가 아니라 마지막 갱신으로부터 약 5분 뒤에 만료됩니다."
   },
   "providers.ollama-cloud.maxConcurrency": {
     "label": "Ollama Cloud 최대 동시 실행 수",
@@ -693,7 +693,7 @@
   },
   "providers.webSearchTimeoutSeconds": {
     "label": "웹 검색 제한 시간",
-    "description": "web_search가 다음 대체 공급자로 넘어가기까지 각 공급자의 검색 연결에 적용할 최대 시간을 초 단위로 지정합니다(최대 300).",
+    "description": "각 공급자의 검색 요청에 적용할 제한 시간을 초 단위로 지정합니다(최대 300초). 이 시간이 지나면 web_search는 다음 대체 공급자로 넘어갑니다.",
     "options": {
       "30": {
         "label": "30초"
@@ -735,7 +735,7 @@
     "description": "제목과 메모리에 쓰는 로컬 초소형 모델의 추론 백엔드를 선택합니다. ONNX 실행 공급자를 쓰거나 `mlx`로 MLX 가중치를 내려받아 Apple silicon에서 mlx-lm으로 실행합니다. 기본값은 CPU 전용 ONNX입니다. PI_TINY_DEVICE 환경 변수가 이 설정보다 우선합니다.",
     "options": {
       "default": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "CPU만으로 추론합니다."
       },
       "gpu": {
@@ -798,10 +798,10 @@
   },
   "providers.tinyModelDtype": {
     "label": "초소형 모델 정밀도",
-    "description": "로컬 초소형 모델의 ONNX 양자화·정밀도. 기본값은 모델에 포함된 dtype(q4)입니다. 낮을수록 빠르고 높을수록 원본에 가깝습니다. MLX는 이미 4비트로 양자화된 저장소를 쓰므로 이 설정을 무시합니다. PI_TINY_DTYPE 환경 변수가 우선합니다.",
+    "description": "로컬 초소형 모델의 ONNX 양자화 정밀도를 설정합니다. 기본값은 모델에 포함된 dtype(q4)입니다. 정밀도가 낮을수록 빠르고 높을수록 원본에 가깝습니다. MLX 백엔드는 이미 4비트로 양자화된 저장소를 사용하므로 이 설정이 적용되지 않습니다. PI_TINY_DTYPE 환경 변수가 이 설정보다 우선합니다.",
     "options": {
       "default": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "각 모델에 포함된 dtype을 사용합니다(현재 q4)."
       },
       "q4": {
@@ -822,7 +822,7 @@
       },
       "fp32": {
         "label": "fp32",
-        "detail": "전체 정밀도를 사용합니다. 크기가 가장 크고 속도가 가장 느립니다."
+        "detail": "최대 정밀도를 사용합니다. 크기가 가장 크고 속도가 가장 느립니다."
       },
       "int8": {
         "label": "int8",
@@ -860,7 +860,7 @@
   },
   "providers.autoThinkingMaxEffort": {
     "label": "자동 추론 수준 상한",
-    "description": "`auto` 분류기의 최고 추론 수준. `xhigh`는 최고보다 한 단계 낮아 `ultrathink`를 명시해야 `max`에 도달합니다. `max`를 허용하면 분류기가 특별히 어렵다고 판단한 턴에 모델이 지원하는 경우 최고 등급으로 과금될 수 있습니다.",
+    "description": "`auto` 분류기가 선택할 수 있는 최대 추론 수준을 정합니다. `xhigh`를 선택하면 분류기의 상한이 최고보다 한 단계 낮아져 `ultrathink`를 명시해야 `max`에 도달합니다. `max`를 선택하면 모델이 해당 수준을 지원할 때 분류기가 특히 어렵다고 판단한 턴에 최고 추론 수준의 요금이 부과될 수 있습니다.",
     "options": {
       "xhigh": {
         "label": "xhigh",
@@ -910,11 +910,11 @@
   },
   "providers.openaiResponsesWebsockets": {
     "label": "OpenAI Responses WebSockets",
-    "description": "카탈로그에서 WebSockets를 지원하는 표준 Responses 모델에 이 기능을 켭니다. 모델 또는 요청에서 false를 지정하면 끕니다."
+    "description": "카탈로그에서 지원 대상으로 표시한 표준 Responses 모델의 WebSockets를 켭니다. 모델이나 요청에서 false를 지정하면 이 기능을 끕니다."
   },
   "providers.openaiLiveSteering": {
     "label": "OpenAI 실시간 지시 반영",
-    "description": "GPT-6 응답이 스트리밍되는 동안 입력한 메시지를 Codex WebSocket을 통해 진행 중인 응답에 전달합니다. 다음 도구 호출 시점까지 기다리지 않아도 됩니다."
+    "description": "GPT-6 응답이 스트리밍되는 동안 입력한 메시지를 Codex WebSocket을 통해 진행 중인 응답에 전달합니다. 도구 호출이 끝날 때까지 기다리지 않습니다."
   },
   "providers.muse-code.storeResponses": {
     "label": "Muse Code 응답 저장",
@@ -934,7 +934,7 @@
       },
       "short": {
         "label": "짧게(5분)",
-        "detail": "캐시 쓰기 비용이 가장 낮습니다. 캐시 미리 갱신과 함께 쓰면 유휴 상태에서도 5분 캐시를 유지할 수 있습니다."
+        "detail": "캐시 쓰기 비용이 가장 낮습니다. 캐시를 미리 갱신하면 유휴 상태에서도 5분 캐시를 유지할 수 있습니다."
       },
       "long": {
         "label": "길게(1시간 이상)",
@@ -942,13 +942,13 @@
       },
       "none": {
         "label": "끔",
-        "detail": "프롬프트 캐시와 캐시 친화 라우팅을 끕니다."
+        "detail": "프롬프트 캐시와 캐시 재사용을 우선하는 라우팅을 끕니다."
       }
     }
   },
   "providers.cacheWarming": {
     "label": "캐시 미리 갱신",
-    "description": "마지막 요청의 프롬프트 캐시를 만료 직전에 갱신합니다. Anthropic은 max_tokens 0, 그 외는 출력 최대 1토큰으로 재요청합니다.",
+    "description": "마지막 요청의 프롬프트 캐시를 만료 직전에 갱신합니다. Anthropic은 max_tokens 0으로, 그 외는 출력 최대 1토큰으로 같은 요청을 다시 보냅니다.",
     "options": {
       "off": {
         "label": "끔",
@@ -970,7 +970,7 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "마지막 실제 요청 이후의 누적 갱신 비용과 다음 갱신 비용의 합이 더 저렴한 대안의 비용 이하면 갱신합니다. 넘으면 큰 프롬프트를 압축하거나 캐시를 만료시킵니다."
+        "detail": "마지막 실제 요청 이후의 누적 갱신 비용에 다음 갱신 비용을 더한 금액이 더 저렴한 대안의 비용을 넘지 않으면 갱신합니다. 넘으면 큰 프롬프트를 압축하거나 캐시가 만료되도록 둡니다."
       },
       "keepalive": {
         "label": "갱신 유지",
@@ -984,7 +984,7 @@
   },
   "providers.cacheWarmingCompactPercent": {
     "label": "캐시 만료 전 압축 비율",
-    "description": "오래 걸리는 도구를 실행하는 동안 기록을 압축해 캐시 만료에 대비할 수 있는 컨텍스트 창 내 프롬프트 비율을 정합니다. 이 비율을 토큰으로 환산한 값과 토큰 기준 중 낮은 쪽을 적용합니다.",
+    "description": "프롬프트가 컨텍스트 창에서 이 비율 이상을 차지하면, 오래 걸리는 도구 호출 중 캐시 만료에 대비해 기록을 압축할 수 있습니다. 이 비율을 토큰으로 환산한 값과 토큰 기준 중 낮은 쪽을 적용합니다.",
     "options": {
       "40": {
         "label": "40%"
@@ -1005,7 +1005,7 @@
   },
   "providers.cacheWarmingCompactTokens": {
     "label": "캐시 만료 전 압축 토큰 수",
-    "description": "긴 도구 호출 중 캐시 만료 전 압축을 허용할 프롬프트 토큰 기준. 이 값과 컨텍스트 창 비율을 토큰으로 환산한 값 중 낮은 쪽을 씁니다.",
+    "description": "오래 걸리는 도구 호출 중 캐시 만료에 대비해 기록을 압축할 수 있는 최소 프롬프트 토큰 수를 지정합니다. 이 값과 컨텍스트 창 비율을 토큰으로 환산한 값 중 낮은 쪽을 적용합니다.",
     "options": {
       "50000": {
         "label": "50K 토큰"
@@ -1026,7 +1026,7 @@
   },
   "providers.streamFirstEventTimeoutSeconds": {
     "label": "스트림 첫 이벤트 제한 시간",
-    "description": "모델 스트림 첫 이벤트 대기(초). -1은 공급자/환경 변수 기본값, 0은 시간 감시 해제.",
+    "description": "모델 스트림의 첫 이벤트를 기다릴 시간을 초 단위로 지정합니다. -1은 공급자 또는 환경 변수의 기본값을 사용하고, 0은 제한 시간을 해제합니다.",
     "options": {
       "-1": {
         "label": "자동",
@@ -1049,7 +1049,7 @@
   },
   "providers.streamIdleTimeoutSeconds": {
     "label": "스트림 유휴 제한 시간",
-    "description": "모델 스트림 이벤트 사이의 무응답 제한(초). -1은 공급자/환경 변수 기본값, 0은 감시 해제.",
+    "description": "모델 스트림에서 다음 이벤트가 오기까지 기다릴 수 있는 시간을 초 단위로 지정합니다. -1은 공급자 또는 환경 변수의 기본값을 사용하고, 0은 제한 시간을 해제합니다.",
     "options": {
       "-1": {
         "label": "자동",
@@ -1072,10 +1072,10 @@
   },
   "providers.openrouterVariant": {
     "label": "OpenRouter 라우팅",
-    "description": "OpenRouter 모델 ID에 붙일 기본 라우팅 접미사. 선택자에 접미사가 있으면 그 값을 우선합니다.",
+    "description": "OpenRouter 모델 ID에 붙일 기본 라우팅 접미사를 지정합니다. 모델 선택자에 이미 라우팅 접미사가 있으면 그 값을 우선합니다.",
     "options": {
       "default": {
-        "label": "기본",
+        "label": "기본값",
         "detail": "접미사 없이 OpenRouter 기본 라우팅을 사용합니다."
       },
       "nitro": {
@@ -1098,7 +1098,7 @@
   },
   "live.voice": {
     "label": "실시간 음성",
-    "description": "실시간 세션의 음성. 사용자 지정 엔드포인트의 다른 음성 이름은 설정 파일에서 지정합니다.",
+    "description": "실시간 음성 세션에서 사용할 음성을 선택합니다. 사용자 지정 엔드포인트가 다른 음성 이름을 지원하면 설정 파일에서 지정할 수 있습니다.",
     "options": {
       "arbor": {
         "label": "Arbor"
@@ -1182,17 +1182,17 @@
   },
   "live.endpoint": {
     "label": "실시간 음성 엔드포인트",
-    "description": "실시간 음성용 OpenAI Realtime WebRTC 호환 서버 기본 URL(예: http://127.0.0.1:8080/v1). 비워 두면 Codex를 씁니다."
+    "description": "실시간 음성에 Codex 대신 쓸 OpenAI Realtime WebRTC 호환 서버의 기본 URL을 지정합니다(예: http://127.0.0.1:8080/v1). 비워 두면 Codex를 사용합니다."
   },
   "live.apiKey": {
     "label": "실시간 음성 엔드포인트 API 키",
-    "description": "실시간 엔드포인트 전용 Bearer 키. 키 값, 환경 변수 이름 또는 !command를 지정합니다."
+    "description": "실시간 음성 엔드포인트로만 전송할 Bearer 키를 지정합니다. 키 값 자체, 환경 변수 이름 또는 !command를 지정할 수 있습니다."
   },
   "live.sleepPrevention": {
     "label": "실시간 음성 절전 방지",
     "description": "실시간 음성 통화가 연결된 동안 듣는 중이나 턴 사이에도 컴퓨터가 깨어 있도록 합니다. 직접 화면을 잠그는 기능은 그대로 동작합니다.",
     "options": {
-      "off": { "label": "끄기", "detail": "에이전트 턴 동안 `power.sleepPrevention` 외에는 절전을 방지하지 않습니다." },
+      "off": { "label": "끔", "detail": "에이전트가 턴을 진행할 때만 `power.sleepPrevention` 설정에 따라 절전을 방지합니다." },
       "idle": { "label": "유휴 절전 방지", "detail": "시스템이 깨어 있도록 합니다(macOS `caffeinate -i`)." },
       "display": { "label": "디스플레이 절전 방지", "detail": "유휴 상태에서 디스플레이가 꺼지는 것도 방지합니다(macOS `caffeinate -i -d`)." }
     }
@@ -1273,7 +1273,7 @@
   },
   "speech.mode": {
     "label": "읽어 줄 내용",
-    "description": "all은 메시지와 추론을 모두 읽습니다. assistant는 메시지만, yield는 턴이 끝날 때 최종 메시지만 읽습니다.",
+    "description": "all은 어시스턴트 메시지와 추론을 모두 읽습니다. assistant는 어시스턴트 메시지만, yield는 턴이 끝날 때 최종 메시지만 읽습니다.",
     "options": {
       "all": {
         "label": "전체(메시지 + 추론)"
@@ -1358,7 +1358,7 @@
   },
   "providers.fetch": {
     "label": "URL 읽기 공급자",
-    "description": "URL을 가져와 읽는 도구의 읽기 백엔드 우선순위를 선택합니다.",
+    "description": "URL을 가져와 읽는 도구에서 어느 백엔드를 우선 사용할지 선택합니다.",
     "options": {
       "auto": {
         "label": "자동",
@@ -1388,7 +1388,7 @@
   },
   "codexResets.autoRedeem5h": {
     "label": "Codex 5시간 초기화권 사용",
-    "description": "unset은 확인 후, yes는 묻지 않고, no는 미사용. 5시간 한도만 소진돼 차단됐거나, 초기화권 만료가 임박하고 채팅 한도 중 5시간 소진율이 가장 높을 때 저장된 Codex 초기화권을 씁니다.",
+    "description": "5시간 한도만 소진되어 차단되거나, 초기화권 만료가 임박하고 채팅 한도 중 5시간 한도의 소진율이 가장 높을 때 저장된 Codex 초기화권을 사용합니다. unset은 사용자에게 확인을 요청하고 확인한 경우에만 사용합니다. yes는 묻지 않고 사용하며 no는 사용하지 않습니다.",
     "options": {
       "unset": {
         "label": "미설정",
@@ -1406,7 +1406,7 @@
   },
   "codexResets.autoRedeemWeekly": {
     "label": "Codex 주간 초기화권 사용",
-    "description": "unset은 확인 후, yes는 묻지 않고, no는 미사용. 저장된 Codex 초기화권은 주간 한도 차단 시, 또는 만료가 임박하고 주간 채팅 한도 소진율이 가장 높을 때 씁니다. 짧은 429 대기만으로 차단을 알면 5시간·주간 중 더 엄격한 설정을 적용합니다(no > unset > yes).",
+    "description": "주간 한도가 소진되어 차단되거나, 초기화권 만료가 임박하고 채팅 한도 중 주간 한도의 소진율이 가장 높을 때 저장된 Codex 초기화권을 사용합니다. 짧은 429 대기로만 차단을 알 수 있는 경우에는 5시간과 주간 한도의 설정을 모두 확인해 더 엄격한 쪽을 따릅니다(no > unset > yes). unset은 사용자에게 확인을 요청하고 확인한 경우에만 사용합니다. yes는 묻지 않고 사용하며 no는 사용하지 않습니다.",
     "options": {
       "unset": {
         "label": "미설정",
@@ -1428,7 +1428,7 @@
   },
   "codexResets.keepCredits": {
     "label": "Codex 초기화권 최소 보유량",
-    "description": "저장된 초기화권을 이 수량 이상 유지하도록 자동 사용을 제한합니다(0 = 마지막 초기화권도 자동 사용 가능). 임박한 만료를 앞둔 초기화권에는 이 한도를 적용하지 않습니다. 남겨 두더라도 만료되면 쓸 수 없기 때문입니다."
+    "description": "저장된 초기화권을 이 수량 이상 유지하도록 자동 사용을 제한합니다(0 = 마지막 초기화권도 자동 사용 가능). 만료가 임박한 초기화권에는 이 한도를 적용하지 않습니다. 남겨 두더라도 만료되면 쓸 수 없기 때문입니다."
   },
   "codexResets.salvageHorizonHours": {
     "label": "Codex 초기화권 만료 전 사용",
@@ -1436,7 +1436,7 @@
   },
   "codexResets.expirySalvage": {
     "label": "만료 임박 Codex 초기화권 사용",
-    "description": "채팅 한도가 아직 남아 있어도 만료가 임박한 Codex 초기화권을 사용합니다. 전체 초기화를 실행하면 남아 있는 주간 할당량은 사라지고 주간 기간이 다시 시작됩니다. 끄면 할당량을 소진해 차단된 계정만 자동으로 복구합니다. 이 경우 마지막 5분에도 만료 예정 초기화권을 사용하지 않습니다."
+    "description": "어느 채팅 한도도 아직 소진되지 않았더라도 만료가 임박한 Codex 초기화권을 사용합니다. 전체 초기화를 실행하면 남아 있는 주간 할당량이 사라지고 주간 한도 기간이 새로 시작됩니다. 끄면 할당량을 소진해 차단된 계정만 자동으로 복구합니다. 이 경우 만료까지 5분 이하로 남은 초기화권도 사용하지 않고 만료되도록 둡니다."
   },
   "claudeResets.autoRedeem5h": {
     "label": "Claude 5시간 초기화권 사용",
@@ -1493,7 +1493,7 @@
     }
   },
   "claudeResets.minBlockedMinutes": {
-    "label": "Claude 자동 사용 최소 차단(분)",
+    "label": "Claude 자동 사용 최소 차단 시간",
     "description": "초기화 대상 중 소진된 한도가 모두 자연 해제되기까지 이 값(분) 이상 남았을 때만 자동 사용합니다. 주간 또는 모델별 한도 차단에는 5시간 전용 초기화권을 쓰지 않습니다."
   },
   "claudeResets.keepCredits": {
@@ -1524,11 +1524,11 @@
   },
   "telemetry.otlpExportEnabled": {
     "label": "OTLP 원격 측정 내보내기",
-    "description": "OMP 추적·로그·메트릭을 OTEL_* 엔드포인트로 내보낼 수 있습니다. 다음 실행부터 적용됩니다."
+    "description": "OMP가 OTEL_* 엔드포인트를 사용해 추적 데이터, 로그, 메트릭을 내보내도록 허용합니다. 변경 사항은 다음 실행부터 적용합니다."
   },
   "advisor.enabled": {
     "label": "자문 모델 사용",
-    "description": "'advisor' 역할로 지정된 두 번째 모델을 연결해 각 턴을 검토하고 의견을 추가하도록 합니다."
+    "description": "'advisor' 역할로 지정된 두 번째 모델을 연결해 메인 에이전트와 별도로 각 턴을 검토하고 의견을 추가하도록 합니다."
   },
   "advisor.syncBacklog": {
     "label": "자문 검토 대기 기준",
@@ -1553,7 +1553,7 @@
   },
   "advisor.immuneTurns": {
     "label": "자문 중단 유예 턴 수",
-    "description": "자문 모델의 우려나 진행 불가 의견으로 한번 중단되면, 이후 메인 에이전트가 이 횟수만큼 턴을 진행하는 동안 새 우려는 작업을 중단하지 않는 참고 의견으로 전달합니다. 진행 불가 의견은 유예 대상에서 제외합니다.",
+    "description": "자문 모델의 우려나 진행 불가 의견으로 작업이 한 번 중단되면, 그 뒤 메인 에이전트가 지정된 횟수만큼 턴을 진행하는 동안 새 우려는 작업을 중단하지 않는 참고 의견으로 전달합니다. 진행 불가 의견은 유예 대상에서 제외합니다.",
     "options": {
       "0": {
         "label": "0턴",
@@ -1611,7 +1611,7 @@
   },
   "advisor.reviewInterval": {
     "label": "자문 검토 간격",
-    "description": "WATCHDOG.yml에 자문 목록이 없으면 메인 에이전트의 검토 대상 업데이트를 N개마다 검토합니다(1은 매번). 건너뛴 업데이트는 다음 예약 검토에 함께 보냅니다.",
+    "description": "WATCHDOG.yml에 자문 모델 목록이 없으면 메인 에이전트의 검토 대상 업데이트를 N개마다 검토합니다(1은 매번). 건너뛴 업데이트는 다음 예약 검토에 함께 보냅니다.",
     "options": {
       "1": {
         "label": "모든 대상 업데이트",
@@ -1633,7 +1633,7 @@
   },
   "advisor.maxNotesPerUpdate": {
     "label": "검토당 최대 자문 의견 수",
-    "description": "자문 프롬프트 업데이트당 받을 의견의 상한(1–32개, UI에서 1–5개 바로 선택). 진행 불가 의견은 한도에서 제외합니다.",
+    "description": "자문 프롬프트를 업데이트할 때마다 받을 수 있는 최대 의견 수를 설정합니다(1–32개, UI에서 1–5개 바로 선택). 진행 불가 의견은 한도에서 제외합니다.",
     "options": {
       "1": {
         "label": "1개",
@@ -1656,7 +1656,7 @@
   },
   "advisor.evictStaleResults": {
     "label": "오래된 자문 도구 결과 정리",
-    "description": "검토 전에 이전 검토에서 나온 자문 모델의 read/grep/glob 출력을 짧은 안내로 대체합니다. 가장 최근 검토의 출력은 유지합니다."
+    "description": "매 검토 전에 가장 최근 검토를 제외한 이전 검토의 자문 모델 read/grep/glob 출력을 짧은 대체 문구로 바꿉니다."
   },
   "exa.enabled": {
     "label": "Exa",
@@ -1670,8 +1670,8 @@
     "label": "Exa 검색 모드",
     "description": "API 키로 Exa가 검색하는 방식을 지정합니다.",
     "options": {
-      "lite": { "label": "라이트", "detail": "응답 지연이 짧고 검색어와 관련된 강조 내용을 발췌문으로 제공합니다." },
-      "full": { "label": "전체", "detail": "결과마다 요약과 종합 답변을 자동으로 생성합니다. Exa는 각 요약에 요금을 부과합니다." }
+      "lite": { "label": "라이트", "detail": "지연 시간이 짧은 검색으로 검색어와 관련된 주요 대목을 발췌해 표시합니다." },
+      "full": { "label": "전체", "detail": "자동 검색으로 각 결과의 요약과 결과를 종합한 답변을 제공합니다. Exa는 요약마다 요금을 부과합니다." }
     }
   },
   "searxng.endpoint": {
@@ -1680,11 +1680,11 @@
   },
   "images.urls.enabled": {
     "label": "이미지를 URL로 제공",
-    "description": "설정된 백엔드에 순서대로 이미지 게시를 시도하고, URL을 읽는 공급자에는 인라인 base64 대신 짧은 URL을 보냅니다. 모든 게시 시도나 공급자의 URL 읽기가 실패하면 자동으로 인라인 전송합니다."
+    "description": "설정된 백엔드에 순서대로 이미지를 게시해 보고, URL로 이미지를 가져올 수 있는 공급자에는 인라인 base64 대신 짧은 URL을 보냅니다. 모든 백엔드에서 게시에 실패하거나 공급자가 URL에서 이미지를 가져오지 못하면 자동으로 인라인 전송합니다."
   },
   "images.urls.backends": {
     "label": "이미지 URL 백엔드",
-    "description": "공급자가 이미지를 가져올 수 있도록 이미지를 게시할 위치의 시도 순서를 지정합니다.",
+    "description": "공급자가 이미지를 가져올 수 있도록 이미지를 게시할 위치를 시도 순서대로 지정합니다.",
     "options": {
       "imgur": {
         "label": "Imgur",
@@ -1752,11 +1752,11 @@
       },
       "mediafire": {
         "label": "MediaFire 호환 엔드포인트",
-        "detail": "공개 API는 지원 중단 예정이며 대체 엔드포인트가 필요합니다."
+        "detail": "공개 API는 더 이상 사용이 권장되지 않으며 대체 엔드포인트가 필요합니다."
       },
       "sendspace": {
         "label": "SendSpace 호환 엔드포인트",
-        "detail": "공개 검색 API는 지원 중단 예정이며 대체 엔드포인트가 필요합니다."
+        "detail": "공개 검색 API는 더 이상 사용이 권장되지 않으며 대체 엔드포인트가 필요합니다."
       },
       "localhostr": {
         "label": "Hostr 호환 엔드포인트",
@@ -1787,7 +1787,7 @@
         "detail": "공개 서비스가 중단되어 대체 엔드포인트가 필요합니다."
       },
       "transfer-sh": {
-        "label": "transfer.sh 호환 서버",
+        "label": "transfer.sh 호환 엔드포인트",
         "detail": "운영이 종료된 공개 엔드포인트는 차단됩니다. 자체 호스팅한 대체 엔드포인트가 필요합니다."
       },
       "plik": {
@@ -1820,7 +1820,7 @@
       },
       "provider-files": {
         "label": "모델 공급자 파일",
-        "detail": "파일 참조는 공급자 API 내부에서만 사용할 수 있습니다."
+        "detail": "공개 이미지 URL이 아닌 파일 참조를 사용하며, 해당 공급자의 API 내에서만 유효합니다."
       },
       "direct": {
         "label": "직접 공개 URL",
@@ -1856,7 +1856,7 @@
       },
       "devtunnel": {
         "label": "Microsoft 개발 터널",
-        "detail": "로컬 devtunnel CLI에 로그인해야 합니다."
+        "detail": "로컬에서 devtunnel CLI로 로그인해야 합니다."
       },
       "zrok": {
         "label": "zrok",
@@ -1867,7 +1867,7 @@
         "detail": "터널"
       },
       "named-cloudflared": {
-        "label": "Cloudflare 지정 터널",
+        "label": "Cloudflare 이름 지정 터널",
         "detail": "터널"
       },
       "r2": {
@@ -1890,11 +1890,11 @@
   },
   "images.urls.command": {
     "label": "이미지 업로드 명령",
-    "description": "명령 백엔드의 argv 템플릿. {file}은 이미지 경로, {mime}/{ext}는 선택 사항입니다. stdout의 마지막 URL을 씁니다(예: pasta -b -f {file})."
+    "description": "명령 백엔드의 argv 템플릿을 지정합니다. {file}은 이미지 경로이며, {mime}/{ext}는 선택 사항입니다. stdout에 출력된 마지막 URL을 사용합니다(예: pasta -b -f {file})."
   },
   "images.urls.publicBaseUrl": {
     "label": "이미지 공개 기본 URL",
-    "description": "blob 서버 앞에서 외부 접근을 받는 기본 URL을 지정합니다(ssh는 필수, direct는 선택 사항)."
+    "description": "외부에서 blob 서버에 접근할 때 사용할 기본 URL을 지정합니다(ssh는 필수, direct는 선택 사항)."
   },
   "images.urls.ttlHours": {
     "label": "이미지 URL 유효 기간(시간)",

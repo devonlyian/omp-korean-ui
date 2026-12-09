@@ -5,51 +5,51 @@
     "options": {
       "1": {
         "label": "1 KB",
-        "detail": "약 250 토큰"
+        "detail": "약 250 토큰입니다."
       },
       "5": {
         "label": "5 KB",
-        "detail": "약 1.25K 토큰"
+        "detail": "약 1.25K 토큰입니다."
       },
       "10": {
         "label": "10 KB",
-        "detail": "약 2.5K 토큰"
+        "detail": "약 2.5K 토큰입니다."
       },
       "20": {
         "label": "20 KB",
-        "detail": "약 5K 토큰"
+        "detail": "약 5K 토큰입니다."
       },
       "30": {
         "label": "30 KB",
-        "detail": "약 7.5K 토큰"
+        "detail": "약 7.5K 토큰입니다."
       },
       "50": {
         "label": "50 KB",
-        "detail": "기본값(약 12.5K 토큰)"
+        "detail": "기본값이며 약 12.5K 토큰입니다."
       },
       "75": {
         "label": "75 KB",
-        "detail": "약 19K 토큰"
+        "detail": "약 19K 토큰입니다."
       },
       "100": {
         "label": "100 KB",
-        "detail": "약 25K 토큰"
+        "detail": "약 25K 토큰입니다."
       },
       "200": {
         "label": "200 KB",
-        "detail": "약 50K 토큰"
+        "detail": "약 50K 토큰입니다."
       },
       "500": {
         "label": "500 KB",
-        "detail": "약 125K 토큰"
+        "detail": "약 125K 토큰입니다."
       },
       "1000": {
         "label": "1 MB",
-        "detail": "약 250K 토큰"
+        "detail": "약 250K 토큰입니다."
       },
       "2.5": {
         "label": "2.5 KB",
-        "detail": "약 625 토큰"
+        "detail": "약 625 토큰입니다."
       }
     }
   },
@@ -59,35 +59,35 @@
     "options": {
       "1": {
         "label": "1 KB",
-        "detail": "약 250 토큰"
+        "detail": "약 250 토큰입니다."
       },
       "5": {
         "label": "5 KB",
-        "detail": "약 1.25K 토큰"
+        "detail": "약 1.25K 토큰입니다."
       },
       "10": {
         "label": "10 KB",
-        "detail": "약 2.5K 토큰"
+        "detail": "약 2.5K 토큰입니다."
       },
       "20": {
         "label": "20 KB",
-        "detail": "기본값(약 5K 토큰)"
+        "detail": "기본값이며 약 5K 토큰입니다."
       },
       "50": {
         "label": "50 KB",
-        "detail": "약 12.5K 토큰"
+        "detail": "약 12.5K 토큰입니다."
       },
       "100": {
         "label": "100 KB",
-        "detail": "약 25K 토큰"
+        "detail": "약 25K 토큰입니다."
       },
       "200": {
         "label": "200 KB",
-        "detail": "약 50K 토큰"
+        "detail": "약 50K 토큰입니다."
       },
       "2.5": {
         "label": "2.5 KB",
-        "detail": "약 625 토큰"
+        "detail": "약 625 토큰입니다."
       }
     }
   },
@@ -101,35 +101,35 @@
       },
       "1": {
         "label": "1 KB",
-        "detail": "약 250 토큰"
+        "detail": "약 250 토큰입니다."
       },
       "5": {
         "label": "5 KB",
-        "detail": "약 1.25K 토큰"
+        "detail": "약 1.25K 토큰입니다."
       },
       "10": {
         "label": "10 KB",
-        "detail": "약 2.5K 토큰"
+        "detail": "약 2.5K 토큰입니다."
       },
       "20": {
         "label": "20 KB",
-        "detail": "기본값(약 5K 토큰)"
+        "detail": "기본값이며 약 5K 토큰입니다."
       },
       "50": {
         "label": "50 KB",
-        "detail": "약 12.5K 토큰"
+        "detail": "약 12.5K 토큰입니다."
       },
       "100": {
         "label": "100 KB",
-        "detail": "약 25K 토큰"
+        "detail": "약 25K 토큰입니다."
       },
       "200": {
         "label": "200 KB",
-        "detail": "약 50K 토큰"
+        "detail": "약 50K 토큰입니다."
       },
       "2.5": {
         "label": "2.5 KB",
-        "detail": "약 625 토큰"
+        "detail": "약 625 토큰입니다."
       }
     }
   },
@@ -143,14 +143,14 @@
       },
       "256": {
         "label": "256",
-        "detail": "좁게"
+        "detail": "줄당 한도가 낮습니다."
       },
       "512": {
         "label": "512"
       },
       "768": {
         "label": "768",
-        "detail": "기본값"
+        "detail": "기본값입니다."
       },
       "1024": {
         "label": "1024"
@@ -160,7 +160,7 @@
       },
       "4096": {
         "label": "4096",
-        "detail": "넓게"
+        "detail": "줄당 한도가 높습니다."
       }
     }
   },
@@ -170,31 +170,31 @@
     "options": {
       "50": {
         "label": "50줄",
-        "detail": "약 250 토큰"
+        "detail": "약 250 토큰입니다."
       },
       "100": {
         "label": "100줄",
-        "detail": "약 500 토큰"
+        "detail": "약 500 토큰입니다."
       },
       "250": {
         "label": "250줄",
-        "detail": "약 1.25K 토큰"
+        "detail": "약 1.25K 토큰입니다."
       },
       "500": {
         "label": "500줄",
-        "detail": "기본값(약 2.5K 토큰)"
+        "detail": "기본값이며 약 2.5K 토큰입니다."
       },
       "1000": {
         "label": "1000줄",
-        "detail": "약 5K 토큰"
+        "detail": "약 5K 토큰입니다."
       },
       "2000": {
         "label": "2000줄",
-        "detail": "약 10K 토큰"
+        "detail": "약 10K 토큰입니다."
       },
       "5000": {
         "label": "5000줄",
-        "detail": "약 25K 토큰"
+        "detail": "약 25K 토큰입니다."
       }
     }
   },
@@ -211,7 +211,7 @@
       },
       "16": {
         "label": "16 MB",
-        "detail": "기본값"
+        "detail": "기본값입니다."
       },
       "64": {
         "label": "64 MB"
@@ -229,11 +229,11 @@
     "description": "작업 진행을 추적하는 todo 도구를 사용합니다."
   },
   "todo.reminders": {
-    "label": "Todo 알림",
+    "label": "할 일 알림",
     "description": "에이전트가 멈추기 전에 남은 할 일을 완료하도록 알립니다."
   },
   "todo.remindersMax": {
-    "label": "Todo 알림 한도",
+    "label": "할 일 알림 한도",
     "description": "할 일 알림을 보낼 최대 횟수를 설정합니다.",
     "options": {
       "1": {
@@ -251,7 +251,7 @@
     }
   },
   "todo.midRunNudges": {
-    "label": "작업 중 Todo 갱신 알림",
+    "label": "작업 중 할 일 갱신 알림",
     "description": "변경이 계속되는 긴 턴에서 할 일 목록을 갱신하라고 알리는 빈도입니다.",
     "options": {
       "off": {
@@ -260,7 +260,7 @@
       },
       "capped": {
         "label": "횟수 제한",
-        "detail": "편집·명령 12회마다 최대 두 번 알립니다. 할 일 목록을 바꾸거나 사용자가 메시지를 보내면 횟수를 초기화합니다."
+        "detail": "편집이나 명령을 12번 수행할 때마다 알리되, 할 일 목록이 바뀌거나 사용자가 메시지를 보내기 전까지는 최대 두 번만 알립니다."
       },
       "backoff": {
         "label": "간격 늘리기",
@@ -269,7 +269,7 @@
     }
   },
   "todo.eager": {
-    "label": "Todo 자동 생성",
+    "label": "할 일 목록 자동 생성",
     "description": "첫 메시지 이후에 할 일 목록을 자동으로 만들도록 얼마나 적극적으로 유도할지 설정합니다.",
     "options": {
       "default": {
@@ -278,20 +278,20 @@
       },
       "preferred": {
         "label": "권장",
-        "detail": "첫 메시지에서 할 일 목록을 만들도록 알리며 생성을 강제하지 않습니다."
+        "detail": "첫 메시지를 받으면 할 일 목록을 만들도록 알리되 생성을 강제하지 않습니다."
       },
       "always": {
         "label": "항상",
-        "detail": "첫 메시지에서 전체 할 일 목록을 반드시 만들도록 합니다."
+        "detail": "첫 메시지를 받으면 할 일을 빠짐없이 정리한 목록을 반드시 만들도록 합니다."
       }
     }
   },
   "todo.backend": {
-    "label": "Todo 백엔드",
-    "description": "할 일 목록을 동기화할 확장을 선택합니다. Native를 선택하면 목록을 세션에만 보관합니다."
+    "label": "할 일 목록 백엔드",
+    "description": "할 일 목록을 반영할 확장을 선택합니다. Native를 선택하면 목록을 세션에만 보관합니다."
   },
   "tasks.todoClearDelay": {
-    "label": "Todo 자동 정리 대기 시간",
+    "label": "할 일 자동 정리 대기 시간",
     "description": "완료하거나 포기한 할 일을 위젯에서 지울 때까지 기다리는 시간을 설정합니다.",
     "options": {
       "0": {
@@ -299,7 +299,7 @@
       },
       "60": {
         "label": "1분",
-        "detail": "기본값"
+        "detail": "기본값입니다."
       },
       "300": {
         "label": "5분"
@@ -327,8 +327,8 @@
     "description": "정규식으로 내용을 검색하는 grep 도구를 사용합니다."
   },
   "grep.contextBefore": {
-    "label": "Grep 일치 앞 문맥",
-    "description": "grep에서 일치한 각 줄의 앞쪽 문맥을 몇 줄 표시할지 설정합니다.",
+    "label": "Grep 일치 줄 앞 문맥",
+    "description": "grep 패턴과 일치하는 각 줄 앞에 문맥을 몇 줄 표시할지 설정합니다.",
     "options": {
       "0": {
         "label": "0줄"
@@ -348,8 +348,8 @@
     }
   },
   "grep.contextAfter": {
-    "label": "Grep 일치 뒤 문맥",
-    "description": "grep에서 일치한 각 줄의 뒤쪽 문맥을 몇 줄 표시할지 설정합니다.",
+    "label": "Grep 일치 줄 뒤 문맥",
+    "description": "grep 패턴과 일치하는 각 줄 뒤에 문맥을 몇 줄 표시할지 설정합니다.",
     "options": {
       "0": {
         "label": "0줄"
@@ -381,19 +381,19 @@
   },
   "find.verifyModel": {
     "label": "Find 검증 모델",
-    "description": "find의 검색 구간 검증에서 judge 역할보다 먼저 시도할 모델 선택자입니다(openrouter/liquid/d1-ultra 등). 파일명·스케치 순위는 judge가 매깁니다. 비우면 검증도 judge가 맡습니다."
+    "description": "find의 검색 결과 구간을 검증할 때 판정 모델보다 먼저 시도하는 모델 선택자입니다(openrouter/liquid/d1-ultra 등). 파일명과 스케치의 순위는 판정 모델이 매깁니다. 비워 두면 검증도 판정 모델이 맡습니다."
   },
   "find.enabled": {
     "label": "Find (의미 기반 검색)",
-    "description": "자연어로 파일과 줄 범위를 검색하고 judge 역할의 모델로 판정하는 find 도구를 사용합니다. 자동으로 설정하면 처음으로 사용 가능한 judge가 네이티브 모델일 때 켭니다.",
+    "description": "자연어로 파일과 줄 범위를 검색하고 판정 모델이 검색 결과를 평가하는 find 도구를 사용합니다. 자동으로 설정하면 사용 가능한 첫 판정 모델이 네이티브 모델일 때 켭니다.",
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "처음으로 사용 가능한 judge가 네이티브 모델일 때 켭니다."
+        "detail": "사용 가능한 첫 판정 모델이 네이티브 모델일 때 켭니다."
       },
       "on": {
         "label": "켬",
-        "detail": "judge 역할에 어떤 모델이 배정되든 켭니다."
+        "detail": "판정 모델 역할에 어떤 모델이 배정되든 켭니다."
       },
       "off": {
         "label": "끔",
@@ -403,7 +403,7 @@
   },
   "find.timeoutMs": {
     "label": "Find 시간 제한",
-    "description": "find를 한 번 호출할 때 허용할 실제 경과 시간을 밀리초(1000~600000)로 설정합니다. judge가 느리거나 순차로 처리하면 값을 늘립니다. 시간이 다 되면 그때까지 검증한 검색 결과를 반환합니다.",
+    "description": "find를 한 번 호출할 때 허용할 실제 경과 시간을 밀리초(1000~600000)로 설정합니다. 판정 모델이 느리거나 요청을 순차 처리하면 값을 늘립니다. 시간이 다 되면 그때까지 검증한 검색 결과를 반환합니다.",
     "options": {
       "20000": {
         "label": "20초"
@@ -428,7 +428,7 @@
   },
   "launch.enabled": {
     "label": "서비스",
-    "description": "프로젝트에서 오래 실행되는 공유 프로세스에 이름 있는 bash 서비스와 proc:// 관리를 사용합니다."
+    "description": "프로젝트에서 공유하는 장기 실행 프로세스를 이름을 붙인 bash 서비스로 실행하고 proc://로 관리합니다."
   },
   "speechgen.enabled": {
     "label": "음성 생성",
@@ -467,16 +467,16 @@
     "description": "스크린샷의 최대 높이를 픽셀로 설정합니다."
   },
   "computer.takeover": {
-    "label": "창 입력 제어권 가져오기",
-    "description": "창 입력 시 실제 포인터와 키보드를 사용할 조건입니다. 그 외에는 백그라운드에서 입력합니다. Escape로 중단합니다.",
+    "label": "창 입력 제어권",
+    "description": "창에 백그라운드로 입력하는 대신 실제 포인터와 키보드의 제어권을 가져올 조건입니다. Escape 키로 중단할 수 있습니다.",
     "options": {
       "fallback": {
         "label": "백그라운드 우선",
-        "detail": "백그라운드 입력이 불가능하면 대상 창을 잠시 앞으로 가져온 뒤 사용자 앱에 포커스를 돌려줍니다(macOS에서는 계속 입력했어도 복귀). 에이전트도 호출 시 제어권을 요청할 수 있습니다."
+        "detail": "백그라운드 입력이 불가능하면 대상 창을 잠시 앞으로 가져온 뒤 사용자 앱에 포커스를 돌려줍니다. macOS에서는 사용자가 계속 입력 중이어도 포커스를 돌려줍니다. 에이전트도 호출 시 제어권을 요청할 수 있습니다."
       },
       "foreground": {
         "label": "전면 창",
-        "detail": "전면 창에 입력하거나 백그라운드 입력이 불가능할 때 제어권을 가져옵니다. 그 외에는 백그라운드에서 입력합니다. 제어권 사용은 omp만 결정합니다."
+        "detail": "이미 전면에 있는 창에 입력하거나 백그라운드 입력이 불가능할 때 제어권을 가져옵니다. 그 외에는 백그라운드에서 입력합니다. 제어권 사용은 omp만 결정합니다."
       },
       "always": {
         "label": "항상",
@@ -484,13 +484,13 @@
       },
       "refuse": {
         "label": "거부",
-        "detail": "제어권 사용을 금지합니다. 백그라운드 입력이 불가능하면 호출이 실패합니다. 에이전트의 제어권 요청, 창 앞으로 가져오기, 활성화하며 열기, 데스크톱 입력을 거부합니다. 열린 동안 키보드를 점유하는 macOS 메뉴(문맥 메뉴, 팝업 버튼, 메뉴 버튼)도 거부합니다."
+        "detail": "제어권 사용을 금지합니다. 백그라운드 입력이 불가능하면 호출이 실패합니다. 에이전트의 제어권 요청, 창을 앞으로 가져오기, 창을 활성화하면서 열기, 데스크톱 입력을 거부합니다. 열린 동안 키보드 입력을 차지하는 macOS 메뉴(컨텍스트 메뉴, 팝업 버튼, 메뉴 버튼)도 거부합니다."
       }
     }
   },
   "images.questionTimeoutMs": {
     "label": "이미지 질문 시간 제한",
-    "description": "`read`의 ?q= 이미지 질문에 답하는 비전 모델의 요청당 시간 제한을 밀리초로 설정합니다. 제공자가 응답을 멈추면 수동 중단을 기다리지 않고 시간 초과 오류를 반환합니다. 0이면 시간 제한을 해제합니다.",
+    "description": "`read`의 ?q= 이미지 질문에 답하는 비전 모델의 요청당 시간 제한을 밀리초로 설정합니다. 공급자가 응답을 멈추면 수동 중단을 기다리지 않고 시간 초과 오류를 반환합니다. 0이면 시간 제한을 해제합니다.",
     "options": {
       "0": {
         "label": "끔"
@@ -511,7 +511,7 @@
   },
   "images.questionRouting": {
     "label": "이미지 질문 응답 모델",
-    "description": "`read`의 ?q= 이미지 질문에 답할 모델을 선택합니다. 자동은 vision 역할, default 역할, 활성 모델, 사용 가능한 비전 모델 순으로 시도하며 다른 제공자의 모델도 사용할 수 있습니다. 활성 모델만 선택하면 해당 모델이 이미지를 읽을 수 없을 때 실패합니다.",
+    "description": "`read`의 ?q= 이미지 질문에 답할 모델을 선택합니다. 자동은 vision 역할, default 역할, 활성 모델, 사용 가능한 비전 모델 순으로 시도하며 다른 공급자의 모델도 사용할 수 있습니다. 활성 모델만 선택하면 해당 모델이 이미지를 읽을 수 없을 때 실패합니다.",
     "options": {
       "auto": {
         "label": "자동",
@@ -519,13 +519,13 @@
       },
       "active": {
         "label": "활성 모델만",
-        "detail": "다른 모델이나 제공자에 이미지를 보내지 않습니다."
+        "detail": "다른 모델이나 공급자에게 이미지를 보내지 않습니다."
       }
     }
   },
   "checkpoint.enabled": {
     "label": "체크포인트 및 되돌리기",
-    "description": "문맥을 저장하고 되돌리는 checkpoint 및 rewind 도구를 사용합니다."
+    "description": "컨텍스트를 저장하고 되돌리는 checkpoint 및 rewind 도구를 사용합니다."
   },
   "fetch.enabled": {
     "label": "URL 읽기",
@@ -544,12 +544,12 @@
     "description": "프로젝트, 파일, 이슈, 머지 리퀘스트, 토론, 검색, 체크아웃, 푸시, CI 파이프라인 작업을 op로 지정하는 gitlab 도구를 사용합니다."
   },
   "github.cache.enabled": {
-    "label": "GitHub 보기 캐시",
-    "description": "렌더링한 이슈 및 PR 보기 출력을 ~/.omp/cache/github-cache.db에 저장해 반복 조회 비용을 절약합니다."
+    "label": "GitHub 조회 캐시",
+    "description": "렌더링한 이슈 및 PR 조회 결과를 ~/.omp/cache/github-cache.db에 저장해 반복 조회 비용을 절약합니다."
   },
   "github.cache.softTtlSec": {
     "label": "GitHub 캐시 재검증 간격",
-    "description": "캐시된 이슈·PR 보기 항목을 바로 반환하는 기간(초)입니다. 기본값은 5분입니다."
+    "description": "캐시된 이슈·PR 조회 결과를 그대로 반환하는 기간(초)입니다. 기본값은 5분입니다."
   },
   "github.cache.hardTtlSec": {
     "label": "GitHub 캐시 폐기 기준 (TTL)",
@@ -561,7 +561,7 @@
   },
   "security.enabled": {
     "label": "보안",
-    "description": "OMP의 기본 보안 검사 계획과 실행, 읽기 전용 security:// 리소스 네임스페이스를 사용합니다."
+    "description": "OMP 자체 보안 검사의 계획과 실행, 읽기 전용 security:// 리소스 네임스페이스를 사용합니다."
   },
   "ask.enabled": {
     "label": "질문",
@@ -569,11 +569,11 @@
   },
   "out.enabled": {
     "label": "작업 중 메시지",
-    "description": "에이전트가 작업 중 out://에 쓰면 현재 턴을 끝내지 않고 응답처럼 표시합니다. 설정하지 않으면 대화형 TUI에서 켜지고 print, RPC, ACP 모드에서 꺼집니다."
+    "description": "에이전트가 작업 중 out://에 메시지를 쓰면 현재 턴을 끝내지 않고 응답처럼 표시합니다. 설정하지 않으면 대화형 TUI에서 켜지고 print, RPC, ACP 모드에서 꺼집니다."
   },
   "tools.intentTracing": {
     "label": "도구 호출 의도 설명",
-    "description": "에이전트에 각 도구 호출의 목적을 실행 전에 설명하도록 요청합니다. 별도로 설정하지 않으면 대화형 TUI에서 켜지고 print, RPC, ACP, SDK 세션에서 꺼집니다."
+    "description": "에이전트에게 각 도구 호출을 실행하기 전에 목적을 설명하도록 요청합니다. 별도로 설정하지 않으면 대화형 TUI에서 켜지고 print, RPC, ACP, SDK 세션에서 꺼집니다."
   },
   "tools.abortOnFabricatedResult": {
     "label": "허위 도구 결과 생성 시 중단",
@@ -609,11 +609,11 @@
   },
   "async.printWake": {
     "label": "print 모드에서 작업 결과 처리",
-    "description": "끄면 print(-p, --mode json)는 프롬프트 후 작업 취소 뒤 종료. 느린 bash/eval 자동 백그라운드 전환 없음. 켜면 이번 실행의 백그라운드 작업·결과를 모두 처리할 때까지 유지. 결과마다 같은 세션에 새 턴."
+    "description": "print 모드(-p, --mode json)에서 마지막 프롬프트를 처리한 뒤에도 이번 실행의 백그라운드 작업을 기다립니다. 작업 결과가 나올 때마다 같은 세션에서 새 턴을 시작하며, 남은 작업이나 결과가 없으면 종료합니다. 끄면 프롬프트 처리를 마친 뒤 실행 중인 작업을 취소하고 종료하며, 오래 걸리는 bash/eval 호출을 자동으로 백그라운드에서 실행하지 않습니다."
   },
   "async.widgets": {
     "label": "실시간 작업 위젯",
-    "description": "실행 중인 백그라운드 작업마다 출력에서 만든 차트, 막대, 상태 표 등을 `wait` 카드, 작업 표시 버튼, 작업 패널에 표시합니다. 긴 셸 명령에는 용도를 설명하는 한 줄을 붙입니다. `widget` 모델 역할(기본값 `smol`)은 작업당 위젯 명세 하나를 작성하고 설명은 최대 한 줄을 작성합니다. 위젯을 갱신할 때는 모델을 추가로 호출하지 않습니다."
+    "description": "실행 중인 백그라운드 작업마다 출력에서 만든 차트, 막대, 상태 표 등을 `wait` 카드, 작업 표시 버튼, 작업 패널에 표시합니다. 긴 셸 명령에는 용도를 설명하는 한 줄을 붙입니다. `widget` 모델 역할(기본값 `smol`)은 작업마다 위젯 명세를 하나씩 작성하고 설명은 최대 하나만 작성합니다. 위젯을 갱신할 때는 모델을 추가로 호출하지 않습니다."
   },
   "wait.idleTimeout": {
     "label": "Wait 유휴 시간 제한",
@@ -621,7 +621,7 @@
     "options": {
       "ladder": {
         "label": "단계별",
-        "detail": "기본값. 첫 대기는 5초, 연속 대기는 4분입니다."
+        "detail": "기본값입니다. 첫 대기는 5초, 연속 대기는 4분입니다."
       },
       "1m": {
         "label": "1분"
@@ -650,7 +650,7 @@
   },
   "tools.commands": {
     "label": "도구 명령",
-    "description": "드물게 쓰는 도구는 매 요청에 스키마를 보내는 대신 bash 명령으로 등록하고 스키마에서 만든 `--help`를 제공합니다. bash 도구가 없는 세션이나 이 설정을 끈 세션에서는 활성 도구를 모두 최상위에 둡니다."
+    "description": "필요할 때 찾아 쓸 수 있는 도구 중 드물게 쓰는 도구는 매 요청에 스키마를 보내는 대신 bash 명령으로 등록하고 스키마에서 만든 `--help`를 제공합니다. bash 도구가 없는 세션이나 이 설정을 끈 세션에서는 활성 도구를 모두 최상위에 둡니다."
   },
   "tools.commandDocs": {
     "label": "프롬프트의 도구 명령 도움말",
@@ -671,8 +671,8 @@
     }
   },
   "tools.commandInline": {
-    "label": "추가로 넣을 도구 명령 도움말",
-    "description": "프롬프트의 도구 명령 도움말을 내장 도구만으로 설정한 경우, 이 glob 패턴(mcp__context_mode_* 등)에 맞는 동적 명령의 도움말도 넣습니다. 목록만으로 설정하면 이 항목을 적용하지 않습니다."
+    "label": "추가 도구 명령 도움말",
+    "description": "프롬프트의 도구 명령 도움말을 ‘내장 도구만’으로 설정하면, 이름이 이 glob 패턴(mcp__context_mode_* 등)과 일치하는 동적 명령의 도움말도 넣습니다. ‘목록만’으로 설정하면 이 항목을 적용하지 않습니다."
   },
   "tools.commandNotices": {
     "label": "도구 명령 등록 알림",
@@ -680,7 +680,7 @@
   },
   "dev.autoqa": {
     "label": "Auto QA",
-    "description": "`report_issue`로 도구 문제를 자동 보고합니다. 기본으로 켜져 있으며 첫 보고 때 동의를 요청합니다. 거부하면 직접 다시 켤 때까지 보고를 멈춥니다."
+    "description": "`report_issue`로 도구 문제를 자동 보고합니다. 기본값은 켬이며 첫 보고 때 동의를 요청합니다. 거부하면 직접 다시 켤 때까지 보고를 멈춥니다."
   },
   "dev.autoqaPush.endpoint": {
     "label": "Auto QA 보고 주소",
@@ -692,7 +692,7 @@
   },
   "bash.allowCompoundCommands": {
     "label": "복합 명령 허용",
-    "description": "&&로 연결한 명령은 각각 평가합니다. 일치하는 규칙이 없으면 일반 bash 승인 정책과 모드를 따릅니다."
+    "description": "&&로 연결한 명령은 각각 평가합니다. 일치하는 규칙이 없는 명령은 일반 bash 승인 정책과 모드를 따릅니다."
   },
   "bash.autoBackground.enabled": {
     "label": "Bash 자동 백그라운드 실행",
@@ -704,7 +704,7 @@
   },
   "bash.gitGuard": {
     "label": "Git 보호",
-    "description": "기본 체크아웃에서 공유 작업을 버리거나 옮기는 Git 명령을 막습니다. bare가 아닌 연결 워크트리에서는 허용하며 reset/checkout/switch/restore에서 버릴 미커밋 변경은 먼저 저장합니다. 차단 대상은 stash, reset(--hard 또는 다른 커밋), rebase/merge/pull/cherry-pick/revert(진행 중인 작업의 계속·중단 제외), commit --amend, 드라이런이 아닌 clean, 병합·리베이스 충돌 처리 외의 checkout/switch/restore입니다."
+    "description": "저장소의 기본 체크아웃에서 공유 작업을 버리거나 옮기는 Git 명령을 막습니다. bare가 아닌 연결 작업 트리에서는 허용하며 reset/checkout/switch/restore에서 버릴 미커밋 변경은 먼저 저장합니다. 차단 대상은 stash, reset(--hard 또는 다른 커밋), rebase/merge/pull/cherry-pick/revert(진행 중인 작업의 계속·중단 제외), commit --amend, 드라이런이 아닌 clean, 병합·리베이스 충돌 처리 외의 checkout/switch/restore입니다."
   },
   "bash.patterns": {
     "label": "Bash 승인 패턴",
@@ -712,7 +712,7 @@
   },
   "bash.allowedEnvVars": {
     "label": "Bash 허용 환경 변수",
-    "description": "PATH, LD_PRELOAD, BASH_ENV, *_RUNNER, *_WRAPPER처럼 실행을 바꾸는 변수를 허용하면 임의 명령을 실행할 수 있습니다. bash.patterns 허용 규칙에서 명령 앞 KEY=VALUE에 쓸 변수 이름을 정확히 지정합니다(와일드카드 불가). 값에 제한이 없으므로 안전한 빌드·테스트 변수만 넣으세요."
+    "description": "PATH, LD_PRELOAD, BASH_ENV, *_RUNNER, *_WRAPPER처럼 실행을 바꾸는 변수를 허용하면 임의 명령을 실행할 수 있습니다. bash.patterns 허용 규칙에서 명령 앞 KEY=VALUE에 쓸 변수 이름을 정확히 지정합니다(와일드카드 불가). 값에는 제한이 없으므로 빌드·테스트에 쓰는 안전한 변수만 지정해야 합니다."
   },
   "bashInterceptor.enabled": {
     "label": "Bash 명령 차단",
@@ -732,7 +732,7 @@
   },
   "bash.direnvLoadTimeoutMs": {
     "label": "direnv 로드 시간 제한 (ms)",
-    "description": "내장 direnv의 .envrc 평가 대기 한도입니다. devenv 셸 첫 시작은 느릴 수 있습니다. 시간 초과 시 .envrc 환경 변수 없이 세션을 실행합니다."
+    "description": "내장 direnv가 .envrc를 평가할 때까지 기다리는 최대 시간입니다. devenv 셸을 새로 시작할 때는 느릴 수 있습니다. 시간이 초과되면 .envrc가 내보낸 환경 변수 없이 세션을 실행합니다."
   },
   "shellMinimizer.enabled": {
     "label": "셸 출력 압축",
@@ -791,8 +791,8 @@
     "description": "사용할 Python 실행 파일의 경로를 지정할 수 있습니다. 설정하면 Python 런타임을 자동으로 찾는 단계를 건너뜁니다."
   },
   "extensionHandlers.toolCallTimeoutMs": {
-    "label": "도구 호출 핸들러 제한 (ms)",
-    "description": "확장 tool_call 핸들러의 작업 시간 한도입니다. 유한한 양수로 지정하며 잘못된 값이면 30000ms를 씁니다. OMP 대화상자 대기 시간은 제외합니다."
+    "label": "도구 호출 핸들러 시간 제한 (ms)",
+    "description": "확장의 tool_call 핸들러가 실제로 작업하는 시간에 적용하는 제한입니다. 유한한 양수로 지정하며 잘못된 값이면 30000ms를 씁니다. OMP가 표시한 대화 상자의 응답을 기다리는 시간은 제외합니다."
   },
   "extensionHandlers.modeControl": {
     "label": "확장의 모드 제어",
@@ -800,19 +800,19 @@
   },
   "extensionRenderers.assistantText": {
     "label": "확장의 응답 렌더러",
-    "description": "확장이 어시스턴트 응답의 표시 방식을 바꾸거나 같은 자리에서 다시 그리고, 자신이 추가한 링크의 클릭을 받을 수 있게 합니다. 세션, 내보낸 자료, 모델 문맥에는 작성한 응답 원문을 유지합니다."
+    "description": "확장이 어시스턴트 응답의 표시 방식을 바꾸고, 응답을 같은 자리에서 다시 표시하며, 직접 추가한 링크의 클릭을 처리할 수 있게 합니다. 세션, 내보낸 자료, 모델 컨텍스트에는 응답 원문을 유지합니다."
   },
   "extensionRenderers.transcriptPresenters": {
     "label": "확장의 대화 기록 표시",
-    "description": "확장이 도구 호출 같은 대화 기록 블록을 전체 표시하거나 한 줄로 줄이거나 숨길 수 있게 합니다. 세션, 내보낸 자료, 모델 문맥은 그대로 유지합니다."
+    "description": "확장이 도구 호출 같은 대화 기록 블록을 전체 표시하거나 한 줄로 줄이거나 숨길 수 있게 합니다. 세션, 내보낸 자료, 모델 컨텍스트는 그대로 유지합니다."
   },
   "act.enabled": {
-    "label": "Act (동작 대상 선택)",
-    "description": "브라우저의 tab.act와 tab.expect, 컴퓨터의 win.act와 win.expect를 사용합니다. judge 역할의 모델이 요청에 맞는 요소를 선택하거나 화면을 확인합니다. 자동 모드에서는 사용 가능한 첫 번째 judge가 네이티브일 때 켭니다.",
+    "label": "Act (클릭 대상 판정)",
+    "description": "브라우저의 tab.act와 tab.expect, 컴퓨터의 win.act와 win.expect를 사용합니다. 판정 모델이 요청에 맞는 요소를 선택하거나 화면을 확인합니다. 자동으로 설정하면 사용 가능한 첫 판정 모델이 네이티브 모델일 때 켭니다.",
     "options": {
-      "auto": { "label": "자동", "detail": "사용 가능한 첫 번째 judge가 네이티브일 때 켭니다." },
-      "on": { "label": "켜기", "detail": "judge 역할에 지정된 모델에 관계없이 켭니다." },
-      "off": { "label": "끄기", "detail": "Act 도우미를 끕니다." }
+      "auto": { "label": "자동", "detail": "사용 가능한 첫 판정 모델이 네이티브 모델일 때 켭니다." },
+      "on": { "label": "켬", "detail": "판정 모델 역할에 어떤 모델이 배정되든 켭니다." },
+      "off": { "label": "끔", "detail": "Act 도우미를 끕니다." }
     }
   },
   "browser.enabled": {
@@ -825,7 +825,7 @@
   },
   "browser.relay": {
     "label": "브라우저 릴레이",
-    "description": "omp 브라우저 릴레이로 사용자의 Chrome 탭을 제어합니다. `omp browser-relay install`로 확장을 한 번 설치하면 Chrome이 실행되는 동안 네이티브 호스트가 릴레이를 제공합니다. 브라우저 CDP URL보다 우선하며 PI_BROWSER_RELAY=0 또는 PI_BROWSER_RELAY=1로 덮어쓸 수 있습니다. PI_BROWSER_RELAY=only는 확장 측면 패널에서 시작한 세션과 같이 릴레이만 사용합니다. 서브에이전트는 열기 호출에 app: \"relay\"를 지정하거나 릴레이만 사용할 수 있을 때 릴레이를 사용합니다."
+    "description": "omp 브라우저 릴레이로 사용자의 Chrome 탭을 제어합니다. `omp browser-relay install`로 확장을 한 번 설치하면 Chrome이 실행되는 동안 네이티브 호스트가 릴레이를 제공합니다. 브라우저 CDP URL보다 우선하며 PI_BROWSER_RELAY=0 또는 PI_BROWSER_RELAY=1로 덮어쓸 수 있습니다. PI_BROWSER_RELAY=only를 지정하면 확장 측면 패널에서 시작한 세션과 마찬가지로 릴레이만 사용합니다. 서브에이전트는 열기 호출에 app: \"relay\"를 지정했거나 릴레이가 유일한 브라우저로 설정된 경우에만 릴레이를 사용합니다."
   },
   "browser.relayUrl": {
     "label": "브라우저 릴레이 URL",
@@ -841,7 +841,7 @@
   },
   "browser.tern": {
     "label": "Tern 브라우저",
-    "description": "Tern 창의 패널에서는 omp의 창 없는 브라우저 대신 omp 패널 위에 PIP(네이티브 웹 보기)로 브라우저 탭을 엽니다. 탭을 띄울 Tern 창이 없으면 창 없는 브라우저를 사용합니다. 서브에이전트는 열기 호출에 app: \"tern\"을 지정할 때만 사용합니다. 명시적으로 지정한 app, 릴레이, 브라우저 CDP URL이 우선합니다. app \"own\"을 지정하면 해당 호출에만 Tern 브라우저를 사용하지 않습니다. PI_BROWSER_TERN=0 또는 PI_BROWSER_TERN=1로 덮어쓸 수 있습니다."
+    "description": "Tern 패널에서는 omp의 창 없는 브라우저 대신 omp 패널 위에 PIP(네이티브 웹 뷰)로 브라우저 탭을 엽니다. 탭을 띄울 Tern 창이 없으면 창 없는 브라우저를 사용합니다. 서브에이전트는 열기 호출에 app: \"tern\"을 지정할 때만 사용합니다. 명시적으로 지정한 app, 릴레이, 브라우저 CDP URL이 우선합니다. app \"own\"을 지정하면 해당 호출에만 Tern 브라우저를 사용하지 않습니다. PI_BROWSER_TERN=0 또는 PI_BROWSER_TERN=1로 덮어쓸 수 있습니다."
   },
   "browser.webkit": {
     "label": "WebKit 브라우저",
@@ -849,15 +849,15 @@
   },
   "browser.webkitPath": {
     "label": "브라우저 WebKit 경로",
-    "description": "omp의 WebKit 호스트 실행 파일 또는 ABKit 엔진 디렉터리(ABHost, Windows에서는 ABHost.exe를 포함)를 지정합니다. 비워 두면 설치된 엔진인 ~/.o2/lib/abkit/ABHost(Windows에서는 ABHost.exe)를 실행합니다. ~를 지원하며 PI_BROWSER_WEBKIT_PATH가 우선합니다."
+    "description": "omp의 WebKit 호스트 실행 파일 또는 ABKit 엔진 디렉터리를 지정합니다. 이 디렉터리에는 ABHost(Windows에서는 ABHost.exe)가 들어 있습니다. 비워 두면 설치된 엔진인 ~/.o2/lib/abkit/ABHost(Windows에서는 ABHost.exe)를 실행합니다. ~를 지원하며 PI_BROWSER_WEBKIT_PATH가 우선합니다."
   },
   "browser.freezeOnTurnEnd": {
     "label": "턴 종료 시 브라우저 탭 정지",
-    "description": "턴이 끝나면 OMP 관리 헤드리스 Chromium 탭을 멈춥니다. 열 때 `persist:true`를 지정한 탭은 제외합니다. 유휴 중 애니메이션의 CPU/GPU 사용을 막고, 다음에 사용하면 탭을 자동으로 재개합니다. WebKit 탭은 요청할 때만 그립니다."
+    "description": "턴이 끝나면 OMP가 관리하는 창 없는 Chromium 탭을 멈춥니다. 열 때 `persist:true`를 지정한 탭은 제외합니다. 유휴 상태에서 애니메이션이 CPU/GPU를 사용하지 않으며, 다시 사용하면 탭을 자동으로 재개합니다. WebKit 탭은 요청이 있을 때만 화면을 그립니다."
   },
   "browser.idleCloseSec": {
     "label": "유휴 브라우저 탭 닫기",
-    "description": "이 시간(초)보다 오래 사용하지 않은 OMP 관리 창 없는 브라우저 탭과 Tern 브라우저 PIP를 닫습니다. 0이면 유휴 상태에서 닫지 않지만 세션 종료 시에는 정리합니다. 릴레이/CDP/별도로 실행한 브라우저나 다른 세션의 탭에는 적용하지 않습니다.",
+    "description": "OMP가 관리하는 창 없는 브라우저 탭과 Tern 브라우저 PIP를 이 시간(초)보다 오래 사용하지 않으면 닫습니다. 0이면 유휴 상태에서 닫지 않지만 세션 종료 시에는 정리합니다. 릴레이/CDP/별도로 실행한 브라우저나 다른 세션의 탭에는 적용하지 않습니다.",
     "options": {
       "0": {
         "label": "닫지 않음"
@@ -875,7 +875,7 @@
   },
   "browser.screenshotDir": {
     "label": "스크린샷 디렉터리",
-    "description": "스크린샷 저장 폴더입니다. 비우면 임시 파일에 저장합니다. ~를 지원합니다(예시 ~/Downloads, ~/Desktop, /sdcard/Download(Android))."
+    "description": "스크린샷을 저장할 디렉터리입니다. 지정하지 않으면 임시 파일에 저장합니다. ~를 지원합니다(예: ~/Downloads, ~/Desktop, /sdcard/Download(Android))."
   },
   "disassembler.backend": {
     "label": "디스어셈블러",
@@ -883,7 +883,7 @@
     "options": {
       "auto": {
         "label": "자동",
-        "detail": "idalib가 포함된 설치를 찾으면 IDA Pro를, 찾지 못하면 Ghidra를 사용합니다. Binary Ninja는 자동 선택에서 제외합니다."
+        "detail": "idalib가 포함된 IDA Pro가 설치되어 있으면 IDA Pro를, 없으면 Ghidra를 사용합니다. Binary Ninja는 자동 선택에서 제외합니다."
       },
       "ghidra": {
         "label": "Ghidra",
@@ -905,7 +905,7 @@
   },
   "disassembler.maxOpen": {
     "label": "분석 DB 동시 열기 한도",
-    "description": "프로젝트별 동시 열기 한도입니다. `omp ps`의 disasm 항목에 백엔드와 바이너리를 표시합니다. 한도를 넘겨 열면 참조 없는 유휴 DB를 닫습니다. 사용을 마친 dsm 핸들은 닫으세요.",
+    "description": "프로젝트마다 동시에 열 수 있는 분석 DB의 최대 개수입니다. DB마다 `omp ps`에 백엔드와 바이너리를 표시하는 disasm 항목이 생깁니다. 한도를 넘겨 새 DB를 열면 참조되지 않는 유휴 DB 하나를 닫습니다. 작업을 마치면 열어 둔 dsm 핸들을 닫아야 합니다.",
     "options": {
       "2": {
         "label": "2"
@@ -948,15 +948,15 @@
   },
   "ida.installDir": {
     "label": "IDA 설치 디렉터리",
-    "description": "libidalib 폴더를 IDADIR로 내보냅니다. 미지정 시 $IDADIR, ida-config.json, 표준 경로를 검색합니다."
+    "description": "libidalib가 들어 있는 디렉터리를 지정하며 이 경로를 IDADIR로 내보냅니다. 비워 두면 $IDADIR, ida-config.json, 표준 설치 경로에서 자동으로 찾습니다."
   },
   "ghidra.installDir": {
     "label": "Ghidra 설치 디렉터리",
-    "description": "Ghidra/application.properties가 있는 Ghidra 12+ 설치 디렉터리를 지정합니다. 비워 두면 $GHIDRA_INSTALL_DIR, Homebrew, ~/.omp/ghidra 아래 관리형 다운로드 순으로 사용합니다."
+    "description": "Ghidra/application.properties가 있는 Ghidra 12+ 설치 디렉터리를 지정합니다. 비워 두면 $GHIDRA_INSTALL_DIR, Homebrew 순으로 설치본을 찾고, 둘 다 없으면 ~/.omp/ghidra 아래에 자동으로 내려받습니다."
   },
   "ghidra.python": {
     "label": "Ghidra Python",
-    "description": "pyghidra를 불러올 Python 인터프리터. 비우면 설치에 포함된 wheel로 만든 관리형 venv를 씁니다."
+    "description": "pyghidra를 불러올 수 있는 Python 인터프리터를 지정합니다. 비워 두면 설치본에 들어 있는 wheel로 만든 관리형 venv를 사용합니다."
   },
   "binja.installDir": {
     "label": "Binary Ninja 설치 디렉터리",
@@ -964,7 +964,7 @@
   },
   "binja.python": {
     "label": "Binary Ninja Python",
-    "description": "설치 경로의 python 폴더에서 Binary Ninja API를 불러올 Python 3입니다. 비우면 자동으로 찾습니다."
+    "description": "설치 경로의 python 디렉터리에서 Binary Ninja API를 불러올 수 있는 Python 3 인터프리터를 지정합니다. 비워 두면 자동으로 찾습니다."
   },
   "mcp.enableProjectConfig": {
     "label": "MCP 프로젝트 설정",
@@ -972,7 +972,7 @@
   },
   "mcp.startupTimeoutMs": {
     "label": "MCP 시작 대기 시간",
-    "description": "첫 MCP 도구 검색을 기다리는 시간(ms)입니다. 0이면 초기 연결 시도가 모두 끝날 때까지 기다립니다."
+    "description": "초기 MCP 도구 검색을 기다리는 시간(ms)입니다. 0이면 초기 연결 시도가 모두 끝날 때까지 기다립니다."
   },
   "mcp.shared": {
     "label": "공유 MCP 서버",
@@ -984,11 +984,11 @@
   },
   "mcp.evalNamespaces": {
     "label": "MCP Eval 네임스페이스",
-    "description": "MCP 서버를 최상위 도구·명령 대신 eval 전역에 둡니다. 예를 들면 github.create_issue(...)를 호출합니다."
+    "description": "각 MCP 서버를 최상위 도구나 도구 명령 대신 eval의 전역 객체로 제공합니다(예: github.create_issue(...))."
   },
   "mcp.builtinTransforms": {
     "label": "MCP 서버를 omp 도구로 대체",
-    "description": "omp 도구로 대체하는 MCP 서버는 건너뜁니다. JavaScript eval로 대체하는 Codex의 node_repl도 해당합니다."
+    "description": "omp 자체 도구로 대체할 수 있다고 확인된 MCP 서버는 건너뜁니다. 예를 들어 eval에서 JavaScript를 실행할 수 있으면 Codex의 node_repl을 건너뜁니다."
   },
   "mcp.renderMarkdownResults": {
     "label": "MCP 결과를 Markdown으로 표시",

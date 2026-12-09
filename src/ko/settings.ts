@@ -80,10 +80,10 @@ const pages: Readonly<Record<string, readonly [english: string, korean: string]>
 };
 const group = exact({
   General: "일반", Theme: "테마", Composer: "입력창", "Status Line": "상태 표시줄", Display: "화면 표시", Images: "이미지",
-  Thinking: "추론", Sampling: "샘플링", Prompt: "프롬프트", "Retry & Fallback": "재시도 및 대체", Advisor: "자문",
+  Thinking: "추론", Sampling: "샘플링", Prompt: "프롬프트", "Retry & Fallback": "재시도 및 대체", Advisor: "자문 모델",
   Prewalk: "Prewalk", Vision: "이미지 인식", Input: "입력", Approvals: "승인", Notifications: "알림", Speech: "음성",
   Collab: "협업", Stream: "스트림", "Magic Keywords": "특수 키워드", "Startup & Updates": "시작 및 업데이트", Power: "전원",
-  Agent: "에이전트", Git: "Git", Skills: "스킬", Compaction: "압축", "Rules (TTSR)": "규칙(TTSR)", Experimental: "실험 기능",
+  Agent: "에이전트", Git: "Git", Skills: "스킬", Compaction: "압축", "Rules (TTSR)": "규칙(TTSR)", Experimental: "실험적 기능",
   "Auto-Learn": "자동 학습", Editing: "편집", Reading: "읽기", "Read Summaries": "읽기 요약", LSP: "LSP",
   Bash: "Bash", "Eval & Runtimes": "Eval 및 런타임", "Available Tools": "사용 가능한 도구",
   "Grep & Browser": "Grep 및 브라우저", Find: "검색", Computer: "컴퓨터", Disassembler: "디스어셈블러", GitHub: "GitHub",
@@ -103,7 +103,7 @@ const lead = exact({
   "Modes, subagents, isolation and custom commands.": "모드, 서브에이전트, 격리, 사용자 지정 명령을 설정합니다.",
   "Services, provider protocols, timeouts and privacy.": "서비스, 공급자 프로토콜, 시간 제한, 개인정보 보호를 설정합니다.",
   "Loading installed plugins…": "설치된 플러그인 불러오는 중…",
-  "Plugins installed for you and this project. Configure one to turn it or its features on and off.": "사용자와 이 프로젝트에 설치된 플러그인입니다. 각 플러그인과 기능을 켜거나 끌 수 있습니다.",
+  "Plugins installed for you and this project. Configure one to turn it or its features on and off.": "사용자 또는 이 프로젝트에 설치된 플러그인입니다. 각 플러그인을 설정해 플러그인 자체나 개별 기능을 켜거나 끌 수 있습니다.",
   "No plugins installed. Install one with omp plugin install <package>, or <name>@<marketplace>.": "설치된 플러그인이 없습니다. omp plugin install <package> 또는 omp plugin install <name>@<marketplace>로 설치합니다.",
   "Turn the plugin and its features on and off, and change its settings.": "플러그인과 기능을 켜거나 끄고, 설정을 바꿉니다.",
 });
@@ -141,7 +141,7 @@ function localizeRow(row: TspPrefsRow): TspPrefsRow {
   const copy = catalog[row.id]!;
   const control = localizeControl(row.control, copy);
   const hint = row.hint?.replace(envNote, (_match, _text, fallback: string | undefined, override: string | undefined) =>
-    fallback ? ` 이 설정이 비어 있으면 ${fallback} 값을 사용합니다.` : ` ${override} 변수가 설정되어 있으면 이 설정보다 우선합니다.`);
+    fallback ? ` 이 설정을 지정하지 않으면 ${fallback} 값을 사용합니다.` : ` 환경 변수 ${override}를 설정하면 이 설정보다 우선합니다.`);
   const defaultLabel = row.defaultLabel === undefined ? undefined :
     control.k === "switch" ? (row.defaultLabel === "On" ? "켜짐" : row.defaultLabel === "Off" ? "꺼짐" : row.defaultLabel) :
       control.k === "multi" && row.defaultLabel === "none" ? "없음" :
@@ -154,8 +154,8 @@ function localizePluginRow(row: TspPrefsRow, section: string): TspPrefsRow {
   if (section === "installed" && row.control.k === "action" && row.control.act === "open" && row.control.label === "Configure") {
     const hint = row.hint
       ?.replace(/^(Enabled|Disabled)( · )/u, (_match, state: string, separator: string) => `${state === "Enabled" ? "사용 중" : "사용 안 함"}${separator}`)
-      .replace(/( · )(\d+\/\d+) features$/u, "$1기능 $2개");
-    const warning = row.warning?.replace(/^Shadowed by the (user|project) install$/u, "$1 범위에 설치한 플러그인이 우선합니다.");
+      .replace(/( · )(\d+\/\d+) features$/u, "$1사용 중인 기능 $2개");
+    const warning = row.warning?.replace(/^Shadowed by the (user|project) install$/u, "$1 범위에 설치된 플러그인이 우선합니다.");
     return { ...row, hint, warning, control: { ...row.control, label: "설정" } };
   }
   if (section === "plugin" && row.id === "__enabled__" && row.label === "Enabled") {
@@ -189,8 +189,8 @@ function localizeSections(value: unknown): unknown {
 
 const prefs = { title: exact({ "omp settings": "omp 설정" }), pages: localizePages, sections: localizeSections, lead };
 const search = { placeholder: exact({ "Search settings": "설정 검색" }) };
-const composerPrompt = { placeholder: exact({ "Ask anything, edit files, run tools": "질문하거나 파일을 편집하고 도구를 실행합니다." }) };
-const previewCaption = { spans: exact({ "Preview:": "미리 보기:" }) };
+const composerPrompt = { placeholder: exact({ "Ask anything, edit files, run tools": "무엇이든 질문하거나 파일을 편집하고 도구를 실행하세요" }) };
+const previewCaption = { spans: exact({ "Preview:": "미리보기:" }) };
 const sampleLoading = { label: exact({ "rendering sample…": "예시 렌더링 중…" }) };
 const sampleFailure = { spans: exact({ "(sample render failed)": "예시 렌더링 실패" }) };
 

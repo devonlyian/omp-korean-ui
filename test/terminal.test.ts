@@ -96,7 +96,7 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     await waitFor("Type to search", closeMouseSearch);
     const description = output.length;
     terminal.write("\x1b[200~snapcompact.systemPrompt\x1b[201~");
-    await waitFor("캐시되지 않습니다.", description);
+    await waitFor("적용되지 않습니다.", description);
 
     const closeDescriptionSearch = output.length;
     terminal.write("\x1b");
@@ -105,7 +105,7 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     terminal.write("\x1b[200~images.urls.backends\x1b[201~");
     await waitFor("1 match", backends);
     terminal.write("\r\x1b[F");
-    await waitFor("Cloudflare 지정 터널", backends);
+    await waitFor("Cloudflare 이름 지정 터널", backends);
   } finally {
     if (process.exitCode === null) process.kill();
     await process.exited;
