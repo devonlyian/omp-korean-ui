@@ -1,5 +1,5 @@
 {
-  "omp": "19.4.11",
+  "omp": "19.5.0",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -1197,7 +1197,7 @@
     },
     "edit.mode": {
       "label": "Edit Mode",
-      "description": "Select the edit tool variant (replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled"
+      "description": "Select the edit tool variant (sloppy, replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled"
     },
     "edit.recoverInlineEdits": {
       "label": "Recover Inline Edit Payloads",
@@ -2620,6 +2620,10 @@
       "label": "Anthropic Cache Keepalive",
       "description": "Keep a Claude subscription session's 1-hour prompt cache warm while you are active, renewing it every 30 seconds (Anthropic `cache-keepalive-2026-09-03` beta, when your account offers it). While renewed, the cache expires about 5 minutes after the last renewal instead of 1 hour after the last request."
     },
+    "providers.anthropic.dumpRefusals": {
+      "label": "Save Refused Requests",
+      "description": "When Claude refuses a request, save the request and the reply streamed before the refusal to ~/.omp/logs/http-400-requests/ (kept 7 days, 64 MB total); the error names the file"
+    },
     "providers.anthropic.serverSideFallback": {
       "label": "Anthropic Server-Side Fallback (Fable 5)",
       "description": "When a Claude Fable 5 / Mythos 5 request is blocked by Anthropic's safety classifier, retry it on Claude Opus 5 server-side (Anthropic `server-side-fallback-2026-06-01` beta). Opt-in — leaving this off preserves the pre-fallback behavior for every request."
@@ -3046,6 +3050,10 @@
       "label": "Keyless Web Services",
       "description": "Let web search and URL reading use third-party services without your credential: keyless Parallel, Exa, Firecrawl, Keenable, and Perplexity, the Jina reader, and scraped engines (Startpage, DuckDuckGo, Ecosia, Google, Mojeek, Hacker News). Off, only services you configured run."
     },
+    "providers.webSearchProviderChoice": {
+      "label": "Model Picks Search Engine",
+      "description": "Let the model pick one engine from your web search chain per request. A picked engine does not fall back to the rest of the chain."
+    },
     "providers.webSearchTimeoutSeconds": {
       "label": "Web Search Timeout",
       "description": "Hard timeout for each provider's search transport before web_search advances to the next fallback, in seconds (maximum 300)",
@@ -3168,10 +3176,6 @@
           "label": "10 minutes"
         }
       }
-    },
-    "relocateForeignReasoning": {
-      "label": "Carry Foreign Reasoning to Claude",
-      "description": "After switching to Claude, keep code blocks and technical notes from other models' reasoning in their tool results instead of dropping that reasoning"
     },
     "repetitionPenalty": {
       "label": "Repetition Penalty",
@@ -5702,7 +5706,7 @@
     "/shake elide": "Strip tool results + large blocks (default)",
     "/shake images": "Strip image blocks",
     "/shake thinking": "Drop all thinking blocks",
-    "/handoff": "Compact in the background with a handoff summary (alias for /compact handoff)",
+    "/handoff": "Compact with a handoff summary, or export a model-free continuation brief with --local",
     "/resume": "Resume a different session",
     "/pin": "Pin or unpin a session at the top of the resume list",
     "/unpin": "Unpin a session from the top of the resume list",
