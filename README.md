@@ -32,7 +32,7 @@ omp git -C ~/projects/app
 
 ## 검증
 
-Bun과 `omp 19.4.10`가 필요합니다. Tern 테스트를 실행하려면 `tern`도 `PATH`에 추가합니다. 테스트는 임시 사용자 디렉터리를 사용합니다.
+Bun과 `omp 19.4.11`가 필요합니다. Tern 테스트를 실행하려면 `tern`도 `PATH`에 추가합니다. 테스트는 임시 사용자 디렉터리를 사용합니다.
 
 ```sh
 bun install --frozen-lockfile
