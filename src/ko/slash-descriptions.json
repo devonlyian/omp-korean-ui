@@ -25,6 +25,7 @@
   "Manually compact the session context": "세션 컨텍스트를 수동으로 압축",
   "Drop heavy content from context (tool results, large blocks)": "컨텍스트에서 용량이 큰 내용(도구 결과, 큰 블록) 제거",
   "Compact in the background with a handoff summary (alias for /compact handoff)": "인계 요약을 만들어 백그라운드에서 컨텍스트 압축 (/compact handoff의 별칭)",
+  "Compact with a handoff summary, or export a model-free continuation brief with --local": "인계 요약으로 세션을 압축하거나 `--local`로 모델 없는 이어쓰기 안내를 내보냅니다.",
   "Resume a different session": "다른 세션 이어서 열기",
   "Pin or unpin a session at the top of the resume list": "세션을 이어서 열기 목록 상단에 고정하거나 고정 해제",
   "Unpin a session from the top of the resume list": "이어서 열기 목록 상단에서 세션 고정 해제",

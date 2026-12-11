@@ -683,6 +683,10 @@
     "label": "Anthropic 서버 대체(Fable 5)",
     "description": "켜면 Anthropic 안전 분류기가 막은 Claude Fable 5 / Mythos 5 요청을 서버에서 Claude Opus 5로 재시도합니다(Anthropic `server-side-fallback-2026-06-01` 베타). 끄면 대체하지 않습니다."
   },
+  "providers.anthropic.dumpRefusals": {
+    "label": "거부 요청 저장",
+    "description": "Claude가 거부한 요청과 거부 전 응답을 `~/.omp/logs/http-400-requests/`에 저장합니다(7일, 총 64 MB). 오류에 파일 경로가 표시됩니다."
+  },
   "providers.anthropic.cacheKeepalive": {
     "label": "Anthropic 캐시 유지",
     "description": "지원 계정에서 활동 중 Claude 구독의 1시간 프롬프트 캐시를 30초마다 갱신합니다(Anthropic `cache-keepalive-2026-09-03` 베타). 마지막 갱신 약 5분 뒤에 만료됩니다."
@@ -711,6 +715,10 @@
         "label": "5분"
       }
     }
+  },
+  "providers.webSearchProviderChoice": {
+    "label": "모델이 검색 엔진 선택",
+    "description": "요청마다 웹 검색 체인에서 엔진 하나를 모델이 고릅니다. 선택한 엔진이 실패해도 나머지 엔진으로 대체하지 않습니다."
   },
   "providers.openaiExternalWebAccess": {
     "label": "OpenAI 실시간 웹 검색",
