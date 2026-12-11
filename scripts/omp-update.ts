@@ -2,7 +2,8 @@
 //   start   Opens an issue for a newer omp release and assigns it to Copilot; `--rehearse` opens
 //           one for the installed omp whose pull request closes instead of merging.
 //   drive   Moves the Copilot pull request for the open update issue one step: request the gate
-//           (as a workflow output), merge once it passes, or hand off to a human.
+//           (as a workflow output), merge once it passes, or hand off to a human. `--wait <seconds>`
+//           keeps polling that long while the update waits for Copilot.
 //   record  Posts a gate result and merges on success; a failure goes back to Copilot until the
 //           attempt limit.
 // State lives in hidden markers on pull request comments, so every run starts from GitHub alone.
@@ -15,7 +16,7 @@ interface Labels { nodes: { name: string }[] }
 interface Comment { body: string; createdAt: string; authorAssociation: string; author: { login: string } | null }
 interface Issue { number: number; title: string; createdAt: string; labels: Labels }
 interface PullRequest {
-  number: number; title: string; body: string; isDraft: boolean; headRefName: string; headRefOid: string; baseRefOid: string;
+  number: number; title: string; body: string; isDraft: boolean; isCrossRepository: boolean; headRefName: string; headRefOid: string; baseRefOid: string;
   labels: Labels; closingIssuesReferences: { nodes: { number: number }[] }; comments: { nodes: Comment[] };
 }
 interface Update { issue: Issue; omp: string; pr?: PullRequest; rehearsal: boolean }
@@ -30,6 +31,7 @@ const handOffLabel = "needs-human";
 const rehearsalLabel = "omp-update-rehearsal";
 const maxGateFailures = 3;
 const stallMs = 3 * 60 * 60_000;
+const pollMs = 30_000;
 
 async function run(cmd: string[], env: Record<string, string> = {}, input?: string): Promise<string> {
   const proc = Bun.spawn(cmd, {
@@ -150,7 +152,7 @@ async function start(rehearse: boolean): Promise<void> {
   }`, {
     repo: repository.id, title, body, assignee: copilot.id,
     labels: [repository.label, rehearse ? repository.rehearsal : null].flatMap(label => label ? [label.id] : []),
-    instructions: "Follow the omp updates procedure in .github/copilot-instructions.md and handle every item in the issue's report. Match the tone and length of the existing Korean copy.",
+    instructions: "Follow the omp updates procedure in .github/copilot-instructions.md and handle every item in the issue's report. Match the tone and length of the existing Korean copy and stay within the settings screen limits it names.",
   });
   console.log(`Assigned ${createIssue.issue.url} to Copilot.`);
 }
@@ -165,7 +167,7 @@ async function findUpdate(): Promise<Update | undefined> {
       }
       pullRequests(states: OPEN, first: 30, orderBy: { field: CREATED_AT, direction: DESC }) {
         nodes {
-          number title body isDraft headRefName headRefOid baseRefOid
+          number title body isDraft isCrossRepository headRefName headRefOid baseRefOid
           labels(first: 20) { nodes { name } }
           closingIssuesReferences(first: 10) { nodes { number } }
           comments(last: 100) { nodes { body createdAt authorAssociation author { login } } }
@@ -178,9 +180,10 @@ async function findUpdate(): Promise<Update | undefined> {
   const omp = /^Support omp (\S+)$/u.exec(issue.title)?.[1];
   if (!omp) throw new Error(`#${issue.number} has an unexpected title: ${issue.title}`);
   // An issue assigned with a user token gets a pull request authored by that user; Copilot's
-  // branch prefix is what marks it.
+  // branch prefix is what marks it. Only a branch in this repository qualifies: anyone can open a
+  // fork pull request from a copilot/ branch that mentions the issue.
   const linked = new RegExp(`#${issue.number}\\b`, "u");
-  const pr = repository.pullRequests.nodes.find(candidate => candidate.headRefName.startsWith("copilot/") &&
+  const pr = repository.pullRequests.nodes.find(candidate => !candidate.isCrossRepository && candidate.headRefName.startsWith("copilot/") &&
     (candidate.closingIssuesReferences.nodes.some(ref => ref.number === issue.number) || linked.test(candidate.body)));
   return { issue, omp, pr, rehearsal: issue.labels.nodes.some(label => label.name === rehearsalLabel) };
 }
@@ -268,17 +271,34 @@ async function merge({ issue, omp, pr, rehearsal }: Required<Update>): Promise<v
   console.log(`Merged #${pr.number} for omp ${omp}.`);
 }
 
-async function drive(): Promise<void> {
+// Moves the update one step; true while it waits for Copilot.
+async function step(): Promise<boolean> {
   const update = await findUpdate();
-  if (!update) return console.log("No open omp update.");
-  const { issue, omp, pr } = update;
-  if (issue.labels.nodes.some(label => label.name === handOffLabel)) return console.log(`#${issue.number} is handed off.`);
-  if (!pr) {
-    if (Date.now() - Date.parse(issue.createdAt) < 2 * stallMs) return console.log(`#${issue.number}: waiting for Copilot to open a pull request.`);
-    return handOff([issue.number], "Copilot이 PR을 열지 않았습니다.");
+  if (!update) {
+    console.log("No open omp update.");
+    return false;
   }
-  if (pr.labels.nodes.some(label => label.name === handOffLabel)) return console.log(`#${pr.number} is handed off.`);
-  if (await copilotWorking(pr)) return console.log(`#${pr.number}: Copilot is working.`);
+  const { issue, omp, pr } = update;
+  if (issue.labels.nodes.some(label => label.name === handOffLabel)) {
+    console.log(`#${issue.number} is handed off.`);
+    return false;
+  }
+  if (!pr) {
+    if (Date.now() - Date.parse(issue.createdAt) < 2 * stallMs) {
+      console.log(`#${issue.number}: waiting for Copilot to open a pull request.`);
+      return true;
+    }
+    await handOff([issue.number], "Copilot이 PR을 열지 않았습니다.");
+    return false;
+  }
+  if (pr.labels.nodes.some(label => label.name === handOffLabel)) {
+    console.log(`#${pr.number} is handed off.`);
+    return false;
+  }
+  if (await copilotWorking(pr)) {
+    console.log(`#${pr.number}: Copilot is working.`);
+    return true;
+  }
 
   const sha = pr.headRefOid;
   const seen = markers(pr.comments.nodes);
@@ -286,17 +306,30 @@ async function drive(): Promise<void> {
 
   const failed = latest("gate-fail");
   if (failed) {
-    if (Date.now() - failed.at < stallMs) return console.log(`#${pr.number}: waiting for Copilot to fix ${sha}.`);
-    return handOff([issue.number, pr.number], "검증 실패 뒤 Copilot이 새 커밋을 올리지 않았습니다.");
+    if (Date.now() - failed.at < stallMs) {
+      console.log(`#${pr.number}: waiting for Copilot to fix ${sha}.`);
+      return true;
+    }
+    await handOff([issue.number, pr.number], "검증 실패 뒤 Copilot이 새 커밋을 올리지 않았습니다.");
+    return false;
   }
   if (!latest("gate-pass")) {
     const output = process.env.GITHUB_OUTPUT;
     if (!output) throw new Error("GITHUB_OUTPUT is not set");
     await appendFile(output, `gate=true\npr=${pr.number}\nsha=${sha}\nbase=${pr.baseRefOid}\nomp=${omp}\n`);
-    return console.log(`#${pr.number}: checking ${sha}.`);
+    console.log(`#${pr.number}: checking ${sha}.`);
+    return false;
   }
   // The gate passed but the merge did not finish in that run.
   await merge({ ...update, pr });
+  return false;
+}
+
+// Scheduled runs come hours apart, so a run waits out a Copilot session of a few minutes and
+// gates its pull request itself instead of leaving it to the next run.
+async function drive(waitMs: number): Promise<void> {
+  const deadline = Date.now() + waitMs;
+  while (await step() && Date.now() + pollMs < deadline) await Bun.sleep(pollMs);
 }
 
 async function record(number: number, sha: string, result: string, logPath: string | undefined): Promise<void> {
@@ -327,12 +360,13 @@ const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2), allowPositionals: true,
   options: {
     pr: { type: "string" }, sha: { type: "string" }, result: { type: "string" }, log: { type: "string" }, rehearse: { type: "boolean" },
+    wait: { type: "string" },
   },
 });
 if (!owner || !name) throw new Error("GITHUB_REPOSITORY must be owner/name");
 switch (positionals[0]) {
   case "start": await start(values.rehearse === true); break;
-  case "drive": await drive(); break;
+  case "drive": await drive(Number(values.wait ?? 0) * 1000); break;
   case "record":
     if (!values.pr || !values.sha || !values.result) throw new Error("record needs --pr, --sha and --result");
     await record(Number(values.pr), values.sha, values.result, values.log);

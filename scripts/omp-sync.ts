@@ -7,6 +7,7 @@
 import "./omp-platform";
 import * as path from "node:path";
 import { parseArgs } from "node:util";
+import { visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
 import type { AnyUiMetadata } from "@oh-my-pi/pi-coding-agent/config/settings-defs";
 import { all } from "@oh-my-pi/pi-coding-agent/config/registry";
 import "@oh-my-pi/pi-coding-agent/config/all-settings";
@@ -15,7 +16,7 @@ import { keyRules } from "../src/ko/settings";
 import { shippedCommandText } from "../src/ko/shipped-commands";
 import { translateSlashText } from "../src/ko/slash-autocomplete";
 import {
-  type PackageJson, type SettingText, type Snapshot,
+  type Catalog, type PackageJson, type SettingText, type Snapshot,
   catalogAt, git, ompPackages, readJsonAt, revisedPath, root, snapshotPath,
 } from "./omp-data";
 
@@ -81,8 +82,7 @@ function reworded(id: string, field: string, before: string | undefined, after: 
   add("영어 문구 변경", `- ${code(id)} ${field}\n  - 이전: ${quote(before ?? "(없음)")}\n  - 현재: ${quote(after ?? "(없음)")}`);
 }
 
-async function compareSettings(english: Record<string, SettingText>, tabs: Map<string, string>, slash: Record<string, string>): Promise<void> {
-  const catalog = await catalogAt();
+async function compareSettings(catalog: Catalog, english: Record<string, SettingText>, tabs: Map<string, string>, slash: Record<string, string>): Promise<void> {
   const snapshot = await readJsonAt<Snapshot>(undefined, snapshotPath);
   for (const [id, setting] of Object.entries(english)) {
     const copy = catalog[id];
@@ -116,6 +116,33 @@ async function compareSettings(english: Record<string, SettingText>, tabs: Map<s
     add("스냅샷", `- ${code(snapshotPath)}가 없습니다. \`bun scripts/omp-sync.ts snapshot\`을 실행하세요.`);
   } else if (JSON.stringify([snapshot.settings, snapshot.slash]) !== JSON.stringify([english, slash]) && !sections.has("영어 문구 변경")) {
     add("스냅샷", `- ${code(snapshotPath)}가 설치된 omp와 다릅니다. 항목을 반영한 뒤 \`bun scripts/omp-sync.ts snapshot\`을 실행하세요.`);
+  }
+}
+
+// The settings screen at 80 columns: 30-column label columns, 39-column choice details, and the
+// selected row's warning and description wrapped to 72 columns and cut after 3 lines.
+const layout = { label: 30, detail: 39, width: 72, lines: 3 };
+
+function checkLayout(catalog: Catalog, revised: Readonly<Record<string, string>>, english: Record<string, SettingText>): void {
+  const section = "설정 화면 폭 초과";
+  const rows = (text: string) => wrap(text, layout.width).length;
+  const wide = (text: string, limit: number) => visibleWidth(text) > limit;
+  for (const [id, copy] of Object.entries(catalog)) {
+    if (wide(copy.label, layout.label)) add(section, `- ${code(id)} label이 ${layout.label}칸을 넘습니다: ${quote(copy.label)}`);
+    const lines = rows(copy.description) + (copy.warning ? rows(`⚠ ${copy.warning}`) : 0);
+    if (lines > layout.lines) add(section, `- ${code(id)} 설명이 경고 포함 ${lines}줄입니다 (${layout.lines}줄까지): ${quote(copy.description)}`);
+    for (const [value, option] of Object.entries(copy.options ?? {})) {
+      if (wide(option.label, layout.label)) add(section, `- ${code(id)} ${code(value)} label이 ${layout.label}칸을 넘습니다: ${quote(option.label)}`);
+      if (option.detail && wide(option.detail, layout.detail)) {
+        add(section, `- ${code(id)} ${code(value)} 설명이 ${layout.detail}칸을 넘습니다: ${quote(option.detail)}`);
+      }
+    }
+  }
+  const details = new Set(Object.values(english).flatMap(setting => Object.values(setting.options ?? {}).map(option => option.description)));
+  for (const [text, korean] of Object.entries(revised)) {
+    if (details.has(text) ? wide(korean, layout.detail) : rows(korean) > layout.lines) {
+      add(section, `- ${code(revisedPath)} 번역이 설정 화면에 다 보이지 않습니다: ${quote(korean)}`);
+    }
   }
 }
 
@@ -198,7 +225,9 @@ if (command === "snapshot") {
   process.exit(0);
 }
 
-await compareSettings(english, tabs, slash);
+const catalog = await catalogAt();
+await compareSettings(catalog, english, tabs, slash);
+checkLayout(catalog, (await readJsonAt<Record<string, string>>(undefined, revisedPath))!, english);
 compareSlashCommands(slash);
 if (command === "check" && values.base) await compareBase(values.base, english, values.omp);
 
