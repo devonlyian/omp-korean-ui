@@ -1,5 +1,5 @@
 {
-  "omp": "19.5.0",
+  "omp": "19.5.1",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -278,7 +278,7 @@
     },
     "browser.enabled": {
       "label": "Browser",
-      "description": "Enable the browser eval prelude for scripted browser automation"
+      "description": "Enable the browser eval prelude and the headless browser fallback for URL reads"
     },
     "browser.freezeOnTurnEnd": {
       "label": "Freeze Browser Tabs On Turn End",
@@ -2802,7 +2802,7 @@
     },
     "providers.maxInFlightRequests": {
       "label": "Max In-Flight Requests",
-      "description": "Maximum concurrent LLM requests per provider id (for example \"openai\" or \"anthropic\"), shared across local OMP processes with this config root. Omitted providers are unlimited."
+      "description": "Maximum concurrent LLM requests per provider id (for example \"openai\" or \"anthropic\"), shared across local OMP processes with this config root. Omitted providers use their auth rule's cap, if any, and are otherwise unlimited; an entry may lower that cap but never raise it."
     },
     "providers.muse-code.storeResponses": {
       "label": "Muse Code Stored Responses",
