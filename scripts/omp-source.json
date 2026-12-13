@@ -1,5 +1,5 @@
 {
-  "omp": "19.5.1",
+  "omp": "19.6.0",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -928,7 +928,7 @@
     },
     "defaultThinkingLevel": {
       "label": "Thinking Level",
-      "description": "Reasoning depth for thinking-capable models",
+      "description": "Reasoning depth or mode for thinking-capable models",
       "options": {
         "auto": {
           "label": "auto",
@@ -957,6 +957,10 @@
         "max": {
           "label": "max",
           "description": "Maximum reasoning the model supports"
+        },
+        "persistent": {
+          "label": "persistent",
+          "description": "Sustained reasoning for long-running tasks"
         }
       }
     },
@@ -1107,14 +1111,6 @@
         }
       }
     },
-    "display.showTokenUsage": {
-      "label": "Show Token Usage",
-      "description": "Show per-turn token usage on assistant messages"
-    },
-    "display.showTurnTime": {
-      "label": "Show Turn Time",
-      "description": "Show the total prompt-to-yield time (including tool calls) on assistant message usage rows"
-    },
     "display.smoothStreaming": {
       "label": "Smooth Streaming",
       "description": "Reveal assistant text and streamed tool input smoothly while chunks arrive (Tern types assistant text out itself)"
@@ -1142,6 +1138,62 @@
         "hidden": {
           "label": "Hidden",
           "description": "Hide tool calls and results from the transcript"
+        }
+      }
+    },
+    "display.usage.enabled": {
+      "label": "Usage Lines",
+      "description": "Show usage under assistant replies; Usage Items picks what they hold"
+    },
+    "display.usage.items": {
+      "label": "Usage Items",
+      "description": "Turn items draw one line under the answer that ends a turn; request items draw a row under each request",
+      "options": {
+        "turn.time": {
+          "label": "Turn time",
+          "description": "Prompt to yield, tool calls included"
+        },
+        "turn.tokens": {
+          "label": "Turn tokens",
+          "description": "Prompt and output tokens of every request"
+        },
+        "turn.cost": {
+          "label": "Turn cost"
+        },
+        "request.stamp": {
+          "label": "Request time",
+          "description": "When the request finished"
+        },
+        "request.delta": {
+          "label": "Request delta",
+          "description": "Prompt to this request (Δ)"
+        },
+        "request.duration": {
+          "label": "Request duration",
+          "description": "How long this API call took"
+        },
+        "request.input": {
+          "label": "Request input",
+          "description": "Prompt tokens, cache writes included"
+        },
+        "request.output": {
+          "label": "Request output"
+        },
+        "request.cache": {
+          "label": "Request cache",
+          "description": "Cache-read tokens"
+        },
+        "request.ttft": {
+          "label": "Request TTFT",
+          "description": "Time to first token"
+        },
+        "request.rate": {
+          "label": "Request speed",
+          "description": "Output tokens per second"
+        },
+        "request.cost": {
+          "label": "Request cost",
+          "description": "What this API call cost"
         }
       }
     },
@@ -1267,7 +1319,7 @@
     },
     "extensionHandlers.modeControl": {
       "label": "Extension Mode Control",
-      "description": "Let extensions enter and exit plan, vibe, goal, and loop modes via ctx.sessionModes.set(); reading mode state stays available"
+      "description": "Let extensions enter and exit plan, vibe, precise, goal, and loop modes via ctx.sessionModes.set(); reading mode state stays available"
     },
     "extensionHandlers.toolCallTimeoutMs": {
       "label": "Tool Call Handler Timeout (ms)",
@@ -3971,7 +4023,7 @@
     },
     "task.maxEffort": {
       "label": "Maximum Per-Spawn Effort",
-      "description": "Maximum reasoning effort allowed for the task tool's per-spawn effort hint or a per-call model. An explicit `:level` is clamped to the highest supported effort at or below this ceiling, and an omitted `:level` inherits the agent's thinking level capped at this value; cold revival re-applies the cap. Unset, `:inherit` and `:off` keep their existing meaning. A per-call model must support an effort at or below this ceiling; the default preserves the model's full range.",
+      "description": "Maximum reasoning effort allowed for the task tool's per-spawn effort hint or a per-call model. An explicit `:level` is clamped to the highest supported effort at or below this ceiling, and an omitted `:level` inherits the agent's thinking level capped at this value; cold revival re-applies the cap. Unset, `:inherit` and `:off` keep their existing meaning. A per-call model must support an effort at or below this ceiling; even `max` excludes persistent mode.",
       "options": {
         "minimal": {
           "label": "min",
@@ -5548,6 +5600,7 @@
     "/plan": "Toggle plan mode (agent plans before executing)",
     "/plan-review": "Re-open the plan review for the latest plan (plan mode only)",
     "/vibe": "Toggle vibe mode (direct persistent fast/good worker sessions; read-only toolset)",
+    "/precise": "Toggle precise mode (auto-continues when Jev detects cut corners)",
     "/goal": "Toggle goal mode (persistent autonomous objective for this session)",
     "/goal set": "Set or replace the goal",
     "/goal show": "Show current goal details",
@@ -5593,6 +5646,7 @@
     "/effort high": "Deep reasoning (~16k tokens)",
     "/effort xhigh": "Extended reasoning (~32k tokens)",
     "/effort max": "Maximum reasoning the model supports",
+    "/effort persistent": "Sustained reasoning for long-running tasks",
     "/effort auto": "Auto-detect per prompt",
     "/advisor": "Toggle the advisor (a second model that reviews each turn and injects notes)",
     "/advisor on": "Enable the advisor",
