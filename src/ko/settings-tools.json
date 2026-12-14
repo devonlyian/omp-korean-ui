@@ -623,7 +623,7 @@
   },
   "wait.idleTimeout": {
     "label": "Wait 유휴 시간 제한",
-    "description": "`wait`의 자체 작업·서비스 상태 반환까지 대기할 시간입니다. 단계별은 첫 5초·연속 4분, 지정 시간은 고정입니다. 제한 없이는 완료·메시지·진행 지시·중단까지 대기합니다. 답장 대기는 단계별입니다.",
+    "description": "새 소식이 없을 때 `wait`가 실행 중 상태를 반환하기까지의 시간입니다. 단계별은 첫 5초·연속 4분, 지정 시간은 고정입니다. 제한 없이는 완료·메시지·진행 지시·중단까지 대기합니다. 답장 대기는 단계별입니다.",
     "options": {
       "ladder": {
         "label": "단계별",
@@ -652,7 +652,7 @@
   },
   "ssh.multiplexing": {
     "label": "SSH 연결 공유",
-    "description": "ssh:// 읽기·쓰기·확인에 호스트별 연결을 공유합니다. 끄면 호출마다 ssh를 실행하며 ControlMaster/ControlPath/ControlPersist는 ssh_config나 래퍼에 맡깁니다."
+    "description": "ssh:// 읽기·쓰기·확인에 호스트별 연결을 공유합니다. 끄면 ControlMaster/ControlPath/ControlPersist 옵션을 넘기지 않아 ssh_config나 래퍼 설정을 그대로 쓰고 호출마다 새로 연결합니다."
   },
   "tools.commands": {
     "label": "도구 명령",
@@ -778,7 +778,7 @@
   },
   "eval.workpool.freshAgents": {
     "label": "Workpool 항목마다 새 에이전트",
-    "description": "workpool의 각 항목마다 서브에이전트를 새로 시작합니다. 작업자를 재사용하거나 대기 항목을 묶어 처리하지 않습니다."
+    "description": "workpool 항목마다 서브에이전트를 새로 시작합니다. 작업자를 재사용하거나 대기 항목을 묶어 처리하지 않습니다."
   },
   "eval.autoBackground.enabled": {
     "label": "Eval 자동 백그라운드 실행",
@@ -843,7 +843,7 @@
   },
   "browser.relayBrowser": {
     "label": "브라우저 릴레이 대상",
-    "description": "`omp browser-relay install`이 확장을 등록하고 `chill`이 재시작할 브라우저입니다. 자동은 Chrome이 있으면 Chrome, 없으면 처음 찾은 지원 브라우저입니다. 지정한 브라우저가 없으면 알리고 대체하지 않습니다.",
+    "description": "`omp browser-relay install`·`chill`로 확장을 등록·재시작할 브라우저입니다. 자동은 Chrome이 있으면 Chrome, 없으면 처음 찾은 지원 브라우저입니다. 지정한 브라우저가 없으면 알리고 대체하지 않습니다.",
     "options": {
       "auto": { "label": "자동", "detail": "Chrome 우선, 없으면 처음 찾은 브라우저" },
       "chrome": { "label": "Google Chrome" },
@@ -992,7 +992,7 @@
   },
   "mcp.enableProjectConfig": {
     "label": "MCP 프로젝트 설정",
-    "description": "프로젝트 루트에서 .mcp.json/mcp.json을 불러옵니다."
+    "description": "프로젝트 루트의 .mcp.json 또는 mcp.json을 불러옵니다."
   },
   "mcp.startupTimeoutMs": {
     "label": "MCP 시작 대기 시간",

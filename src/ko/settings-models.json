@@ -45,7 +45,7 @@
   },
   "prewalk.auto": {
     "label": "자동 Prewalk",
-    "description": "네이티브 'judge'가 새 최상위 작업을 분류합니다. on/escalate는 추론이 초반에 몰리면 구현 모델로 인계를 예약합니다. 다음 작업은 직전 작업의 시작 모델로 돌아갑니다. Prewalk 사용 설정과는 별개입니다.",
+    "description": "'judge' 역할의 네이티브 판정 모델에 새 최상위 작업이 어려운 추론을 초반에 몰아 하는지 묻습니다. 네이티브 판정 모델이 없으면 분류하지 않습니다. Prewalk 사용 설정과는 별개입니다.",
     "options": {
       "off": {
         "label": "끔",
@@ -57,7 +57,7 @@
       },
       "on": {
         "label": "켬",
-        "detail": "현재 모델에서 계획 시작"
+        "detail": "현재 모델에서 자동 대상으로 인계 예약"
       },
       "escalate": {
         "label": "계획 모델로 전환",
@@ -142,7 +142,7 @@
   "externalThinking": {
     "label": "외부 추론",
     "description": "사용자에게 보이지 않는 비공개 메모로 추론하고, 이를 지원하는 GPT·Claude·Gemini 모델의 자체 추론은 끕니다.",
-    "warning": "사용자 책임: 공급자가 남용으로 보고 계정을 제재할 수 있습니다."
+    "warning": "사용자 책임: 공급자가 이 요청 방식을 남용으로 판정한 사례가 있습니다."
   },
   "model.loopGuard.enabled": {
     "label": "반복 감지",
@@ -238,7 +238,7 @@
       },
       "0.2": {
         "label": "0.2",
-        "detail": "선택 범위를 좁힙니다."
+        "detail": "집중된 결과를 유도합니다."
       },
       "0.5": {
         "label": "0.5",
@@ -474,7 +474,7 @@
   },
   "tier.devin": {
     "label": "Devin 서비스 등급",
-    "description": "Devin 요청의 서비스 등급을 선택합니다. `priority`는 모델에 고속 경로가 있을 때 해당 요청 ID(`-fast`, `-priority`, `-lightning`)를 사용합니다. Devin 모델에서 `/fast`를 쓰는 것과 같습니다.",
+    "description": "Devin 요청의 서비스 등급을 선택합니다. `priority`는 모델에 고속 경로가 있으면 그 모델 ID(`-fast`, `-priority`, `-lightning`)로 보냅니다. Devin 모델에서 `/fast`를 쓰는 것과 같습니다.",
     "options": {
       "none": {
         "label": "없음",
@@ -589,7 +589,7 @@
   },
   "retry.waitForUsageReset": {
     "label": "사용 한도 초기화 대기",
-    "description": "켜면 공급자가 사용 한도 초기화 시각을 알려 줄 때 retry.maxDelayMs를 넘어 기다립니다. 상한 이내는 꺼도 기다립니다. 서브에이전트도 대기하며 ⎋로 취소합니다."
+    "description": "켜면 공급자가 사용 한도 초기화 시각을 알려 줄 때 retry.maxDelayMs를 넘어 기다립니다. 상한 이내는 꺼도 기다립니다. ⎋로 취소할 수 있지만 서브에이전트도 멈추므로 무인 실행에서는 끄는 것이 좋습니다."
   },
   "retry.modelFallback": {
     "label": "재시도 시 대체 모델 사용",
@@ -684,7 +684,7 @@
     }
   },
   "providers.anthropic.serverSideFallback": {
-    "label": "Anthropic 서버 대체(Fable 5)",
+    "label": "Anthropic 모델 대체(Fable 5)",
     "description": "켜면 Anthropic 안전 분류기가 막은 Claude Fable 5 / Mythos 5 요청을 서버에서 Claude Opus 5로 재시도합니다(Anthropic `server-side-fallback-2026-06-01` 베타). 끄면 대체하지 않습니다."
   },
   "providers.anthropic.dumpRefusals": {
@@ -730,7 +730,7 @@
   },
   "providers.fireworksTier": {
     "label": "Fireworks 서비스 등급",
-    "description": "Fireworks 처리 경로에서 우선은 `service_tier: \"priority\"`로 혼잡 시 안정성과 요금을 높이며, 표준은 이를 생략합니다. 고속(`-fast`) 모델에는 적용하지 않습니다.",
+    "description": "Fireworks 처리 경로입니다. 우선은 `service_tier: \"priority\"`를 보내 요금이 높은 대신 혼잡 시 더 안정적이며, 표준은 이를 생략합니다. 고속(`-fast`) 모델은 별도 경로라 적용하지 않습니다.",
     "options": {
       "standard": {
         "label": "표준",
@@ -934,11 +934,11 @@
   },
   "providers.openai-codex.daybreak": {
     "label": "Codex Daybreak Blue",
-    "description": "지원 대상 ChatGPT 계정에서 Daybreak Blue 프로그램을 자동 요청합니다. OpenAI는 Daybreak Blue 세션 내용을 모델 개선에 쓸 수 있습니다. 전용 모델(gpt-daybreak-blue-*)은 꺼도 Daybreak 세션으로 실행될 수 있습니다."
+    "description": "지원 대상 ChatGPT 계정에서 Daybreak Blue 사이버 보안 프로그램을 자동 신청합니다. OpenAI는 이 세션 내용을 모델 개선에 쓸 수 있습니다. 전용 모델(gpt-daybreak-blue-*)은 설정과 무관하게 Daybreak 세션일 수 있습니다."
   },
   "providers.cacheRetention": {
     "label": "프롬프트 캐시 유지 기간",
-    "description": "지원 공급자에 유지 기간을 전달합니다. 자동은 Anthropic OAuth 1시간, API 키 5분입니다. 길게는 Anthropic/Bedrock 1시간, OpenAI GPT-5.6+ Responses 12시간입니다.",
+    "description": "지원 공급자에 유지 기간을 전달합니다. 자동은 Anthropic에서 OAuth 1시간, API 키 5분입니다. 길게는 Anthropic/Bedrock 1시간, OpenAI GPT-5.6+ Responses 12시간입니다.",
     "options": {
       "auto": {
         "label": "자동",
@@ -1444,11 +1444,11 @@
   },
   "codexResets.salvageHorizonHours": {
     "label": "Codex 초기화권 만료 전 사용",
-    "description": "자동 사용 시 어느 채팅 한도든 사용량이 일정 수준이면 만료까지 이 값(시간) 이하로 남은 Codex 초기화권을 사용합니다. 0은 조기 사용을 끕니다. 만료 5분 이내에는 사용량을 무시합니다."
+    "description": "자동 사용 시 어느 채팅 한도든 사용량이 일정 수준이면 만료까지 이 값(시간) 이하로 남은 Codex 초기화권을 사용합니다. 0은 조기 사용을 끄지만, 만료 5분 이내 초기화권은 사용량과 관계없이 사용을 시도합니다."
   },
   "codexResets.expirySalvage": {
     "label": "만료 임박 Codex 초기화권 사용",
-    "description": "켜면 한도 소진 전에도 만료 임박 Codex 초기화권을 사용합니다. 전체 초기화는 주간 잔여량을 없애고 기간을 다시 시작합니다. 끄면 한도 소진으로 차단될 때만 자동 사용합니다."
+    "description": "켜면 한도 소진 전에도 만료 임박 Codex 초기화권을 사용합니다. 전체 초기화는 주간 잔여량을 없애고 기간을 다시 시작합니다. 끄면 한도 소진으로 차단될 때만 자동 사용하며, 만료 5분 전 마지막 기회에도 쓰지 않습니다."
   },
   "claudeResets.autoRedeem5h": {
     "label": "Claude 5시간 초기화권 사용",
@@ -1565,7 +1565,7 @@
   },
   "advisor.immuneTurns": {
     "label": "자문 중단 유예 턴 수",
-    "description": "자문 모델의 우려나 진행 불가 의견으로 작업이 중단된 뒤, 지정한 메인 턴 수 동안 새 우려는 중단 없이 참고 의견으로 전달합니다. 진행 불가 의견은 제외합니다.",
+    "description": "자문 모델의 우려나 진행 불가 의견으로 작업이 중단된 뒤, 지정한 메인 턴 수 동안 새 우려는 중단 없이 참고 의견으로 전달합니다. 진행 불가 의견은 유예 없이 항상 작업을 중단합니다.",
     "options": {
       "0": {
         "label": "0턴",
@@ -1768,7 +1768,7 @@
       },
       "sendspace": {
         "label": "SendSpace 호환 엔드포인트",
-        "detail": "검색 API 비권장·대체 엔드포인트 필요"
+        "detail": "조회 API 비권장·대체 엔드포인트 필요"
       },
       "localhostr": {
         "label": "Hostr 호환 엔드포인트",
