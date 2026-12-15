@@ -153,12 +153,17 @@ function localizeRow(row: TspPrefsRow): TspPrefsRow {
   return control === row.control && hint === row.hint && defaultLabel === row.defaultLabel ? row : { ...row, control, hint, defaultLabel };
 }
 
+const installScope = (scope: string) => scope === "user" ? "사용자" : "프로젝트";
+const featureCount = / · (\d+)\/(\d+) features$/u;
+
 function localizePluginRow(row: TspPrefsRow, section: string): TspPrefsRow {
   if (section === "installed" && row.control.k === "action" && row.control.act === "open" && row.control.label === "Configure") {
     const hint = row.hint
       ?.replace(/^(Enabled|Disabled)( · )/u, (_match, state: string, separator: string) => `${state === "Enabled" ? "사용 중" : "사용 안 함"}${separator}`)
-      .replace(/( · )(\d+\/\d+) features$/u, "$1사용 중인 기능 $2개");
-    const warning = row.warning?.replace(/^Shadowed by the (user|project) install$/u, "$1 범위에 설치된 플러그인이 우선합니다.");
+      .replace(/ · marketplace · (user|project) · /u, (_, scope) => ` · 마켓플레이스 · ${installScope(scope)} · `)
+      .replace(featureCount, " · 기능 $2개 중 $1개 사용");
+    const warning = row.warning?.replace(/^Shadowed by the (user|project) install$/u,
+      (_, scope) => `${installScope(scope)} 범위에 설치된 플러그인이 우선합니다.`);
     return { ...row, hint, warning, control: { ...row.control, label: "설정" } };
   }
   if (section === "plugin" && row.id === "__enabled__" && row.label === "Enabled") {
@@ -291,6 +296,8 @@ const editorCopy: Readonly<Record<string, string>> = {
   [englishLimits]: limitsLabel,
   "Select a provider, enter a positive number to cap concurrent LLM requests, or clear it for unlimited.":
     "공급자를 선택해 동시 LLM 요청 수의 상한을 양수로 입력하거나, 비워서 제한을 없앱니다.",
+  "Select a provider, enter a positive number to cap concurrent LLM requests, or clear it to remove your limit (a plan limit still applies).":
+    "공급자를 선택하고 동시 LLM 요청 한도를 양수로 입력하세요. 비우면 직접 설정한 한도만 해제되고 요금제 한도는 유지됩니다.",
   "Enter a positive number. Decimals round down. Clear the field to make this provider unlimited.":
     "양수를 입력합니다. 소수점 이하는 버리되 최솟값은 1이며, 비우면 이 공급자의 제한을 없앱니다.",
   "Limit must be a positive number.": "제한은 양수여야 합니다.",
@@ -300,12 +307,19 @@ const editorText = {
   spans: hintSpans(text => Object.hasOwn(editorCopy, text) ? editorCopy[text]!
     : text.startsWith(`${englishLimits}: `) ? `${limitsLabel}${text.slice(englishLimits.length)}`
       : text.startsWith("Search: ") ? `검색: ${text.slice("Search: ".length)}`
-        : text),
+        : text.replace(/^Enter a positive number up to the plan limit of (\d+)\. Decimals round down\. Clear the field to use the plan limit\.$/u,
+          "요금제 한도인 $1 이하의 양수를 입력하세요. 소수점 이하는 버리며 최솟값은 1입니다. 비우면 요금제 한도를 적용합니다.")
+          .replace(/^The plan allows at most (\d+) concurrent requests?\.$/u, "이 요금제에서는 동시에 최대 $1건까지 요청할 수 있습니다.")),
 };
 // omp prints the stored limit as is, so a large one reads in exponent notation.
-const limitDetail = rewrite(text => text === "Unlimited" ? "제한 없음"
-  : text === "Make every provider unlimited" ? "모든 공급자의 제한 없애기"
-    : text.replace(/^Limit: (?=\S)/u, "제한: "));
+const limitDetail = rewrite(text => {
+  if (text === "Unlimited") return "제한 없음";
+  if (text === "Make every provider unlimited") return "모든 공급자의 제한 없애기";
+  if (text === "Remove every limit you set; plan limits still apply") return "사용자 한도 해제, 요금제 한도 유지";
+  return text.replace(/^Plan limit: (\d+)$/u, "요금제 한도: $1")
+    .replace(/^Limit: (\d+) \(plan limit\)$/u, "한도: $1 (요금제 상한)")
+    .replace(/^Limit: (?=\S)/u, "한도: ");
+});
 const limitItem = { detail: limitDetail };
 const clearAllItem = { label: exact({ "Clear all limits": "모든 제한 지우기" }), detail: limitDetail };
 const editorList = { empty: exact({ "No items": "항목 없음" }) };
@@ -320,6 +334,13 @@ const blockCopy = exact({
   "Install marketplace plugins: omp plugin install <name>@<marketplace>": "마켓플레이스 플러그인 설치: omp plugin install <name>@<marketplace>",
 });
 
+const pluginDetail = rewrite(text => {
+  if (text === "[marketplace]") return "[마켓플레이스]";
+  return text.replace(/^\[(user|project)\]$/u, (_, scope) => `[${installScope(scope)}]`)
+    .replace(/ · shadowed by (user|project)$/u, (_, scope) => ` · ${installScope(scope)} 설치본 우선`)
+    .replace(featureCount, " · 기능 $2개 중 $1개 사용");
+});
+
 function localizeBlock(block: unknown, head: unknown): unknown {
   if (!block || typeof block !== "object" || !("k" in block)) return block;
   if (block.k === "text" && "spans" in block) {
@@ -327,6 +348,14 @@ function localizeBlock(block: unknown, head: unknown): unknown {
     const spans = rewrite(text => text === `Select value for ${String(head)}` ? `${String(head)} 값 선택`
       : text.replace(/^Type: (?=\S+(?: \(.*\))?$)/u, "형식: "))(blockCopy(block.spans));
     return spans === block.spans ? block : { ...block, spans };
+  }
+  if (block.k === "select" && head === "Plugins" && "options" in block && Array.isArray(block.options)) {
+    const options = mapChanged<unknown>(block.options, option => {
+      if (!option || typeof option !== "object" || !("detail" in option)) return option;
+      const detail = pluginDetail(option.detail);
+      return detail === option.detail ? option : { ...option, detail };
+    });
+    return options === block.options ? block : { ...block, options };
   }
   if (block.k === "settings" && "rows" in block && Array.isArray(block.rows)) {
     const rows = mapChanged<unknown>(block.rows, row => {
@@ -394,11 +423,15 @@ const terminalPrefs: Copy = {
   term(value) {
     if (!value || typeof value !== "object") return value;
     const title = "title" in value && value.title === "Settings" ? "omp 설정" : undefined;
+    const values = "values" in value && value.values && typeof value.values === "object" ? value.values : undefined;
+    const limits = "providers.maxInFlightRequests";
+    const shown = values && limits in values && values[limits] === "Unlimited"
+      ? { ...values, [limits]: "사용자 한도 없음" } : undefined;
     const error = "error" in value && typeof value.error === "string"
-      ? value.error.replace(jsonError, (_match, kind: string, id: string) => `${id}: JSON ${kind === "record" ? "객체" : "배열"}를 입력하세요.`)
+      ? value.error.replace(jsonError, (_match, kind: string, id: string) => `${id}: JSON ${kind === "record" ? "객체를" : "배열을"} 입력하세요.`)
       : undefined;
-    if (title === undefined && (error === undefined || ("error" in value && error === value.error))) return value;
-    return { ...value, ...(title === undefined ? {} : { title }), ...(error === undefined ? {} : { error }) };
+    if (!shown && title === undefined && (error === undefined || ("error" in value && error === value.error))) return value;
+    return { ...value, ...(title === undefined ? {} : { title }), ...(shown && { values: shown }), ...(error === undefined ? {} : { error }) };
   },
 };
 
@@ -485,6 +518,7 @@ const windowNotices = fixedCopy({
   "dim|  No matching settings": "  일치하는 설정 없음",
   "dim|  No settings available": "  설정 없음",
   "muted|  No matches": "  일치 없음",
+  "muted|  No items": "  항목 없음",
 });
 const windowCopy: PaintedCopy = (color, text) => {
   const notice = windowNotices(color, text);

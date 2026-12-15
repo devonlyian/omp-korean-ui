@@ -9,7 +9,7 @@
   },
   "usage.refreshInterval": {
     "label": "사용량 갱신 간격",
-    "description": "상태 표시줄 한도와 계정 순위에 쓰는 공급자 사용량의 조회 간격입니다. 끄면 응답 헤더, /usage, 한도 초기화로 파악합니다. 인증 브로커는 별도로 조회합니다.",
+    "description": "상태 표시줄 한도와 계정 순위에 쓰는 공급자 사용량의 조회 간격입니다. 끄면 백그라운드 조회 없이 응답 헤더, /usage, 한도 초기화로 파악합니다. 인증 브로커는 자체 주기로 조회합니다.",
     "options": {
       "30s": { "label": "30초" },
       "1m": { "label": "1분" },
@@ -33,11 +33,11 @@
   },
   "prewalk.enabled": {
     "label": "Prewalk 사용",
-    "description": "활성 모델이 계획과 할 일을 확정해 구현에 착수합니다. 목록이 생긴 뒤 첫 edit/write에서 빠르고 저렴한 모델(기본값 'smol' 역할)로 전환합니다. 세션별로 --prewalk / --no-prewalk로 바꿉니다."
+    "description": "활성 모델이 계획하고 할 일 목록을 확정해 구현에 착수합니다. 계획 안내의 목록 작성 후 첫 edit/write에서 빠르고 저렴한 모델(기본 'smol' 역할)로 인계합니다. --prewalk / --no-prewalk로 세션별 설정."
   },
   "prewalk.from": {
     "label": "Prewalk 계획 모델",
-    "description": "계획에 쓸 모델 또는 역할(기본값 '@default')입니다. /prewalk restart는 이 모델로 돌아갑니다. 자동 Prewalk의 ‘계획 모델로 전환’은 추론이 초반에 몰린 작업의 계획 전에 전환합니다."
+    "description": "계획 모델 또는 역할(기본 '@default')입니다. /prewalk restart는 이 모델로 돌아갑니다. 자동 Prewalk의 ‘계획 모델로 전환’은 어려운 추론이 초반에 몰린 작업을 계획 전에 이 모델로 옮깁니다."
   },
   "prewalk.into": {
     "label": "Prewalk 인계 대상",
@@ -45,7 +45,7 @@
   },
   "prewalk.auto": {
     "label": "자동 Prewalk",
-    "description": "'judge' 역할의 네이티브 판정 모델에 새 최상위 작업이 어려운 추론을 초반에 몰아 하는지 묻습니다. 네이티브 판정 모델이 없으면 분류하지 않습니다. Prewalk 사용 설정과는 별개입니다.",
+    "description": "새 최상위 작업의 어려운 추론이 초반에 몰리는지 'judge'로 판정합니다. 네이티브 모델이 필요하며 Prewalk 사용과 별개입니다. 다음 작업은 켬이면 계획 모델, 전환이면 처음 모델에서 시작합니다.",
     "options": {
       "off": {
         "label": "끔",
@@ -57,11 +57,11 @@
       },
       "on": {
         "label": "켬",
-        "detail": "현재 모델에서 자동 대상으로 인계 예약"
+        "detail": "초반 추론 집중 시 자동 대상으로 인계"
       },
       "escalate": {
         "label": "계획 모델로 전환",
-        "detail": "prewalk.from에서 계획 시작"
+        "detail": "prewalk.from으로 먼저 전환 후 인계"
       }
     }
   },
@@ -71,7 +71,7 @@
   },
   "prewalk.escalateTimeoutMs": {
     "label": "계획 모델 전환 판정 제한 시간",
-    "description": "자동 Prewalk의 ‘계획 모델로 전환’이 준비 전에 판정 모델을 기다리는 시간입니다(밀리초, 기본값 1000). 답이 늦으면 활성 모델을 유지합니다."
+    "description": "‘계획 모델로 전환’이 준비 전에 판정을 기다리는 시간입니다(밀리초, 기본값 1000). 늦으면 활성 모델을 유지합니다. 판정에 자주 1초 넘게 걸리면 값을 높이세요."
   },
   "providers.maxInFlightRequests": {
     "label": "최대 동시 요청 수",
@@ -142,7 +142,7 @@
   "externalThinking": {
     "label": "외부 추론",
     "description": "사용자에게 보이지 않는 비공개 메모로 추론하고, 이를 지원하는 GPT·Claude·Gemini 모델의 자체 추론은 끕니다.",
-    "warning": "사용자 책임: 공급자가 이 요청 방식을 남용으로 판정한 사례가 있습니다."
+    "warning": "사용자 책임: 공급자가 남용으로 보고 계정을 제재할 수 있습니다."
   },
   "model.loopGuard.enabled": {
     "label": "반복 감지",
@@ -256,7 +256,7 @@
   },
   "topP": {
     "label": "Top P",
-    "description": "누적 확률 기반 샘플링의 상한을 설정합니다(0-1, -1 = 공급자 기본값).",
+    "description": "샘플링할 토큰 후보를 정하는 누적 확률 기준입니다(0–1, -1 = 공급자 기본값).",
     "options": {
       "-1": {
         "label": "기본값",
@@ -589,7 +589,7 @@
   },
   "retry.waitForUsageReset": {
     "label": "사용 한도 초기화 대기",
-    "description": "켜면 공급자가 사용 한도 초기화 시각을 알려 줄 때 retry.maxDelayMs를 넘어 기다립니다. 상한 이내는 꺼도 기다립니다. ⎋로 취소할 수 있지만 서브에이전트도 멈추므로 무인 실행에서는 끄는 것이 좋습니다."
+    "description": "켜면 공급자가 알려 준 한도 초기화 시각까지 retry.maxDelayMs를 넘겨 대기합니다. 상한 이내는 꺼도 대기합니다. ⎋로 취소할 수 있지만 서브에이전트도 대기하므로 무인 실행에서는 끄세요."
   },
   "retry.modelFallback": {
     "label": "재시도 시 대체 모델 사용",
@@ -597,7 +597,7 @@
   },
   "retry.fallbackOn": {
     "label": "대체 모델 전환 조건",
-    "description": "어떤 오류로 요청이 실패했을 때 설정된 대체 모델로 전환할 수 있는지 선택합니다.",
+    "description": "어떤 오류에서 설정된 대체 모델로 전환할지 선택합니다. ‘사용 한도만’은 그 외 오류를 같은 모델로 재시도하고, 그래도 실패하면 오류를 표시합니다.",
     "options": {
       "any": {
         "label": "모든 오류",
@@ -605,11 +605,11 @@
       },
       "usage-limit": {
         "label": "사용 한도만",
-        "detail": "사용 한도 시에만 전환, 그 외는 재시도"
+        "detail": "한도만 전환, 그 외 같은 모델로 재시도"
       },
       "except-usage-limit": {
         "label": "사용 한도 이외의 오류",
-        "detail": "사용 한도 시 대기·오류 표시, 그 외 전환"
+        "detail": "한도는 대기/오류 표시, 그 외 전환"
       }
     }
   },
@@ -627,7 +627,7 @@
     "options": {
       "5": {
         "label": "5%",
-        "detail": "거의 소진된 경우에만 대체 시도"
+        "detail": "거의 소진됐을 때만 할당량 보호"
       },
       "10": {
         "label": "10%",
@@ -639,7 +639,7 @@
       },
       "20": {
         "label": "20%",
-        "detail": "조기 대체로 할당량 보호"
+        "detail": "잔여 할당량 조기 보호"
       },
       "25": {
         "label": "25%",
@@ -667,7 +667,7 @@
   },
   "retry.fallbackChains": {
     "label": "재시도 대체 모델 순서",
-    "description": "역할·모델·공급자 패턴별 대체 배열(JSON 객체)입니다. p/*는 전체 ID부터, 없으면 마지막 이름을 찾습니다. p/q/*는 그 이름 앞에 q/를 붙입니다(키: 접두사 일치). :low 등 생략 시와 *는 실패 턴의 추론 수준을 상속합니다."
+    "description": "역할·모델·공급자별 대체 순서(JSON). 모델·공급자 키는 역할 무관. p/*는 공급자만 바꾸고 p/q/*는 이름에 q/도 붙입니다(키: 접두사 일치). :low 등 접미사를 생략하거나 *를 쓰면 실패 턴의 추론 수준을 상속합니다."
   },
   "retry.fallbackRevertPolicy": {
     "label": "기본 모델 복귀 정책",
@@ -726,7 +726,7 @@
   },
   "providers.openaiExternalWebAccess": {
     "label": "OpenAI 실시간 웹 검색",
-    "description": "OpenAI API 웹 검색이 실시간으로 페이지를 가져오도록 허용합니다. 끄면 OpenAI의 캐시된 색인만 검색하며, 의료용 모델은 임상 색인만 검색합니다."
+    "description": "OpenAI API 웹 검색이 실시간으로 페이지를 가져오도록 허용합니다. 끄면 OpenAI의 캐시된 색인만 검색합니다. 의료용 모델은 임상 색인만 검색합니다."
   },
   "providers.fireworksTier": {
     "label": "Fireworks 서비스 등급",
@@ -744,7 +744,7 @@
   },
   "providers.tinyModelDevice": {
     "label": "초소형 모델 실행 장치",
-    "description": "로컬 초소형 모델의 ONNX 공급자 또는 `mlx`를 고릅니다. 기본은 CPU 전용 ONNX입니다. `mlx`는 Apple silicon에서 MLX 가중치를 받아 mlx-lm으로 실행합니다.",
+    "description": "제목·메모리용 로컬 초소형 모델의 ONNX 백엔드(기본 CPU 전용) 또는 `mlx`를 고릅니다. `mlx`는 Apple silicon에서 MLX 가중치를 받아 mlx-lm으로 실행합니다. PI_TINY_DEVICE 환경 변수가 우선합니다.",
     "options": {
       "default": {
         "label": "기본값",
@@ -760,7 +760,7 @@
       },
       "mlx": {
         "label": "MLX",
-        "detail": "Apple silicon GPU (mlx-lm, macOS arm64)"
+        "detail": "GPU·mlx-lm(Python, macOS arm64)"
       },
       "metal": {
         "label": "Metal",
@@ -810,7 +810,7 @@
   },
   "providers.tinyModelDtype": {
     "label": "초소형 모델 정밀도",
-    "description": "ONNX 정밀도를 정합니다. 기본은 모델의 dtype(q4)입니다. 낮을수록 빠르고 높을수록 정확합니다. MLX(4비트 사전 양자화)에는 적용하지 않습니다.",
+    "description": "로컬 초소형 모델의 ONNX 양자화·정밀도입니다. 기본은 모델의 dtype(q4)입니다. 낮을수록 빠르고 높을수록 정확합니다. MLX(사전 4비트 양자화)에는 적용되지 않습니다. 환경 변수 PI_TINY_DTYPE이 우선합니다.",
     "options": {
       "default": {
         "label": "기본값",
@@ -872,7 +872,7 @@
   },
   "providers.autoThinkingMaxEffort": {
     "label": "자동 추론 수준 상한",
-    "description": "`auto` 분류기의 최대 추론 수준입니다. `xhigh`는 `ultrathink`를 명시해야 `max`에 도달합니다. `max`는 지원 모델에서 특히 어렵다고 판정한 턴에 최고 수준 요금을 부과할 수 있습니다.",
+    "description": "`auto` 분류기의 추론 상한입니다. `xhigh`로 설정하면 `ultrathink`를 명시할 때만 `max`에 도달합니다. `max`로 설정하면 지원 모델에서 특히 어렵다고 판정한 턴에 최고 등급 요금이 들 수 있습니다.",
     "options": {
       "xhigh": {
         "label": "xhigh",
@@ -938,7 +938,7 @@
   },
   "providers.cacheRetention": {
     "label": "프롬프트 캐시 유지 기간",
-    "description": "지원 공급자에 유지 기간을 전달합니다. 자동은 Anthropic에서 OAuth 1시간, API 키 5분입니다. 길게는 Anthropic/Bedrock 1시간, OpenAI GPT-5.6+ Responses 12시간입니다.",
+    "description": "지원 공급자(Anthropic, Bedrock, OpenRouter, OpenAI)에 유지 기간을 전달합니다. 자동은 Anthropic OAuth 구독 1시간, API 키 5분입니다. 길게는 Anthropic/Bedrock 1시간, OpenAI GPT-5.6+ Responses 12시간입니다.",
     "options": {
       "auto": {
         "label": "자동",
@@ -1205,8 +1205,8 @@
     "description": "실시간 음성 통화가 연결된 동안 듣는 중이나 턴 사이에도 컴퓨터가 깨어 있도록 합니다. 직접 화면을 잠그는 기능은 그대로 동작합니다.",
     "options": {
       "off": { "label": "끔", "detail": "턴 중에만 power.sleepPrevention 적용" },
-      "idle": { "label": "유휴 절전 방지", "detail": "시스템 유지 (macOS `caffeinate -i`)" },
-      "display": { "label": "디스플레이 절전 방지", "detail": "화면도 유지 (macOS `caffeinate -i -d`)" }
+      "idle": { "label": "유휴 절전 방지", "detail": "절전 방지 (macOS `caffeinate -i`)" },
+      "display": { "label": "디스플레이 절전 방지", "detail": "화면도 절전 방지 (`caffeinate -i -d`)" }
     }
   },
   "tts.localVoice": {
@@ -1418,7 +1418,7 @@
   },
   "codexResets.autoRedeemWeekly": {
     "label": "Codex 주간 초기화권 사용",
-    "description": "주간 차단 시 또는 주간 소진율이 최고이고 만료가 임박할 때 Codex 초기화권을 사용합니다. 짧은 429로만 드러난 차단은 더 엄격한 한도 설정을 따릅니다. unset은 확인 후, yes는 바로 사용하며 no는 사용하지 않습니다.",
+    "description": "주간 차단 시 또는 주간 소진율이 가장 높고 만료가 임박하면 Codex 초기화권을 씁니다. 짧은 429 대기로만 드러난 차단은 두 한도 설정을 모두 따릅니다. unset은 확인 후 사용, yes는 바로 사용, no는 사용 안 함입니다.",
     "options": {
       "unset": {
         "label": "미설정",
@@ -1436,7 +1436,7 @@
   },
   "codexResets.minBlockedMinutes": {
     "label": "Codex 자동 사용 최소 차단(분)",
-    "description": "소진된 5시간·주간 한도 중 가장 늦은 초기화까지 이 값(분) 이상 남았을 때만 초기화권을 자동 사용합니다."
+    "description": "소진된 5시간·주간 한도 중 가장 늦은 초기화까지 이 값(분) 이상 남았을 때만 초기화권을 자동 사용합니다. 값을 높이면(예: 360) 5시간 한도만 소진된 경우를 제외할 수 있습니다."
   },
   "codexResets.keepCredits": {
     "label": "Codex 초기화권 최소 보유량",
@@ -1544,7 +1544,7 @@
   },
   "advisor.syncBacklog": {
     "label": "자문 검토 대기 기준",
-    "description": "밀린 자문 검토가 기준 미만일 때까지 메인 에이전트를 멈춥니다. 숫자는 최대 30초, strict는 예약된 검토가 끝날 때까지 제한 없이 기다립니다. 끄면 기다리지 않습니다. 취소·실패·정리 시 대기를 해제합니다.",
+    "description": "밀린 자문 검토가 기준 미만이 될 때까지 메인 에이전트가 대기합니다. 숫자 기준은 최대 30초 대기, strict는 예약 검토 완료까지 무제한 대기합니다. 끄면 대기하지 않으며 취소·실패·정리 시 대기를 해제합니다.",
     "options": {
       "off": {
         "label": "끔"
@@ -1565,7 +1565,7 @@
   },
   "advisor.immuneTurns": {
     "label": "자문 중단 유예 턴 수",
-    "description": "자문 모델의 우려나 진행 불가 의견으로 작업이 중단된 뒤, 지정한 메인 턴 수 동안 새 우려는 중단 없이 참고 의견으로 전달합니다. 진행 불가 의견은 유예 없이 항상 작업을 중단합니다.",
+    "description": "자문 모델의 우려나 진행 불가 의견으로 작업이 중단된 뒤, 지정한 메인 턴 수 동안 새 우려는 중단 없이 참고 의견으로 전달합니다. 진행 불가 의견에는 이 유예가 적용되지 않습니다.",
     "options": {
       "0": {
         "label": "0턴",
@@ -1680,7 +1680,7 @@
   },
   "exa.searchMode": {
     "label": "Exa 검색 모드",
-    "description": "API 키로 Exa가 검색하는 방식을 지정합니다.",
+    "description": "API 키로 Exa가 검색하는 방식을 지정합니다. 전체 모드는 자동 검색을 사용합니다.",
     "options": {
       "lite": { "label": "라이트", "detail": "짧은 지연 시간·검색어 관련 대목 발췌" },
       "full": { "label": "전체", "detail": "결과별 요약·종합 답변 (요약당 과금)" }
@@ -1692,7 +1692,7 @@
   },
   "images.urls.enabled": {
     "label": "이미지를 URL로 제공",
-    "description": "설정된 백엔드 순서로 이미지를 게시해 URL 지원 공급자에 인라인 base64 대신 짧은 URL을 보냅니다. 모든 백엔드의 게시나 공급자의 URL 조회가 실패하면 인라인으로 전송합니다."
+    "description": "설정된 백엔드 순서로 이미지를 게시해 URL을 가져올 수 있는 공급자에 인라인 base64 대신 짧은 URL을 보냅니다. 모든 게시 백엔드가 실패하거나 공급자가 URL을 읽지 못하면 인라인으로 전송합니다."
   },
   "images.urls.backends": {
     "label": "이미지 URL 백엔드",
@@ -1764,11 +1764,11 @@
       },
       "mediafire": {
         "label": "MediaFire 호환 엔드포인트",
-        "detail": "공개 API 비권장·대체 엔드포인트 필요"
+        "detail": "공개 API 폐기 예정·대체 주소 필요"
       },
       "sendspace": {
         "label": "SendSpace 호환 엔드포인트",
-        "detail": "조회 API 비권장·대체 엔드포인트 필요"
+        "detail": "공개 조회 API 폐기 예정·대체 주소 필요"
       },
       "localhostr": {
         "label": "Hostr 호환 엔드포인트",

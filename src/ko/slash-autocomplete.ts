@@ -20,14 +20,14 @@ function shipped(name: string, description: string): boolean {
 
 const loopState = /^Loop: on \((?:(?<remaining>\d+) of (?<total>\d+) iterations? remaining|(?<duration>\d+) (?<unit>hour|minute|second)s? limit)?(?:, )?(?:(?<condition>until|while) (?<command>`.*`) succeeds)?\)$/u;
 const loopUnits: Readonly<Record<string, string>> = { hour: "시간", minute: "분", second: "초" };
-const loopToggle = "매 턴 반복(횟수·시간·--until/--while), $1 일시 정지. 입력은 1회 지시, /loop <prompt> 교체, 인수 없는 /loop 종료";
+const loopToggle = "다음 프롬프트를 매 턴 반복. 횟수·시간 제한, 명령 성공 시 --until은 종료·--while은 계속. $1 일시 정지, 입력은 1회 지시, /loop <prompt> 교체, /loop 종료";
 
 const commandText: readonly (readonly [RegExp, string])[] = [
   // The pause key follows the symbol preset (⎋, Esc or a Nerd Font glyph).
   [/^Toggle loop mode\. While enabled, .+\. (\S+(?: \S+)?) suspends the ongoing loop\. While a loop runs, .+$/u, loopToggle],
   [/^Toggle loop mode\. While enabled, .+\. (\S+(?: \S+)?) suspends the ongoing loop; \/loop again to disable\.$/u, loopToggle],
   [/^Switch model for this session \(same as (.+)\); accepts fuzzy ids, provider\/id, @role, (:level(?:, :speed)?)$/u,
-    "이 세션의 모델 전환 ($1와 같은 기능). ID 유사 검색, provider/id, @role, $2 사용 가능"],
+    "이 세션의 모델 전환 (단축키 $1). ID 유사 검색, provider/id, @role, $2 사용 가능"],
   [/^Set reasoning effort \(thinking level, intelligence\) for this session; (.+) cycles levels$/u,
     "이 세션의 추론 수준 설정 ($1 키로 수준 순환)"],
   [/^Fast: unavailable for (.+)$/u, "고속 서비스: $1에서 사용 불가"],

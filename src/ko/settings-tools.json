@@ -93,7 +93,7 @@
   },
   "tools.artifactHeadBytes": {
     "label": "채팅에 남길 출력 앞부분 (KB)",
-    "description": "출력을 아티팩트로 저장할 때 채팅에서 중간을 생략하고 남길 앞부분의 크기입니다. 0이면 끝부분만 표시합니다.",
+    "description": "출력을 아티팩트로 저장할 때 채팅에 끝부분과 함께 남길 앞부분의 크기입니다. 중간은 생략하며 0이면 끝부분만 표시합니다.",
     "options": {
       "0": {
         "label": "0 KB",
@@ -478,7 +478,7 @@
     "options": {
       "fallback": {
         "label": "백그라운드 우선",
-        "detail": "백그라운드 불가·에이전트 요청 시 사용"
+        "detail": "백그라운드 불가 시 사용, 요청도 가능"
       },
       "foreground": {
         "label": "전면 창",
@@ -619,11 +619,11 @@
   },
   "async.widgets": {
     "label": "실시간 작업 위젯",
-    "description": "`wait` 카드와 작업 표시 버튼·패널에 작업별 실시간 위젯을 띄우고 긴 셸 명령을 한 줄로 설명합니다. `widget` 역할(기본값 `smol`)은 명세 하나와 설명 최대 하나를 작성하며, 갱신 시 재호출하지 않습니다."
+    "description": "백그라운드 작업마다 `wait` 카드·작업 버튼·패널에 출력 기반 위젯을 띄우고 긴 셸 명령은 한 줄로 설명합니다. `widget`(기본 `smol`)은 작업당 명세 1개·설명 최대 1개를 쓰며 갱신 시 호출하지 않습니다."
   },
   "wait.idleTimeout": {
     "label": "Wait 유휴 시간 제한",
-    "description": "새 소식이 없을 때 `wait`가 실행 중 상태를 반환하기까지의 시간입니다. 단계별은 첫 5초·연속 4분, 지정 시간은 고정입니다. 제한 없이는 완료·메시지·진행 지시·중단까지 대기합니다. 답장 대기는 단계별입니다.",
+    "description": "`wait`가 자체 작업·서비스에 변화가 없을 때 상태를 반환하기까지의 시간입니다. 단계별: 첫 5초, 이후 4분. 지정 시간: 매번 고정. 무제한: 완료·메시지·지시·중단까지 대기. 답장은 단계별 적용.",
     "options": {
       "ladder": {
         "label": "단계별",
@@ -714,7 +714,7 @@
   },
   "bash.gitGuard": {
     "label": "Git 보호",
-    "description": "주 체크아웃: merge/rebase/pull/cherry-pick/revert(계속·중단 외), reset --hard/커밋 이동·checkout/switch/restore(병합·리베이스 충돌 외)·stash, --amend·clean(-n 외) 차단. 비 bare 연결 작업 트리는 백업 후 허용합니다."
+    "description": "주 체크아웃: merge/rebase/pull/cherry-pick/revert(계속·중단 외), reset --hard/커밋 이동·checkout/switch/restore(병합·리베이스 충돌 외)·stash, --amend·clean(-n 외) 차단. 비 bare 연결 트리: 버릴 미커밋 변경 백업."
   },
   "bash.patterns": {
     "label": "Bash 승인 패턴",
@@ -722,7 +722,7 @@
   },
   "bash.allowedEnvVars": {
     "label": "Bash 허용 환경 변수",
-    "description": "bash.patterns 허용 규칙에 쓸 KEY=VALUE 접두사의 변수명입니다. 와일드카드는 불가하며 값은 제한하지 않습니다. PATH, LD_PRELOAD, BASH_ENV, *_RUNNER, *_WRAPPER를 허용하면 임의 명령 실행이 가능합니다."
+    "description": "bash.patterns 허용 규칙의 KEY=VALUE 접두사 변수명(와일드카드 불가). 값 제한 없음. 안전한 빌드·테스트 변수만 쓰세요. PATH, LD_PRELOAD, BASH_ENV, *_RUNNER, *_WRAPPER 등은 임의 명령 실행을 허용합니다."
   },
   "bashInterceptor.enabled": {
     "label": "Bash 명령 차단",
@@ -835,7 +835,7 @@
   },
   "browser.relay": {
     "label": "브라우저 릴레이",
-    "description": "에이전트가 내 Chrome 탭을 제어합니다(`omp browser-relay install`). Chrome 실행 중 CDP보다 우선합니다(PI_BROWSER_RELAY=0/1/only: 끔/켬/전용). 서브에이전트는 only 또는 app: \"relay\"일 때만 씁니다."
+    "description": "Chrome 실행 중 내 탭을 제어합니다(`omp browser-relay install`). CDP보다 우선. PI_BROWSER_RELAY=0/1/only: 끔/켬/전용. 확장 패널은 전용. 서브에이전트는 only 또는 app: \"relay\"일 때만 씁니다."
   },
   "browser.relayUrl": {
     "label": "브라우저 릴레이 URL",
@@ -843,9 +843,9 @@
   },
   "browser.relayBrowser": {
     "label": "브라우저 릴레이 대상",
-    "description": "`omp browser-relay install`·`chill`로 확장을 등록·재시작할 브라우저입니다. 자동은 Chrome이 있으면 Chrome, 없으면 처음 찾은 지원 브라우저입니다. 지정한 브라우저가 없으면 알리고 대체하지 않습니다.",
+    "description": "`omp browser-relay install`의 확장 등록 및 `chill`의 재시작 대상입니다. 자동은 Chrome이 있으면 Chrome, 없으면 첫 지원 브라우저를 고릅니다. 지정한 브라우저가 없으면 알리고 대체하지 않습니다.",
     "options": {
-      "auto": { "label": "자동", "detail": "Chrome 우선, 없으면 처음 찾은 브라우저" },
+      "auto": { "label": "자동", "detail": "Chrome 우선, 없으면 첫 지원 브라우저" },
       "chrome": { "label": "Google Chrome" },
       "chrome-beta": { "label": "Google Chrome Beta" },
       "chrome-dev": { "label": "Google Chrome Dev" },
@@ -865,11 +865,11 @@
   },
   "browser.tern": {
     "label": "Tern 브라우저",
-    "description": "Tern 패널 위에 탭을 PIP로 열고, 창이 없으면 헤드리스로 엽니다. app·릴레이·CDP가 우선하고 app \"own\"은 제외합니다. 서브에이전트는 app: \"tern\"일 때만 씁니다. PI_BROWSER_TERN=0/1로 재정의합니다."
+    "description": "Tern 패널 위에 웹뷰 PIP를 띄우며, 불가 시 자체 헤드리스로 엽니다. app·릴레이·CDP 우선, app \"own\"은 제외. 서브에이전트는 app: \"tern\"일 때만 씁니다. PI_BROWSER_TERN=0/1로 재정의합니다."
   },
   "browser.webkit": {
     "label": "WebKit 브라우저",
-    "description": "헤드리스 WebKit 우선, 실패·뷰어 없는 창·app \"chromium\"은 Chromium입니다. 브라우저가 없으면 Chrome for Testing에 앞서 ~/.o2/lib/abkit에 받습니다. app·릴레이·CDP·Tern·cmux와 PI_BROWSER_WEBKIT=0/1이 우선합니다."
+    "description": "설치된 헤드리스 WebKit 사용. 브라우저가 없으면 ~/.o2/lib/abkit에 먼저 설치. 실패·뷰어 없는 창·app \"chromium\"은 Chromium 사용. app·릴레이·CDP·Tern·cmux·PI_BROWSER_WEBKIT=0/1 우선."
   },
   "browser.webkitPath": {
     "label": "브라우저 WebKit 경로",
@@ -881,10 +881,10 @@
   },
   "browser.idleCloseSec": {
     "label": "유휴 브라우저 탭 닫기",
-    "description": "OMP의 헤드리스 브라우저 탭과 Tern PIP가 이 시간(초)보다 오래 유휴 상태면 닫습니다. 0이면 유휴 정리만 끕니다. 릴레이/CDP/별도 실행 브라우저와 다른 세션의 탭은 제외합니다.",
+    "description": "OMP의 헤드리스 브라우저 탭과 Tern PIP가 지정 시간(초)보다 오래 유휴 상태면 닫습니다. 0이면 유휴 정리만 끄고 세션 종료 시엔 닫습니다. 릴레이/CDP/별도 실행 브라우저와 다른 세션 탭은 제외합니다.",
     "options": {
       "0": {
-        "label": "닫지 않음"
+        "label": "유휴 정리 끔"
       },
       "900": {
         "label": "15분"
@@ -903,7 +903,7 @@
   },
   "disassembler.backend": {
     "label": "디스어셈블러",
-    "description": "`read` 분석 선택자와 eval의 dsm 백엔드입니다. 선택자 없이는 메타데이터만 표시합니다. 자동은 IDA Pro를 우선하며 없으면 첫 분석 때 Ghidra를 받습니다. Binary Ninja는 직접 선택해야 합니다.",
+    "description": "`read` 분석 선택자·eval dsm 백엔드입니다. 실행 파일은 선택자 없으면 메타데이터만 표시합니다. 자동은 IDA Pro(idalib) 우선, 없으면 Ghidra(미설치 시 첫 분석에 설치). Binary Ninja는 직접 선택합니다.",
     "options": {
       "auto": {
         "label": "자동",
@@ -919,7 +919,7 @@
       },
       "binja": {
         "label": "Binary Ninja",
-        "detail": "헤드리스 라이선스 필수, 미설치 시 끔"
+        "detail": "헤드리스 지원 라이선스·설치 필요"
       },
       "none": {
         "label": "없음",
