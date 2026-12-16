@@ -379,7 +379,7 @@ test("the English Deny button closes approval without executing the read", async
     await visible(".sf-row.sf-act", node => node.text === "Smoke alpha", "active local fixture model");
     await enterText(probePrompt);
     await ctl("key", "Enter");
-    const dialog = '[data-role="omp.editor.ask.approval"]';
+    const dialog = '[data-role="omp.approval"]';
     await click(await visible(`${dialog} button`, node => node.text?.includes("Deny") === true, "English Deny button"));
     await hidden(dialog, "approval after denial");
     // The tool result crosses both the Tern control socket and the local HTTP fixture.
