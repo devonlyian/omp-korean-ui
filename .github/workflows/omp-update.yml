@@ -1,9 +1,11 @@
 name: omp update
 
 on:
+  push:
+    branches: [main]
   schedule:
-    # Off the top of the hour, when GitHub delays and drops the most scheduled runs.
-    - cron: "17,47 * * * *"
+    # Stay off the hour. A push can start the same check even if GitHub drops scheduled runs.
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
     inputs:
       rehearse:
@@ -30,16 +32,18 @@ jobs:
     permissions:
       contents: read
       issues: write
+    outputs:
+      drive: ${{ steps.start.outputs.drive }}
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun scripts/omp-update.ts start ${{ inputs.rehearse && '--rehearse' || '' }}
+      - id: start
+        run: bun scripts/omp-update.ts start ${{ inputs.rehearse && '--rehearse' || '' }}
 
   drive:
     # After start, so a run that opens an issue waits for that Copilot session too.
     needs: start
-    if: ${{ !cancelled() }}
+    if: needs.start.outputs.drive == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

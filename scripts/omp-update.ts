@@ -80,10 +80,12 @@ async function ensureLabels(): Promise<void> {
   await gh("bot", ["label", "create", rehearsalLabel, "-R", repo, "--force", "--color", "c5def5", "--description", "omp update loop test; closes instead of merging"]);
 }
 
-async function start(rehearse: boolean): Promise<void> {
-  await ensureLabels();
+async function start(rehearse: boolean): Promise<boolean> {
   const open = JSON.parse(await gh("bot", ["issue", "list", "-R", repo, "--label", updateLabel, "--state", "open", "--json", "number"])) as { number: number }[];
-  if (open.length > 0) return console.log(`#${open[0]!.number} is still open.`);
+  if (open.length > 0) {
+    console.log(`#${open[0]!.number} is still open.`);
+    return true;
+  }
 
   const pkg = (await readJsonAt<PackageJson>(undefined, "package.json"))!;
   const current = pkg.devDependencies["@oh-my-pi/pi-coding-agent"]!;
@@ -92,7 +94,10 @@ async function start(rehearse: boolean): Promise<void> {
     const response = await fetch("https://registry.npmjs.org/@oh-my-pi/pi-coding-agent/latest");
     if (!response.ok) throw new Error(`npm registry answered ${response.status}`);
     target = (await response.json() as { version: string }).version;
-    if (Bun.semver.order(target, current) <= 0) return console.log(`omp ${current} is the latest release.`);
+    if (Bun.semver.order(target, current) <= 0) {
+      console.log(`omp ${current} is the latest release.`);
+      return false;
+    }
   }
 
   const title = `Support omp ${target}`;
@@ -100,11 +105,14 @@ async function start(rehearse: boolean): Promise<void> {
     const earlier = (JSON.parse(await gh("bot", [
       "issue", "list", "-R", repo, "--label", updateLabel, "--state", "all", "--search", `"${title}" in:title`, "--json", "number,title",
     ])) as { number: number; title: string }[]).find(issue => issue.title === title);
-    if (earlier) return console.log(`#${earlier.number} already covers omp ${target}.`);
+    if (earlier) {
+      console.log(`#${earlier.number} already covers omp ${target}.`);
+      return false;
+    }
   }
 
   const install = ompPackages.map(pkg => `${pkg}@${target}`);
-  if (!rehearse) await run(["bun", "add", "--dev", "--exact", ...install]);
+  await run(rehearse ? ["bun", "install", "--frozen-lockfile"] : ["bun", "add", "--dev", "--exact", ...install]);
   const report = await run(["bun", "scripts/omp-sync.ts", "report"]);
   // Issue bodies stop at 65,536 characters.
   const shown = report.length > 50_000 ? `${report.slice(0, 50_000)}\n\n…보고서가 잘렸습니다. \`bun scripts/omp-sync.ts report\`로 전체를 확인하세요.` : report;
@@ -127,6 +135,7 @@ async function start(rehearse: boolean): Promise<void> {
   ];
   const body = [...steps, "", "## omp-sync report", "", shown].join("\n");
 
+  await ensureLabels();
   const { repository } = await graphql<{
     repository: {
       id: string; label: { id: string } | null; rehearsal: { id: string } | null;
@@ -155,6 +164,7 @@ async function start(rehearse: boolean): Promise<void> {
     instructions: "Follow the omp updates procedure in .github/copilot-instructions.md and handle every item in the issue's report. Match the tone and length of the existing Korean copy and stay within the settings screen limits it names.",
   });
   console.log(`Assigned ${createIssue.issue.url} to Copilot.`);
+  return true;
 }
 
 async function findUpdate(): Promise<Update | undefined> {
@@ -365,7 +375,11 @@ const { values, positionals } = parseArgs({
 });
 if (!owner || !name) throw new Error("GITHUB_REPOSITORY must be owner/name");
 switch (positionals[0]) {
-  case "start": await start(values.rehearse === true); break;
+  case "start":
+    if (await start(values.rehearse === true) && process.env.GITHUB_OUTPUT) {
+      await appendFile(process.env.GITHUB_OUTPUT, "drive=true\n");
+    }
+    break;
   case "drive": await drive(Number(values.wait ?? 0) * 1000); break;
   case "record":
     if (!values.pr || !values.sha || !values.result) throw new Error("record needs --pr, --sha and --result");

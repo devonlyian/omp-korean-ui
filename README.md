@@ -41,7 +41,9 @@ bun test test/project-frame.test.ts test/settings.test.ts test/terminal.test.ts 
 
 ## omp 새 버전 자동 지원
 
-`omp update` 워크플로가 30분마다 npm에서 새 omp 버전을 확인합니다. 새 버전이 나오면 번역할 항목을 정리한 이슈를 만들어 Copilot에게 할당합니다. Copilot이 PR을 올리면 `check` 워크플로로 검증하고, 통과하면 기존 커밋 형식에 맞춘 메시지로 자동 머지합니다. 검증이 세 번 실패하거나 진행이 멈추면 `needs-human` 라벨을 붙이고 사람을 기다립니다.
+`omp update`는 `main`에 푸시할 때 npm에서 새 omp 버전을 확인하며, 10분 간격으로도 실행을 예약합니다. [GitHub Actions 예약 실행](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)은 지연되거나 누락될 수 있습니다. 바로 확인하려면 Actions → `omp update` → `Run workflow`에서 `rehearse`를 끈 채 실행하세요.
+
+새 버전이 나오면 번역할 항목을 정리한 이슈를 만들어 Copilot에게 할당합니다. Copilot이 PR을 올리면 `check` 워크플로로 검증하고, 통과하면 기존 커밋 형식에 맞춘 메시지로 자동 머지합니다. 검증이 세 번 실패하거나 진행이 멈추면 `needs-human` 라벨을 붙이고 사람을 기다립니다.
 
 이 워크플로를 쓰려면 저장소 Secret `COPILOT_PAT`이 필요합니다. 이 저장소에만 접근하는 fine-grained 토큰을 만들고 Metadata 읽기 권한과 Actions·Contents·Issues·Pull requests 읽기/쓰기 권한을 줍니다.
 
