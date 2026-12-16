@@ -21,6 +21,7 @@
   "Start a new session": "새 세션 시작",
   "Reset provider stream state without changing the local transcript": "로컬 대화 기록을 유지하며 공급자의 스트림 상태 초기화",
   "Clear the conversation context in place, keeping the session": "현재 세션을 유지하며 대화 컨텍스트 지우기",
+  "Apply held context changes now (tools, MCP, skills, settings); breaks the prompt cache once": "보류된 도구·MCP·스킬·설정 변경을 지금 반영 (프롬프트 캐시 1회 무효화)",
   "Delete the current session and start a new one": "현재 세션을 삭제하고 새 세션 시작",
   "Manually compact the session context": "세션 컨텍스트를 수동으로 압축",
   "Drop heavy content from context (tool results, large blocks)": "컨텍스트에서 용량이 큰 내용(도구 결과, 큰 블록) 제거",

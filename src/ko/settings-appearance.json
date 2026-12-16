@@ -32,6 +32,33 @@
     "label": "색각 보정 모드",
     "description": "diff에서 추가된 내용을 초록색 대신 파란색으로 표시합니다."
   },
+  "composer.bar": {
+    "label": "입력창 표시줄",
+    "description": "Tern 입력창 표시줄의 모델·추론 수준·전송 옆 항목입니다. 폴더·브랜치·PR은 앞, 비용은 뒤에 고정합니다. 나머지는 지정 순서대로 왼쪽부터 표시하며, 폭이 좁으면 뒤부터 숨깁니다.",
+    "options": {
+      "mode": { "label": "모드", "detail": "계획, 목표와 예산, 루프와 한도" },
+      "path": { "label": "폴더", "detail": "세션의 작업 폴더, 클릭하면 이동" },
+      "git": { "label": "브랜치", "detail": "브랜치와 변경 내역" },
+      "pr": { "label": "PR", "detail": "현재 브랜치의 PR" },
+      "cost": { "label": "비용", "detail": "세션에서 쓴 비용" },
+      "usage": { "label": "구독 사용량", "detail": "구독 한도" },
+      "tree": { "label": "세션 트리", "detail": "최신 턴이 아닐 때의 현재 위치" },
+      "cache": { "label": "프롬프트 캐시", "detail": "다음 메시지의 캐시 읽기 여부" },
+      "cache_hit": { "label": "캐시 적중률" },
+      "cache_read": { "label": "캐시 읽기" },
+      "cache_write": { "label": "캐시 쓰기" },
+      "token_total": { "label": "전체 토큰" },
+      "token_in": { "label": "입력 토큰" },
+      "token_out": { "label": "출력 토큰" },
+      "time_spent": { "label": "작업 시간", "detail": "에이전트가 작업한 시간" },
+      "time": { "label": "시계" },
+      "status": { "label": "확장 상태", "detail": "확장 기능의 상태 보고를 한 항목에" },
+      "collab": { "label": "협업", "detail": "세션을 공유하는 사람" },
+      "stream": { "label": "스트리밍", "detail": "스트리밍 세션의 시청자" },
+      "hostname": { "label": "호스트" },
+      "session": { "label": "세션 ID" }
+    }
+  },
   "composer.providerIcon": {
     "label": "공급자 아이콘",
     "description": "네이티브 입력창의 표시줄에서 모델 이름 앞에 공급자 아이콘을 표시합니다. /model에서 지정한 아이콘(models.yml의 `providerIcons`)을 우선 사용하며, 없으면 Tern의 공급자 로고를 사용합니다."
@@ -121,6 +148,16 @@
   "images.blockImages": {
     "label": "이미지 전송 차단",
     "description": "LLM 공급자에게 이미지가 전송되지 않도록 차단합니다."
+  },
+  "images.evictionStep": {
+    "label": "이미지 제외 비율",
+    "description": "이미지 수나 용량이 한도를 넘으면 한도의 지정 비율만큼 오래된 이미지부터 제외합니다. 비율이 클수록 캐시를 덜 자주 갱신합니다. 0%는 초과분만 제외하므로 이미지를 추가할 때마다 캐시가 무효화됩니다.",
+    "options": {
+      "0": { "label": "0%", "detail": "초과분만 제외, 새 이미지마다 캐시 무효" },
+      "10": { "label": "10%", "detail": "조금씩 제외" },
+      "25": { "label": "25%", "detail": "기본값" },
+      "50": { "label": "50%", "detail": "한 번에 많이 제외, 캐시 무효 최소" }
+    }
   },
   "tui.resizeScrollback": {
     "label": "크기 변경 시 스크롤백",

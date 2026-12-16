@@ -742,6 +742,10 @@
       }
     }
   },
+  "providers.geminiStreamToolArguments": {
+    "label": "Gemini 도구 인수 스트리밍",
+    "description": "Gemini 3+(Vertex AI, Google AI Ultra)의 도구 호출 인수를 생성되는 대로 스트리밍합니다. 긴 호출의 진행 상황이 보이는 대신 인수 형식 오류로 훨씬 더 자주 실패합니다."
+  },
   "providers.tinyModelDevice": {
     "label": "초소형 모델 실행 장치",
     "description": "제목·메모리용 로컬 초소형 모델의 ONNX 백엔드(기본 CPU 전용) 또는 `mlx`를 고릅니다. `mlx`는 Apple silicon에서 MLX 가중치를 받아 mlx-lm으로 실행합니다. PI_TINY_DEVICE 환경 변수가 우선합니다.",
@@ -1115,6 +1119,9 @@
       "arbor": {
         "label": "Arbor"
       },
+      "arrullo": {
+        "label": "Arrullo"
+      },
       "aube": {
         "label": "Aube"
       },
@@ -1129,6 +1136,15 @@
       },
       "ember": {
         "label": "Ember"
+      },
+      "faro": {
+        "label": "Faro"
+      },
+      "fathom": {
+        "label": "Arbor"
+      },
+      "glimmer": {
+        "label": "Sol"
       },
       "haetsal": {
         "label": "Haetsal"
@@ -1157,11 +1173,14 @@
       "neer": {
         "label": "Neer"
       },
+      "orbit": {
+        "label": "Spruce"
+      },
       "porto": {
         "label": "Porto"
       },
       "rindo": {
-        "label": "Rindo"
+        "label": "Rindō"
       },
       "rio": {
         "label": "Rio"
@@ -1184,6 +1203,9 @@
       "tinta": {
         "label": "Tinta"
       },
+      "tonada": {
+        "label": "Tonada"
+      },
       "vale": {
         "label": "Vale"
       },
@@ -1199,6 +1221,26 @@
   "live.apiKey": {
     "label": "실시간 음성 엔드포인트 API 키",
     "description": "실시간 음성 엔드포인트로만 전송할 Bearer 키를 지정합니다. 키 값 자체, 환경 변수 이름 또는 !command를 지정할 수 있습니다."
+  },
+  "live.inputDevice": {
+    "label": "실시간 음성 마이크",
+    "description": "이 컴퓨터의 실시간 음성 세션에 쓸 마이크를 장치 ID로 지정합니다. 비워 두면 시스템 기본값을 사용합니다."
+  },
+  "live.outputDevice": {
+    "label": "실시간 음성 스피커",
+    "description": "이 컴퓨터의 실시간 음성 세션에 쓸 스피커를 장치 ID로 지정합니다. 비워 두면 시스템 기본값을 사용합니다."
+  },
+  "live.autoGain": {
+    "label": "실시간 음성 자동 음량 조절",
+    "description": "실시간 음성 통화 중 이 컴퓨터의 마이크 입력 음량을 자동으로 조절합니다."
+  },
+  "live.echoCancellation": {
+    "label": "실시간 음성 에코 제거",
+    "description": "이 컴퓨터의 마이크 입력에서 스피커로 재생한 통화 음성을 제거해 헤드폰 없이도 스피커를 쓸 수 있게 합니다."
+  },
+  "live.noiseSuppression": {
+    "label": "실시간 음성 소음 억제",
+    "description": "실시간 음성 통화 중 이 컴퓨터의 마이크 입력에서 지속적인 배경 소음을 줄입니다."
   },
   "live.sleepPrevention": {
     "label": "실시간 음성 절전 방지",

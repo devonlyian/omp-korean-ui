@@ -1,5 +1,5 @@
 {
-  "omp": "19.6.1",
+  "omp": "19.7.0",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -834,6 +834,87 @@
       "label": "Completion Notification",
       "description": "Notify when the agent finishes a turn or a plan is ready for approval"
     },
+    "composer.bar": {
+      "label": "Composer Bar",
+      "description": "What the native composer bar (Tern's) shows beside the model, effort and Send. The folder, branch and pull request keep their place before the rest and the cost its place after them; the rest show left to right in this order, and when the bar is too narrow, the last ones go first",
+      "options": {
+        "mode": {
+          "label": "Mode",
+          "description": "Plan, a goal and its budget, a loop and its limit"
+        },
+        "path": {
+          "label": "Folder",
+          "description": "Where the session works; click to move it"
+        },
+        "git": {
+          "label": "Branch",
+          "description": "The branch and what changed"
+        },
+        "pr": {
+          "label": "Pull request",
+          "description": "The branch's pull request"
+        },
+        "cost": {
+          "label": "Cost",
+          "description": "What the session spent"
+        },
+        "usage": {
+          "label": "Plan usage",
+          "description": "Your subscription's limits"
+        },
+        "tree": {
+          "label": "Session tree",
+          "description": "Where you are when off the latest turn"
+        },
+        "cache": {
+          "label": "Prompt cache",
+          "description": "Whether the next message reads from cache"
+        },
+        "cache_hit": {
+          "label": "Cache hit rate"
+        },
+        "cache_read": {
+          "label": "Cache reads"
+        },
+        "cache_write": {
+          "label": "Cache writes"
+        },
+        "token_total": {
+          "label": "Tokens"
+        },
+        "token_in": {
+          "label": "Input tokens"
+        },
+        "token_out": {
+          "label": "Output tokens"
+        },
+        "time_spent": {
+          "label": "Time spent",
+          "description": "How long the agent worked"
+        },
+        "time": {
+          "label": "Clock"
+        },
+        "status": {
+          "label": "Extension status",
+          "description": "What extensions report, as one item"
+        },
+        "collab": {
+          "label": "Collab",
+          "description": "Who shares the session"
+        },
+        "stream": {
+          "label": "Stream",
+          "description": "Viewers of a streamed session"
+        },
+        "hostname": {
+          "label": "Host"
+        },
+        "session": {
+          "label": "Session ID"
+        }
+      }
+    },
     "composer.predictionAlternatives": {
       "label": "Prediction Alternatives",
       "description": "Ask for up to four distinct predictions instead of one, most likely first. The ghost text shows the first one your draft matches; after inserting one, press ⇥ again to pick another. The same single request returns a few more output tokens"
@@ -876,6 +957,10 @@
       "label": "Generation Rate",
       "description": "Show a live generation tok/s readout: on the working row next to the session title, or in the native composer bar right after the thinking level, where the last reading stays between turns. Estimated from streamed deltas and corrected by the provider's billed output count as each message completes."
     },
+    "computer.agentCursor": {
+      "label": "Computer Agent Cursor",
+      "description": "Show a separate animated cursor where the agent points, clicks and drags (never moves your pointer; hidden from screenshots). Applies to the next desktop session"
+    },
     "computer.display": {
       "label": "Computer Display",
       "description": "Active window's display (active), all displays (all), or a native display id"
@@ -913,6 +998,10 @@
           "description": "Never take over: a call whose background route is unavailable fails, and the agent's own takeover, raise, activating open, desktop input and macOS menus (context menus, popup and menu buttons; they take your keyboard while open) are refused too"
         }
       }
+    },
+    "context.applyToolChangesImmediately": {
+      "label": "Apply Tool Changes Immediately",
+      "description": "Enabling, disabling or connecting tools and MCP servers reaches the model at once. Each change rewrites the cached prompt prefix, so the next request pays full input price (a prompt cache break). Off holds changes while the cache is warm and tells the model what changed; they apply at the next refresh, compaction, or /refresh. Models whose prompt cache does not expire apply changes immediately either way."
     },
     "contextFiles.extra": {
       "label": "Extra Context Files",
@@ -1596,6 +1685,28 @@
       "label": "Describe Images for Text Models",
       "description": "When an image is attached to a model without vision support, save it under local:// and inject a description from a vision-capable model instead of dropping it"
     },
+    "images.evictionStep": {
+      "label": "Image Eviction Step",
+      "description": "When a conversation holds more images (or image bytes) than the provider accepts, drop the oldest ones in steps of this percent of the limit. Larger steps drop more at once but rewrite the cached prompt less often; 0 drops exactly what is over, which breaks the prompt cache on every new image past the limit.",
+      "options": {
+        "0": {
+          "label": "0%",
+          "description": "Drop exactly what is over; a cache break per new image"
+        },
+        "10": {
+          "label": "10%",
+          "description": "Small steps"
+        },
+        "25": {
+          "label": "25%",
+          "description": "Default"
+        },
+        "50": {
+          "label": "50%",
+          "description": "Large steps; fewest cache breaks"
+        }
+      }
+    },
     "images.noAutoResize": {
       "label": "Keep Original Image Size",
       "description": "Stop resizing large images to 1568px max for model compatibility: attached and @file images keep their original size, which a provider may reject. Images from extension before_agent_start payloads and custom messages stay capped either way. Images that extension context hooks add are not resized, except WebP a model cannot decode, which is re-encoded at full size when on."
@@ -1982,9 +2093,29 @@
       "label": "Live Endpoint API Key",
       "description": "Bearer key sent only to the live endpoint: a literal, an environment variable name, or !command"
     },
+    "live.autoGain": {
+      "label": "Live Auto Gain",
+      "description": "Level this machine's microphone volume automatically during live calls"
+    },
+    "live.echoCancellation": {
+      "label": "Live Echo Cancellation",
+      "description": "Remove the call's own voice from this machine's microphone, so speakers work without headphones"
+    },
     "live.endpoint": {
       "label": "Live Endpoint",
       "description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex; empty uses Codex"
+    },
+    "live.inputDevice": {
+      "label": "Live Microphone",
+      "description": "Microphone of live voice sessions on this machine, by device id; empty uses the system default"
+    },
+    "live.noiseSuppression": {
+      "label": "Live Noise Suppression",
+      "description": "Suppress steady background noise in this machine's microphone during live calls"
+    },
+    "live.outputDevice": {
+      "label": "Live Speaker",
+      "description": "Speaker of live voice sessions on this machine, by device id; empty uses the system default"
     },
     "live.sleepPrevention": {
       "label": "Live Sleep Prevention",
@@ -2006,85 +2137,85 @@
     },
     "live.voice": {
       "label": "Live Voice",
-      "description": "Voice of realtime voice sessions; a custom live endpoint may take other names (set in config)",
+      "description": "Voice of realtime voice sessions, by id or name; empty uses the voice selected in your ChatGPT account. A custom live endpoint may take other names (set in config)",
       "options": {
-        "arbor": {
+        "fathom": {
           "label": "Arbor"
-        },
-        "aube": {
-          "label": "Aube"
-        },
-        "breeze": {
-          "label": "Breeze"
-        },
-        "bubbie": {
-          "label": "Bubbie"
-        },
-        "cove": {
-          "label": "Cove"
-        },
-        "ember": {
-          "label": "Ember"
-        },
-        "haetsal": {
-          "label": "Haetsal"
-        },
-        "hanul": {
-          "label": "Hanul"
-        },
-        "himari": {
-          "label": "Himari"
-        },
-        "juniper": {
-          "label": "Juniper"
-        },
-        "leher": {
-          "label": "Leher"
-        },
-        "maple": {
-          "label": "Maple"
-        },
-        "marin": {
-          "label": "Marin"
-        },
-        "miko": {
-          "label": "Miko"
-        },
-        "neer": {
-          "label": "Neer"
-        },
-        "porto": {
-          "label": "Porto"
-        },
-        "rindo": {
-          "label": "Rindo"
-        },
-        "rio": {
-          "label": "Rio"
-        },
-        "rivage": {
-          "label": "Rivage"
-        },
-        "selva": {
-          "label": "Selva"
-        },
-        "sol": {
-          "label": "Sol"
-        },
-        "sonna": {
-          "label": "Sonna"
-        },
-        "spruce": {
-          "label": "Spruce"
-        },
-        "tinta": {
-          "label": "Tinta"
         },
         "vale": {
           "label": "Vale"
         },
+        "juniper": {
+          "label": "Juniper"
+        },
+        "bubbie": {
+          "label": "Bubbie"
+        },
+        "breeze": {
+          "label": "Breeze"
+        },
+        "orbit": {
+          "label": "Spruce"
+        },
+        "maple": {
+          "label": "Maple"
+        },
+        "ember": {
+          "label": "Ember"
+        },
+        "cove": {
+          "label": "Cove"
+        },
+        "glimmer": {
+          "label": "Sol"
+        },
+        "aube": {
+          "label": "Aube"
+        },
+        "rivage": {
+          "label": "Rivage"
+        },
+        "miko": {
+          "label": "Miko"
+        },
+        "sonna": {
+          "label": "Sonna"
+        },
+        "leher": {
+          "label": "Leher"
+        },
+        "neer": {
+          "label": "Neer"
+        },
+        "himari": {
+          "label": "Himari"
+        },
+        "rindo": {
+          "label": "Rindō"
+        },
+        "hanul": {
+          "label": "Hanul"
+        },
+        "haetsal": {
+          "label": "Haetsal"
+        },
         "viola": {
           "label": "Viola"
+        },
+        "rio": {
+          "label": "Rio"
+        },
+        "tonada": {
+          "label": "Tonada"
+        },
+        "faro": {
+          "label": "Faro"
+        },
+        "tinta": {
+          "label": "Tinta"
+        },
+        "arrullo": {
+          "label": "Arrullo"
         }
       }
     },
@@ -2646,24 +2777,6 @@
       "label": "Prose Only Thinking",
       "description": "Omit code blocks from thinking summaries and replace them with an ellipsis"
     },
-    "provider.appendOnlyContext": {
-      "label": "Append-Only Context",
-      "description": "Cache system prompt + tool specs and keep an append-only message log so provider prefix caches (DeepSeek, Xiaomi/SGLang, Anthropic) hit at maximum rate. Auto enables for known prefix-cache providers.",
-      "options": {
-        "auto": {
-          "label": "Auto",
-          "description": "Enable for known prefix-cache providers (recommended)"
-        },
-        "on": {
-          "label": "On",
-          "description": "Always enable append-only context"
-        },
-        "off": {
-          "label": "Off",
-          "description": "Disable append-only context"
-        }
-      }
-    },
     "providers.anthropic.cacheKeepalive": {
       "label": "Anthropic Cache Keepalive",
       "description": "Keep a Claude subscription session's 1-hour prompt cache warm while you are active, renewing it every 30 seconds (Anthropic `cache-keepalive-2026-09-03` beta, when your account offers it). While renewed, the cache expires about 5 minutes after the last renewal instead of 1 hour after the last request."
@@ -2829,6 +2942,10 @@
           "description": "Priority serving path: higher reliability, premium per-token pricing"
         }
       }
+    },
+    "providers.geminiStreamToolArguments": {
+      "label": "Gemini Streamed Tool Arguments",
+      "description": "Stream Gemini 3+ tool-call arguments as they are generated (Vertex AI, Google AI Ultra). Long calls show progress instead of a silent stream, but fail as malformed far more often"
     },
     "providers.kimiApiFormat": {
       "label": "Kimi API Format",
@@ -5753,6 +5870,7 @@
     "/compact shake": "Progressively compact and elide heavy tool results, arguments, and blocks in place (no LLM call)",
     "/compact smolscan": "Use @smol to extract and mark key turns verbatim tailored to a followup query",
     "/compact soft": "Summarize locally with the active model (skip server compaction)",
+    "/refresh": "Apply held context changes now (tools, MCP, skills, settings); breaks the prompt cache once",
     "/shake": "Drop heavy content from context (tool results, large blocks)",
     "/shake elide": "Strip tool results + large blocks (default)",
     "/shake images": "Strip image blocks",
