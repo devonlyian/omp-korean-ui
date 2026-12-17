@@ -9,7 +9,7 @@
   },
   "context.applyToolChangesImmediately": {
     "label": "도구 변경 즉시 적용",
-    "description": "도구·MCP 변경을 즉시 반영하면 다음 요청에 입력 요금이 전액 부과됩니다. 끄면 캐시 유지 중에는 모델에 알리고 갱신·압축·/refresh 때 적용합니다. 캐시가 만료되지 않는 모델은 항상 즉시 적용합니다."
+    "description": "켜면 도구·MCP 변경을 바로 반영해 다음 요청 입력이 캐시 없이 전액 과금됩니다. 끄면 캐시 유효 중엔 변경만 알리고 갱신·압축·/refresh 때 적용합니다. 캐시가 만료되지 않는 모델은 늘 즉시 적용합니다."
   },
   "contextPromotion.enabled": {
     "label": "컨텍스트 자동 승격",
