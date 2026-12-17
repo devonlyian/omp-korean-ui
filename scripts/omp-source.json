@@ -1,5 +1,5 @@
 {
-  "omp": "19.7.0",
+  "omp": "19.7.1",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -1001,7 +1001,7 @@
     },
     "context.applyToolChangesImmediately": {
       "label": "Apply Tool Changes Immediately",
-      "description": "Enabling, disabling or connecting tools and MCP servers reaches the model at once. Each change rewrites the cached prompt prefix, so the next request pays full input price (a prompt cache break). Off holds changes while the cache is warm and tells the model what changed; they apply at the next refresh, compaction, or /refresh. Models whose prompt cache does not expire apply changes immediately either way."
+      "description": "Enabling, disabling or connecting tools and MCP servers reaches the model at once. Each change rewrites the cached prompt prefix, so the next request pays full input price (a prompt cache break). Off holds changes while the cache is warm and tells the model what changed; they apply at the next refresh, compaction, or /reload. Models whose prompt cache does not expire apply changes immediately either way."
     },
     "contextFiles.extra": {
       "label": "Extra Context Files",
@@ -3671,7 +3671,7 @@
     },
     "speech.cloud": {
       "label": "Cloud Speech Vocalization",
-      "description": "Vocalize through the configured cloud speech models (openai-speech/xai-tts) in modelRoles.speech and its fallbacks, sending each spoken segment to that endpoint. Off keeps vocalization on local Phonon"
+      "description": "Vocalize through the configured cloud speech models (openai-speech/xai-tts/xiaomi-tts) in modelRoles.speech and its fallbacks, sending each spoken segment to that endpoint. Off keeps vocalization on local Phonon"
     },
     "speech.enabled": {
       "label": "Speech Vocalization",
@@ -5816,6 +5816,7 @@
     "/usage": "Show provider usage and limits",
     "/usage show": "Show provider usage and limits",
     "/usage reset": "Spend a saved provider rate-limit reset",
+    "/wrapped": "Replay your year in omp, Wrapped-style",
     "/stats": "Launch the local stats dashboard",
     "/perf": "Show the CPU sampling report: top CPU eaters and worst stalls",
     "/changelog": "Show changelog entries",
@@ -5870,7 +5871,9 @@
     "/compact shake": "Progressively compact and elide heavy tool results, arguments, and blocks in place (no LLM call)",
     "/compact smolscan": "Use @smol to extract and mark key turns verbatim tailored to a followup query",
     "/compact soft": "Summarize locally with the active model (skip server compaction)",
-    "/refresh": "Apply held context changes now (tools, MCP, skills, settings); breaks the prompt cache once",
+    "/reload": "Reload everything that reaches the context (prompt files, rules, skills, agents, commands, MCP) and apply it now; breaks the prompt cache once",
+    "/reload tree": "Also reload every live subagent below this session",
+    "/reload keep": "Reload without breaking the prompt cache; changes apply at the next prompt refresh",
     "/shake": "Drop heavy content from context (tool results, large blocks)",
     "/shake elide": "Strip tool results + large blocks (default)",
     "/shake images": "Strip image blocks",
@@ -5939,7 +5942,6 @@
     "/plugins list": "List all installed plugins (npm + marketplace)",
     "/plugins enable": "Enable an installed plugin",
     "/plugins disable": "Disable an installed plugin",
-    "/reload-plugins": "Reload plugin skills, commands, agents, and MCP (restart for extension hooks/tools)",
     "/skills": "Search, install, and update registry skills; review learned skills",
     "/skills search": "Search the skill registry",
     "/skills install": "Install registry skills",
