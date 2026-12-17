@@ -328,5 +328,9 @@
   "Leave autoresearch mode": "autoresearch 모드 종료",
   "Reset worktree to baseline and close the active session": "작업 트리를 기준선으로 되돌리고 활성 연구 세션 종료",
   "Toggle precise mode (auto-continues when Jev detects cut corners)": "precise 모드 전환 (Jev가 대충 넘어간 부분을 감지하면 자동으로 계속)",
-  "Sustained reasoning for long-running tasks": "장시간 작업을 위한 지속 추론"
+  "Sustained reasoning for long-running tasks": "장시간 작업을 위한 지속 추론",
+  "Replay your year in omp, Wrapped-style": "Wrapped 스타일로 omp에서 보낸 한 해 돌아보기",
+  "Reload everything that reaches the context (prompt files, rules, skills, agents, commands, MCP) and apply it now; breaks the prompt cache once": "컨텍스트에 반영되는 항목(프롬프트 파일, 규칙, 스킬, 에이전트, 명령, MCP)을 다시 불러와 즉시 적용합니다. 프롬프트 캐시를 한 번 깨뜨립니다.",
+  "Also reload every live subagent below this session": "현재 세션 아래의 실행 중인 모든 서브에이전트도 다시 불러옵니다",
+  "Reload without breaking the prompt cache; changes apply at the next prompt refresh": "프롬프트 캐시를 깨뜨리지 않고 다시 불러옵니다. 변경 사항은 다음 프롬프트 갱신 때 적용됩니다."
 }
