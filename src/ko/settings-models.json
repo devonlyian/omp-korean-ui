@@ -1,7 +1,13 @@
 {
   "auth.unpausedProviders": {
     "label": "공급자 일시 중지 해제",
-    "description": "일시 중지된 공급자를 다시 활성화해 로그인, 토큰 갱신, 저장된 자격 증명을 다시 사용할 수 있게 합니다. 각 중지 항목에는 해제 시 감수할 계정 위험이 표시됩니다. 프로젝트 설정에서는 지정할 수 없습니다."
+    "description": "일시 중지된 공급자를 다시 활성화해 로그인, 토큰 갱신, 저장된 자격 증명을 다시 사용할 수 있게 합니다. 각 중지 항목에는 해제 시 감수할 계정 위험이 표시됩니다. 프로젝트 설정에서는 지정할 수 없습니다.",
+    "options": {
+      "yolo-auto": {
+        "label": "욜로 자동",
+        "detail": "Yolo-Auto 종료일: 2026-12-18"
+      }
+    }
   },
   "relocateForeignReasoning": {
     "label": "Claude에 다른 모델의 추론 전달",
@@ -76,6 +82,10 @@
   "providers.maxInFlightRequests": {
     "label": "최대 동시 요청 수",
     "description": "공급자 ID(예: \"openai\" 또는 \"anthropic\")별 최대 동시 LLM 요청 수를 지정합니다. 같은 설정 루트 디렉터리를 쓰는 로컬 OMP 프로세스는 한도를 공유합니다. 지정하지 않은 공급자에는 한도가 없습니다."
+  },
+  "providers.stencilDeltaTunnel": {
+    "label": "Stencil 변경분 터널",
+    "description": "세션마다 WebSocket 하나로 omp pass 요청을 보내고, 이전 요청 뒤 변경분만 전송합니다. 서버가 거부하면 HTTP를 씁니다."
   },
   "images.describeForTextModels": {
     "label": "텍스트 모델에 이미지 설명 제공",
