@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.0",
+  "omp": "19.8.2",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -1347,7 +1347,7 @@
     },
     "edit.recoverInlineEdits": {
       "label": "Recover Inline Edit Payloads",
-      "description": "Execute edit payloads the model emits as plain text by converting them into edit tool calls"
+      "description": "For models that write tool calls as text, run edit payloads the model writes as plain text by converting them into edit tool calls. Follows Run Tool Calls Written As Text, and shares its warning"
     },
     "edit.streamingAbort": {
       "label": "Abort on Failed Preview",
@@ -2108,7 +2108,7 @@
     },
     "live.endpoint": {
       "label": "Live Endpoint",
-      "description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex; empty uses Codex"
+      "description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex or Stencil Cloud; empty uses live.provider"
     },
     "live.inputDevice": {
       "label": "Live Microphone",
@@ -2121,6 +2121,24 @@
     "live.outputDevice": {
       "label": "Live Speaker",
       "description": "Speaker of live voice sessions on this machine, by device id; empty uses the system default"
+    },
+    "live.provider": {
+      "label": "Live Provider",
+      "description": "Service that runs live voice calls; live.endpoint overrides it",
+      "options": {
+        "auto": {
+          "label": "Auto",
+          "description": "Codex with an OpenAI Codex login, else Stencil Cloud with a Stencil account"
+        },
+        "codex": {
+          "label": "Codex",
+          "description": "GPT-Live through your OpenAI Codex (ChatGPT) login"
+        },
+        "stencil": {
+          "label": "Stencil Cloud",
+          "description": "GPT-Live through Stencil Cloud, billed to your omp pass"
+        }
+      }
     },
     "live.sleepPrevention": {
       "label": "Live Sleep Prevention",
@@ -2142,7 +2160,7 @@
     },
     "live.voice": {
       "label": "Live Voice",
-      "description": "Voice of realtime voice sessions, by id or name; empty uses the voice selected in your ChatGPT account. A custom live endpoint may take other names (set in config)",
+      "description": "Voice of realtime voice sessions, by id or name; empty uses the voice selected in your ChatGPT account (Stencil Cloud: marin). Stencil Cloud and a custom live endpoint take other names (set in config)",
       "options": {
         "fathom": {
           "label": "Arbor"
@@ -2377,11 +2395,15 @@
     },
     "mcp.evalNamespaces": {
       "label": "MCP Eval Namespaces",
-      "description": "Expose each MCP server as an eval global (github.create_issue(...)) instead of top-level tools or tool commands"
+      "description": "Expose each MCP server as an eval global (github.create_issue(...)) instead of top-level tools or tool commands; servers over the namespace threshold get a namespace regardless"
     },
     "mcp.idleStopMinutes": {
       "label": "MCP Idle Stop",
       "description": "Stop a shared MCP server after this many minutes without use; it restarts on the next request"
+    },
+    "mcp.namespaceThreshold": {
+      "label": "MCP Namespace Threshold",
+      "description": "Present an MCP server with more than this many tools as one namespace — an eval global and an mcp-<server> bash command — grouping its tools by shared name prefixes (auth_*, cloud_*); 0 disables"
     },
     "mcp.notificationDebounceMs": {
       "label": "MCP Notification Debounce",
@@ -3977,6 +3999,10 @@
       "label": "Steering Mode",
       "description": "How to process queued messages while agent is working"
     },
+    "steeringTarget": {
+      "label": "Steering Target",
+      "description": "What Enter does while the agent works: steer sends the message to the agent; aside answers it right away in the agent's voice, from one side conversation per run, and steers the agent only with requests it must act on"
+    },
     "stream.redactPatterns": {
       "label": "Extra Redaction Patterns",
       "description": "Additional regular expressions redacted from every streamed row, on top of env/secrets.yml values and built-in credential shapes"
@@ -5114,6 +5140,10 @@
       "label": "Restricted Folders",
       "description": "Folders where every read, write, edit, search, or command needs an explicit approval, whatever the approval mode or a remembered grant. The folder and everything under it is restricted; commands are matched by the directory they run in. A JSON list of paths, e.g. [\"~/secrets\"]."
     },
+    "tools.textToolCalls": {
+      "label": "Run Tool Calls Written As Text",
+      "description": "Recover tool calls a model writes as text instead of calling the tool: DeepSeek, Kimi K2 and Qwen-on-Ollama calls, tool calling for models without tool support (see Tool Calling Mode), and edit payloads written in a reply. Warning: this recovery is not sound. A call the model repeats from a file, a web page or an image cannot always be told from one it meant, and may run. Turn it off to have such calls reported as failed instead; only the models above are affected"
+    },
     "topK": {
       "label": "Top K",
       "description": "Sample from top-K tokens (-1 = provider default)",
@@ -5971,7 +6001,7 @@
     "/skills learned": "Review learned (auto-learn) skills and their provenance",
     "/skills forget": "Delete a learned skill",
     "/force": "Force next turn to use a specific tool",
-    "/live": "Start Codex-backed realtime voice mode",
+    "/live": "Start realtime voice mode (Codex or Stencil Cloud)",
     "/record": "Start or stop recording this screen to a replayable file (omp play)",
     "/pause": "Freeze all agents (main, subagents, advisor) until resumed",
     "/forget-approvals": "Forget every file and folder approval Ask and remember has recorded",
