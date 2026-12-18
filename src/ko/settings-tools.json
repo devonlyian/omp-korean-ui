@@ -1014,6 +1014,10 @@
     "label": "MCP Eval 네임스페이스",
     "description": "각 MCP 서버를 최상위 도구나 도구 명령 대신 eval의 전역 객체로 제공합니다(예: github.create_issue(...))."
   },
+  "mcp.namespaceThreshold": {
+    "label": "MCP 네임스페이스 기준",
+    "description": "도구 수가 기준을 넘는 MCP 서버를 eval 전역과 `mcp-<server>` 명령 하나로 표시합니다. 이름 접두사(auth_*, cloud_*)로 도구를 묶습니다. 0이면 끕니다."
+  },
   "mcp.builtinTransforms": {
     "label": "MCP 서버를 omp 도구로 대체",
     "description": "omp 자체 도구로 대체할 수 있다고 확인된 MCP 서버는 건너뜁니다. 예를 들어 eval에서 JavaScript를 실행할 수 있으면 Codex의 node_repl을 건너뜁니다."

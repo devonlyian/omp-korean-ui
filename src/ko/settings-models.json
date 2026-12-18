@@ -1122,6 +1122,24 @@
       }
     }
   },
+  "live.provider": {
+    "label": "실시간 음성 제공자",
+    "description": "실시간 음성 서비스입니다. ‘엔드포인트’가 우선합니다.",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "detail": "Codex 로그인 사용, 없으면 Stencil Cloud"
+      },
+      "codex": {
+        "label": "Codex",
+        "detail": "OpenAI Codex 로그인으로 GPT-Live"
+      },
+      "stencil": {
+        "label": "Stencil Cloud",
+        "detail": "Stencil Cloud GPT-Live, omp 이용권 과금"
+      }
+    }
+  },
   "live.voice": {
     "label": "실시간 음성",
     "description": "실시간 음성 세션에서 사용할 음성을 선택합니다. 사용자 지정 엔드포인트가 다른 음성 이름을 지원하면 설정 파일에서 지정할 수 있습니다.",
@@ -1226,7 +1244,7 @@
   },
   "live.endpoint": {
     "label": "실시간 음성 엔드포인트",
-    "description": "실시간 음성에 Codex 대신 쓸 OpenAI Realtime WebRTC 호환 서버의 기본 URL을 지정합니다(예: http://127.0.0.1:8080/v1). 비워 두면 Codex를 사용합니다."
+    "description": "실시간 음성에 쓸 OpenAI Realtime WebRTC 서버 URL입니다(예: http://127.0.0.1:8080/v1). 설정하면 Codex·Stencil Cloud보다 우선하며, 비우면 제공자를 따릅니다."
   },
   "live.apiKey": {
     "label": "실시간 음성 엔드포인트 API 키",

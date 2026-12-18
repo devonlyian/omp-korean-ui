@@ -12,7 +12,7 @@
   "Open the last link from the conversation in your browser (or pick one with /copy)": "대화의 마지막 링크를 브라우저에서 열기. /copy로 링크 선택 가능",
   "Commit only the changes this agent and its subagents made": "이 에이전트와 서브에이전트가 만든 변경 사항만 커밋",
   "Force next turn to use a specific tool": "다음 턴에 지정한 도구를 반드시 사용하도록 설정",
-  "Start Codex-backed realtime voice mode": "Codex 실시간 음성 모드 시작",
+  "Start realtime voice mode (Codex or Stencil Cloud)": "실시간 음성 모드 시작 (Codex 또는 Stencil Cloud)",
   "Start or stop recording this screen to a replayable file (omp play)": "현재 화면을 파일에 녹화하기 시작하거나 중지 (omp play로 재생 가능)",
   "Freeze all agents (main, subagents, advisor) until resumed": "재개할 때까지 메인 에이전트, 서브에이전트, 자문 모델을 일시 정지",
   "Forget every file and folder approval Ask and remember has recorded": "‘확인 후 기억’으로 저장한 파일·폴더 승인 기록 모두 지우기",
