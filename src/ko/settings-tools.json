@@ -1033,5 +1033,13 @@
   "spotlight.experiment.enabled": {
     "label": "Spotlight 실험",
     "description": "Stencil Spotlight로 도구 출력을 정리하고 find 결과에 순위를 매깁니다. 가공한 결과를 각각 세션에 기록합니다."
+  },
+  "spotlight.model": {
+    "label": "Spotlight 모델",
+    "description": "Spotlight 순위 모델입니다. 사용자 지정 엔드포인트는 spotlight.model에 모델 ID를 지정하세요.",
+    "options": {
+      "whiskers-latest": { "label": "whiskers-latest" },
+      "whiskers-1.0.0": { "label": "whiskers-1.0.0" }
+    }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "omp": "19.7.1",
+  "omp": "19.8.0",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -186,7 +186,12 @@
     "auth.unpausedProviders": {
       "label": "Unpaused Providers",
       "description": "Turn providers we paused back on: login, token refresh and stored credentials work again. Each pause names the account risk you accept. Project settings cannot set this",
-      "options": {}
+      "options": {
+        "yolo-auto": {
+          "label": "Yolo-Auto",
+          "description": "Yolo-Auto shut down on 2026-12-18."
+        }
+      }
     },
     "autocompleteMaxVisible": {
       "label": "Autocomplete Items",
@@ -3037,6 +3042,10 @@
         }
       }
     },
+    "providers.stencilDeltaTunnel": {
+      "label": "Stencil Delta Tunnel",
+      "description": "Send omp pass requests over one WebSocket per session, uploading only what changed since the previous request; falls back to HTTP when the server refuses it"
+    },
     "providers.streamFirstEventTimeoutSeconds": {
       "label": "Stream First Event Timeout",
       "description": "Seconds to wait for the first model stream event; -1 uses provider/env defaults, 0 disables the watchdog",
@@ -3803,6 +3812,18 @@
     "spotlight.experiment.enabled": {
       "label": "Spotlight Experiment",
       "description": "Shape tool output and rank find results with Stencil Spotlight, and log each shaped result to the session"
+    },
+    "spotlight.model": {
+      "label": "Spotlight Model",
+      "description": "Ranker used by Spotlight. For a custom endpoint, set its model ID in spotlight.model.",
+      "options": {
+        "whiskers-latest": {
+          "label": "whiskers-latest"
+        },
+        "whiskers-1.0.0": {
+          "label": "whiskers-1.0.0"
+        }
+      }
     },
     "ssh.multiplexing": {
       "label": "SSH Multiplexing",
