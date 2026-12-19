@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.2",
+  "omp": "19.8.4",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -583,7 +583,7 @@
     },
     "compaction.idleMethodOrder": {
       "label": "Idle Compaction Method Order",
-      "description": "Preferred fallback order for idle compaction; prefix-free methods (spotlight, shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer",
+      "description": "Preferred fallback order for idle compaction; prefix-free methods (such as shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer",
       "options": {
         "remote": {
           "label": "Server compaction",
@@ -2651,9 +2651,30 @@
       "label": "ovnfs Binary",
       "description": "ovnfs executable; unset looks for `ovnfs` on PATH. When it is found, ovnfs checkouts (copy-on-write views of a folder, ready in about a second at any size) serve every separate copy: the system prompt tells agents to open checkouts instead of git worktrees or copies, and with `isolation.backend` on auto, isolated subagents (when allowed) run in checkouts instead of native clones and `/wt` moves the session into a checkout instead of a linked worktree"
     },
+    "paste.autoFileThreshold": {
+      "label": "Auto-file Large Pastes",
+      "description": "Pastes over this many lines skip the large-paste menu and save straight to a local:// file. 0 disables auto-saving.",
+      "options": {
+        "0": {
+          "label": "Never"
+        },
+        "500": {
+          "label": "500 lines"
+        },
+        "1000": {
+          "label": "1000 lines"
+        },
+        "2000": {
+          "label": "2000 lines"
+        },
+        "5000": {
+          "label": "5000 lines"
+        }
+      }
+    },
     "paste.largeMenuThreshold": {
       "label": "Large Paste Menu",
-      "description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip).",
+      "description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip); pastes over paste.autoFileThreshold lines skip the menu and save to a local:// file.",
       "options": {
         "0": {
           "label": "Off"
@@ -2854,7 +2875,7 @@
     },
     "providers.cacheWarming": {
       "label": "Cache Warming",
-      "description": "Refresh the last request's prompt-cache entry shortly before it expires (Anthropic max_tokens 0 pre-warm, else a one-token replay)",
+      "description": "Refresh the last request's prompt-cache entry shortly before it expires (Anthropic max_tokens 0 pre-warm, else a capped replay)",
       "options": {
         "off": {
           "label": "Off",
@@ -2929,6 +2950,10 @@
           "description": "Compact at the first decision once the prompt reaches the bridge-compaction threshold"
         }
       }
+    },
+    "providers.deltaTunnel": {
+      "label": "Delta Tunnel",
+      "description": "Send omp pass and auth-gateway requests over one WebSocket per session, uploading only what changed since the previous request; falls back to HTTP when the server refuses it"
     },
     "providers.fetch": {
       "label": "Fetch Provider",
@@ -3063,10 +3088,6 @@
           "description": "Cherry-picked high-quality providers (only defined for select models)"
         }
       }
-    },
-    "providers.stencilDeltaTunnel": {
-      "label": "Stencil Delta Tunnel",
-      "description": "Send omp pass requests over one WebSocket per session, uploading only what changed since the previous request; falls back to HTTP when the server refuses it"
     },
     "providers.streamFirstEventTimeoutSeconds": {
       "label": "Stream First Event Timeout",
@@ -3833,7 +3854,7 @@
     },
     "spotlight.experiment.enabled": {
       "label": "Spotlight Experiment",
-      "description": "Shape tool output and rank find results with Stencil Spotlight, and log each shaped result to the session"
+      "description": "Shape tool output, rank find results, and compact context with Stencil Spotlight, logging each shaped result to the session. Off, nothing calls Spotlight"
     },
     "spotlight.model": {
       "label": "Spotlight Model",
@@ -5867,7 +5888,6 @@
     "/usage": "Show provider usage and limits",
     "/usage show": "Show provider usage and limits",
     "/usage reset": "Spend a saved provider rate-limit reset",
-    "/wrapped": "Replay your year in omp, Wrapped-style",
     "/stats": "Launch the local stats dashboard",
     "/perf": "Show the CPU sampling report: top CPU eaters and worst stalls",
     "/changelog": "Show changelog entries",

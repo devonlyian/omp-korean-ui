@@ -974,7 +974,7 @@
   },
   "providers.cacheWarming": {
     "label": "캐시 미리 갱신",
-    "description": "마지막 요청의 프롬프트 캐시를 만료 직전에 갱신합니다. Anthropic은 max_tokens 0으로, 그 외는 출력 최대 1토큰으로 같은 요청을 다시 보냅니다.",
+    "description": "마지막 요청의 프롬프트 캐시를 만료 직전에 갱신합니다. Anthropic은 max_tokens 0으로 미리 채우고, 그 외는 출력 상한을 둬 요청을 재전송합니다.",
     "options": {
       "off": {
         "label": "끔",
@@ -989,6 +989,10 @@
         "detail": "유휴 중 절감 기준 충족 시 5분 캐시 갱신"
       }
     }
+  },
+  "providers.deltaTunnel": {
+    "label": "Delta Tunnel",
+    "description": "omp pass와 auth-gateway 요청을 세션별 WebSocket 하나로 보내고, 이전 요청 이후 변경분만 전송합니다. 서버가 거부하면 HTTP를 사용합니다."
   },
   "providers.cacheWarmingStrategy": {
     "label": "캐시 갱신 전략",

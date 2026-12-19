@@ -132,7 +132,7 @@
   },
   "compaction.idleMethodOrder": {
     "label": "유휴 압축 방식 순서",
-    "description": "유휴 압축 방식의 우선순위입니다. 캐시 접두사가 필요 없는 방식(spotlight, shake, smolscan, snapcompact)은 캐시 없이 재개할 때, 나머지(remote, handoff, soft)는 유휴 타이머에 따라 실행합니다.",
+    "description": "유휴 압축 방식의 우선순위입니다. 캐시 접두사가 필요 없는 방식(예: shake, smolscan, snapcompact)은 캐시 없이 재개할 때, 나머지(remote, handoff, soft)는 유휴 타이머에 따라 실행합니다.",
     "options": {
       "remote": { "label": "서버 압축", "detail": "지원 경로에서 공급자 자체 서버 압축" },
       "snapcompact": { "label": "Snapcompact", "detail": "비전 모델용 비트맵 보관 (LLM 호출 없음)" },
