@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.4",
+  "omp": "19.8.6",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -1183,6 +1183,27 @@
         }
       }
     },
+    "display.requestStatusDelaySeconds": {
+      "label": "Request Status Delay",
+      "description": "Seconds a reply may show no progress before a line under it explains what its provider request is doing (waiting, retrying, or receiving no data)",
+      "options": {
+        "20": {
+          "label": "20 seconds"
+        },
+        "30": {
+          "label": "30 seconds"
+        },
+        "60": {
+          "label": "1 minute"
+        },
+        "120": {
+          "label": "2 minutes"
+        },
+        "300": {
+          "label": "5 minutes"
+        }
+      }
+    },
     "display.shellVisualization": {
       "label": "Shell Visualization",
       "description": "Show bash commands as an interactive execution visualization instead of plain shell commands"
@@ -2109,6 +2130,33 @@
     "live.endpoint": {
       "label": "Live Endpoint",
       "description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex or Stencil Cloud; empty uses live.provider"
+    },
+    "live.idleStopMinutes": {
+      "label": "Live Idle Stop",
+      "description": "End a live call whose audio runs on this machine or a Tern viewer after this many minutes without speech or agent work (a muted call still bills by the minute); 0 keeps calls open until you end them",
+      "options": {
+        "0": {
+          "label": "Never"
+        },
+        "2": {
+          "label": "2 minutes"
+        },
+        "5": {
+          "label": "5 minutes"
+        },
+        "10": {
+          "label": "10 minutes"
+        },
+        "15": {
+          "label": "15 minutes"
+        },
+        "30": {
+          "label": "30 minutes"
+        },
+        "60": {
+          "label": "1 hour"
+        }
+      }
     },
     "live.inputDevice": {
       "label": "Live Microphone",
@@ -4322,6 +4370,10 @@
     "task.prewalk": {
       "label": "Generic Task Prewalk",
       "description": "Arm prewalk for the bundled generic `task` subagent: it starts on its resolved model, plans and begins the implementation, then hands off to the 'smol' role at its first edit/write. Per-agent overrides (task.agentPrewalk, configured from the /agents hub) and user agent `prewalk` frontmatter apply regardless of this toggle."
+    },
+    "task.promptCacheFanout": {
+      "label": "Share Subagent Prompt Cache Head",
+      "description": "Subagents started together on OpenAI GPT-5.6+ let the first one write their shared system prompt to the prompt cache; the others wait for its first output, then read it"
     },
     "task.showResolvedModelBadge": {
       "label": "Show Resolved Model Badge",
