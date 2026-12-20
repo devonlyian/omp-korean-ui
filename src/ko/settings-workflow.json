@@ -847,6 +847,10 @@
       "block": { "label": "대기", "detail": "작업 중 종료 차단, 매번 대기·취소 안내" }
     }
   },
+  "task.promptCacheFanout": {
+    "label": "서브에이전트 프롬프트 공유",
+    "description": "OpenAI GPT-5.6+에서 함께 시작한 서브에이전트는 첫 에이전트가 시스템 프롬프트를 캐시에 기록하고, 나머지는 첫 출력 후 이를 읽습니다."
+  },
   "plan.enabled": {
     "label": "계획 모드",
     "description": "실행에 앞서 읽기 전용으로 탐색하고 계획하는 모드를 활성화합니다."
