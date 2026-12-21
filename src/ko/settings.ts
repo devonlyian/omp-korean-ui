@@ -88,11 +88,11 @@ const group = exact({
   Collab: "협업", Stream: "스트림", "Magic Keywords": "특수 키워드", "Startup & Updates": "시작 및 업데이트", Power: "전원",
   Agent: "에이전트", Git: "Git", Skills: "스킬", Compaction: "압축", "Rules (TTSR)": "규칙(TTSR)", Experimental: "실험적 기능",
   "Auto-Learn": "자동 학습", Editing: "편집", Reading: "읽기", "Read Summaries": "읽기 요약", LSP: "LSP",
-  Bash: "Bash", "Eval & Runtimes": "Eval 및 런타임", "Available Tools": "사용 가능한 도구",
+  Bash: "Bash", "Eval & Runtimes": "Eval 및 런타임", "Available Tools": "사용 가능한 도구", Todos: "할 일",
   "Grep & Browser": "Grep 및 브라우저", Find: "검색", Computer: "컴퓨터", Disassembler: "디스어셈블러", GitHub: "GitHub",
   "Output Limits": "출력 제한", Execution: "실행", "Discovery & MCP": "검색 및 MCP", Extensions: "확장", Developer: "개발자",
   Modes: "모드", Subagents: "서브에이전트", Isolation: "격리", "Commands & Skills": "명령 및 스킬", Services: "서비스",
-  "Tiny Model": "소형 모델", Protocol: "프로토콜", Timeouts: "시간 제한", Privacy: "개인정보 보호", Installed: "설치된 플러그인",
+  "Tiny Model": "소형 모델", Protocol: "프로토콜", Timeouts: "시간 제한", Privacy: "개인정보 보호", Beta: "베타", Installed: "설치된 플러그인",
 });
 const lead = exact({
   "Theme, composer, status line and how the transcript renders.": "테마, 입력창, 상태 표시줄, 대화 기록 표시 방식을 설정합니다.",

@@ -88,9 +88,16 @@ function localize(suggestions: Suggestions | null, before: string): Suggestions 
         return Object.hasOwn(translations, item.description) ? { ...item, description: translations[item.description]! } : item;
       }
       if (item.value !== `${item.label} `) return item;
-      if (command === "effort" && item.description.endsWith(" (current)")) {
-        const label = item.description.slice(0, -" (current)".length);
-        if (Object.hasOwn(translations, label)) return { ...item, description: `${translations[label]} (현재)` };
+      // Runtime completers append session state to the registry's static descriptions.
+      if (command === "effort" || command === "reload" || command === "refresh") {
+        const suffix = / \((current|changes held to fold|nothing held to fold)\)$/u.exec(item.description);
+        if (suffix) {
+          const base = item.description.slice(0, suffix.index);
+          if (Object.hasOwn(translations, base)) {
+            const state = suffix[1] === "current" ? "현재" : suffix[1] === "changes held to fold" ? "보류 중" : "보류 없음";
+            return { ...item, description: `${translations[base]} (${state})` };
+          }
+        }
       }
       const description = translateSlashText(item.description);
       return description === item.description ? item : { ...item, description };
