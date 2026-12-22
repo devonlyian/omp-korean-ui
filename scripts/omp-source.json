@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.8",
+  "omp": "19.8.9",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -1712,12 +1712,12 @@
       "description": "When an image is attached to a model without vision support, save it under local:// and inject a description from a vision-capable model instead of dropping it"
     },
     "images.evictionStep": {
-      "label": "Image Eviction Step",
-      "description": "When a conversation holds more images (or image bytes) than the provider accepts, drop the oldest ones in steps of this percent of the limit. Larger steps drop more at once but rewrite the cached prompt less often; 0 drops exactly what is over, which breaks the prompt cache on every new image past the limit.",
+      "label": "Image and Audio Eviction Step",
+      "description": "When a conversation holds more images, image bytes or decoded audio than the provider accepts, drop the oldest ones in steps of this percent of the limit. Larger steps drop more at once but rewrite the cached prompt less often; 0 drops exactly what is over, which breaks the prompt cache on every new image or recording past the limit.",
       "options": {
         "0": {
           "label": "0%",
-          "description": "Drop exactly what is over; a cache break per new image"
+          "description": "Drop exactly what is over; a cache break per new image or recording"
         },
         "10": {
           "label": "10%",
@@ -2162,6 +2162,20 @@
       "label": "Live Microphone",
       "description": "Microphone of live voice sessions on this machine, by device id; empty uses the system default"
     },
+    "live.model": {
+      "label": "Live Model",
+      "description": "Voice model of live calls on Stencil Cloud; Codex and a custom live endpoint use their own",
+      "options": {
+        "openai/gpt-live-1.1": {
+          "label": "GPT-Live 1.1",
+          "description": "Speaks and listens at once"
+        },
+        "xai/grok-voice-3.0": {
+          "label": "Grok Voice 3.0",
+          "description": "Takes turns; uses this machine's microphone and speaker, never a remote viewer's"
+        }
+      }
+    },
     "live.noiseSuppression": {
       "label": "Live Noise Suppression",
       "description": "Suppress steady background noise in this machine's microphone during live calls"
@@ -2208,7 +2222,7 @@
     },
     "live.voice": {
       "label": "Live Voice",
-      "description": "Voice of realtime voice sessions, by id or name; empty uses the voice selected in your ChatGPT account (Stencil Cloud: marin). Stencil Cloud and a custom live endpoint take other names (set in config)",
+      "description": "Voice of realtime voice sessions, by id or name; empty uses the voice selected in your ChatGPT account (Stencil Cloud: marin, Grok Voice: eve). Stencil Cloud and a custom live endpoint take other names (set in config); Grok Voice speaks as eve under a name it lacks",
       "options": {
         "fathom": {
           "label": "Arbor"
@@ -4547,6 +4561,10 @@
     "thinkingProgressUpdates": {
       "label": "Progress updates instead of summaries",
       "description": "Show the short progress notes a model writes between tool calls instead of thinking summaries (Claude Fable 5, Mythos 5.1+, Opus 5.5, Sonnet 5.5)"
+    },
+    "thinkingTitles": {
+      "label": "Thinking titles instead of summaries",
+      "description": "Show short live titles of what the model is working on instead of thinking summaries (Claude 4 and later on the Anthropic API; beta, rejected for HIPAA-enabled organizations)"
     },
     "tier.advisor": {
       "label": "Service Tier — Advisor",

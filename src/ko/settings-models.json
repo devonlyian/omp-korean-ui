@@ -153,6 +153,10 @@
     "label": "추론 요약 대신 진행 상황 표시",
     "description": "추론 요약 대신 모델이 도구 호출 사이에 쓰는 짧은 진행 메모를 표시합니다(Claude Fable 5, Mythos 5.1 이상, Opus 5.5, Sonnet 5.5)."
   },
+  "thinkingTitles": {
+    "label": "추론 요약 대신 제목 표시",
+    "description": "추론 요약 대신 모델이 지금 하는 일을 짧은 제목으로 실시간 표시합니다(Anthropic API의 Claude 4 이상). 베타 기능이며 HIPAA를 적용한 조직의 요청은 거부됩니다."
+  },
   "externalThinking": {
     "label": "외부 추론",
     "description": "사용자에게 보이지 않는 비공개 메모로 추론하고, 이를 지원하는 GPT·Claude·Gemini 모델의 자체 추론은 끕니다.",
@@ -1159,6 +1163,20 @@
       "15": { "label": "15분" },
       "30": { "label": "30분" },
       "60": { "label": "1시간" }
+    }
+  },
+  "live.model": {
+    "label": "실시간 음성 모델",
+    "description": "Stencil Cloud 실시간 통화에 쓸 음성 모델입니다. Codex와 사용자 지정 엔드포인트는 각자의 모델을 사용합니다.",
+    "options": {
+      "openai/gpt-live-1.1": {
+        "label": "GPT-Live 1.1",
+        "detail": "말하기와 듣기를 동시에 처리"
+      },
+      "xai/grok-voice-3.0": {
+        "label": "Grok Voice 3.0",
+        "detail": "번갈아 대화, 이 기기 마이크·스피커 전용"
+      }
     }
   },
   "live.voice": {

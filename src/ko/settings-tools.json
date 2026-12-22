@@ -1,7 +1,7 @@
 {
   "tools.agentCursorStyle": {
     "label": "에이전트 커서 스타일",
-    "description": "computer use와 Chrome relay에서 쓸 화살표 모양을 정합니다. 터미널 테마와 무관합니다.",
+    "description": "컴퓨터 도구와 브라우저 릴레이에서 에이전트 커서로 쓸 화살표 모양을 정합니다. 터미널 테마와 무관합니다.",
     "options": {
       "raster": {
         "label": "래스터",
@@ -9,7 +9,7 @@
       },
       "umbra": {
         "label": "움브라",
-        "detail": "밝은 끝·안쪽 테두리의 어두운 화살표"
+        "detail": "어두운 화살표, 끝과 안쪽 테두리는 밝게"
       }
     }
   },
