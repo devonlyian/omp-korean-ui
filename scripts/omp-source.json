@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.9",
+  "omp": "19.8.10",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -3049,7 +3049,7 @@
     },
     "providers.fireworksTier": {
       "label": "Fireworks Tier",
-      "description": "Serving path for Fireworks requests. Priority sends `service_tier: \"priority\"` for higher reliability during peak traffic at a higher price; Standard omits it. Fast (`-fast`) models ignore this — Fast is its own serving path.",
+      "description": "Serving path for Fireworks and Fireworks Nexus requests. Priority sends `service_tier: \"priority\"` for higher reliability during peak traffic at a higher price; Standard omits it. Fast (`-fast`), Ultrafast, Flex, and router models without a Priority lane ignore this.",
       "options": {
         "standard": {
           "label": "Standard",
