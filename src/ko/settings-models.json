@@ -34,6 +34,10 @@
       "project": {
         "label": "프로젝트별",
         "detail": ".omp/config.yml 저장·미지정은 전역값"
+      },
+      "session": {
+        "label": "세션 전용",
+        "detail": "역할·프리셋 변경은 세션에만 유지"
       }
     }
   },

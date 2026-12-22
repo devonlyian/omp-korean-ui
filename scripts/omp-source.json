@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.6",
+  "omp": "19.8.8",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -2679,15 +2679,19 @@
     },
     "modelRoleStorage": {
       "label": "Model Role Storage",
-      "description": "Where model selector role assignments are saved",
+      "description": "Where model role edits apply and whether preset switches change the startup preset",
       "options": {
         "global": {
           "label": "Global",
-          "description": "Save role models in the active profile config (current behavior)"
+          "description": "Save role models and the startup preset in the active profile config"
         },
         "project": {
           "label": "Per-project",
-          "description": "Save project role models in .omp/config.yml; missing project roles use global defaults"
+          "description": "Choose project or global roles; save the startup preset globally"
+        },
+        "session": {
+          "label": "Session only",
+          "description": "Keep role edits and preset switches in this session without changing config"
         }
       }
     },
@@ -4150,6 +4154,10 @@
       "label": "Batch Task Calls",
       "description": "Switch the task tool to its batch shape: one call carries { context, tasks[] } — one subagent per item, with an optional per-item agent (defaulting to the session spawn-policy agent), per-item isolation, and a required shared context prepended to every assignment. Nonblocking agents return job IDs; blocking agents return inline. Disable to restore the flat single-spawn schema."
     },
+    "task.capEffortAtParent": {
+      "label": "Cap Subagent Effort at Parent",
+      "description": "Keep subagents from thinking harder than the session that spawned them: the parent's thinking level caps the child's own level, `effort` hints and later effort changes, also after a revive, and a parent thinking `off` spawns its subagents with thinking off. Disable to let each subagent think at its own configured level. A user's `^model:level` tag is never capped."
+    },
     "task.completionProbe": {
       "label": "Subagent Completion Probe",
       "description": "Ask a working subagent, through a cached side request like /btw, to estimate how complete its task is: after 2, 5, 10 and 30 more minutes, then hourly. The estimate shows next to the subagent in wait and task views. Only subagents spawned by the main agent of an interactive session are asked; print, RPC, ACP and SDK runs never probe."
@@ -4827,6 +4835,20 @@
     "tools.abortOnFabricatedResult": {
       "label": "Abort On Fabricated Tool Result",
       "description": "With in-band tool calls, stop the model immediately when it starts hallucinating a tool result mid-turn. Disable to let the model finish generating and discard the fabricated continuation instead."
+    },
+    "tools.agentCursorStyle": {
+      "label": "Agent Cursor Style",
+      "description": "Arrow style for computer use and the Chrome relay, independent of the terminal theme",
+      "options": {
+        "raster": {
+          "label": "Raster",
+          "description": "Light arrow with a dark outline"
+        },
+        "umbra": {
+          "label": "Umbra",
+          "description": "Dark arrow with a light tip and a bright inner edge"
+        }
+      }
     },
     "tools.approval": {
       "label": "Tool Approval Policies",

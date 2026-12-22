@@ -39,5 +39,8 @@
   "Preferred fallback order for idle compaction; prefix-free methods (such as shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer": "유휴 압축 우선순위입니다. 캐시 접두사가 필요 없는 방식(예: shake, smolscan, snapcompact)은 캐시 없이 재개할 때, 필요한 방식(remote, handoff, soft)은 유휴 타이머에 따라 실행합니다.",
   "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip); pastes over paste.autoFileThreshold lines skip the menu and save to a local:// file.": "이 줄 수 이상이면 코드 블록·XML 태그로 감싸기나 파일 저장 메뉴를 엽니다. 0은 메뉴만 끕니다(긴 내용은 칩으로 접힘). paste.autoFileThreshold 초과 시 메뉴 없이 local:// 파일에 저장합니다.",
   "Refresh the last request's prompt-cache entry shortly before it expires (Anthropic max_tokens 0 pre-warm, else a capped replay)": "마지막 요청의 프롬프트 캐시를 만료 직전에 갱신합니다. Anthropic은 `max_tokens: 0`으로 캐시를 미리 채우고, 그 외에는 출력량을 제한해 같은 요청을 다시 보냅니다.",
-  "Shape tool output, rank find results, and compact context with Stencil Spotlight, logging each shaped result to the session. Off, nothing calls Spotlight": "Stencil Spotlight로 도구 출력을 가공하고 find 결과의 순위를 매기며 컨텍스트를 압축합니다. 가공한 결과는 각각 세션에 기록합니다. 끄면 Spotlight를 호출하지 않습니다."
+  "Shape tool output, rank find results, and compact context with Stencil Spotlight, logging each shaped result to the session. Off, nothing calls Spotlight": "Stencil Spotlight로 도구 출력을 가공하고 find 결과의 순위를 매기며 컨텍스트를 압축합니다. 가공한 결과는 각각 세션에 기록합니다. 끄면 Spotlight를 호출하지 않습니다.",
+  "Where model role edits apply and whether preset switches change the startup preset": "모델 역할 수정의 적용 범위와 프리셋 전환 시 시작 프리셋 변경 여부를 정합니다.",
+  "Save role models and the startup preset in the active profile config": "프로필에 역할·시작 프리셋 저장",
+  "Choose project or global roles; save the startup preset globally": "역할 범위 선택, 프리셋은 전역 저장"
 }
