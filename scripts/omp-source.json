@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.10",
+  "omp": "19.8.11",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -368,7 +368,7 @@
     },
     "btw.inject": {
       "label": "/btw Steering Inject",
-      "description": "When you ask /btw for a steering prompt, it drafts one in <inject> tags, highlighted in the answer; Alt+I (app.btw.inject) sends it to the main session"
+      "description": "When /btw gets an actionable request, correction, or preference for the main session, offer a drafted steer in <inject> tags to send with a click or Alt+I (app.btw.inject)"
     },
     "checkpoint.enabled": {
       "label": "Checkpoint/Rewind",
