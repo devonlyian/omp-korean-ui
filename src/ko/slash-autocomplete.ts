@@ -23,9 +23,11 @@ const loopUnits: Readonly<Record<string, string>> = { hour: "시간", minute: "�
 const loopToggle = "다음 프롬프트를 매 턴 반복. 횟수·시간 제한, 명령 성공 시 --until은 종료·--while은 계속. $1 일시 정지, 입력은 1회 지시, /loop <prompt> 교체, /loop 종료";
 
 const commandText: readonly (readonly [RegExp, string])[] = [
-  // The pause key follows the symbol preset (⎋, Esc or a Nerd Font glyph).
+  // The pause key follows the symbol preset (⎋, Esc or a Nerd Font glyph). In omp releases with the
+  // shorter text, input typed during a loop replaces its prompt instead of steering once.
   [/^Toggle loop mode\. While enabled, .+\. (\S+(?: \S+)?) suspends the ongoing loop\. While a loop runs, .+$/u, loopToggle],
-  [/^Toggle loop mode\. While enabled, .+\. (\S+(?: \S+)?) suspends the ongoing loop; \/loop again to disable\.$/u, loopToggle],
+  [/^Toggle loop mode\. While enabled, .+\. (\S+(?: \S+)?) suspends the ongoing loop; \/loop again to disable\.$/u,
+    "다음 프롬프트를 매 턴 반복. 횟수·시간 제한, 명령 성공 시 --until은 종료·--while은 계속. $1 일시 정지, /loop 종료"],
   [/^Switch model for this session \(same as (.+)\); accepts fuzzy ids, provider\/id, @role, (:level(?:, :speed)?)$/u,
     "이 세션의 모델 전환 (단축키 $1). ID 유사 검색, provider/id, @role, $2 사용 가능"],
   [/^Set reasoning effort \(thinking level, intelligence\) for this session; (.+) cycles levels$/u,

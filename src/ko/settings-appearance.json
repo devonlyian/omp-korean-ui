@@ -233,7 +233,7 @@
     "description": "그래픽을 지원하는 터미널에서 에이전트 답변의 숫자 표 아래에 테마 색상으로 차트를 그립니다. ‘자동’은 판정 모델이 네이티브 TypeSafe jev일 때 차트를 조정하고, 그 외에는 내장 방식을 씁니다.",
     "options": {
       "auto": { "label": "자동", "detail": "TypeSafe jev 판정: 모델 조정/그 외 내장" },
-      "smart": { "label": "모델로 조정", "detail": "유형·열·행명·그룹·척도·선호 방향·제목" },
+      "smart": { "label": "판정 모델로 조정", "detail": "유형·열·행명·그룹·척도·선호 방향·제목" },
       "always": { "label": "항상", "detail": "숫자 표마다 내장 방식으로 차트 생성" },
       "off": { "label": "끔", "detail": "차트 없이 표만 표시" }
     }
@@ -281,7 +281,7 @@
     "options": {
       "30": { "label": "30 fps", "detail": "기본값입니다." },
       "15": { "label": "15 fps" },
-      "4": { "label": "4 fps", "detail": "창이 많을 때 갱신 빈도를 낮춥니다." },
+      "4": { "label": "4 fps", "detail": "갱신 빈도가 낮아 창이 많을 때 적합" },
       "1": { "label": "1 fps", "detail": "가장 낮은 빈도로 갱신합니다." }
     }
   },
@@ -352,7 +352,7 @@
   },
   "steeringTarget": {
     "label": "Enter 동작",
-    "description": "에이전트 작업 중 Enter: steer는 메시지를 에이전트에 보냅니다. aside는 턴당 하나의 별도 대화에서 에이전트의 말투로 바로 답하고, 처리해야 할 요청만 에이전트에 보냅니다."
+    "description": "에이전트 작업 중 Enter: steer는 메시지를 에이전트에 보냅니다. aside는 에이전트 실행당 하나의 별도 대화에서 에이전트의 말투로 바로 답하고, 처리해야 할 요청만 에이전트에 보냅니다."
   },
   "display.requestStatusDelaySeconds": {
     "label": "요청 상태 표시 지연",
@@ -387,7 +387,7 @@
       "request.stamp": { "label": "요청 시각", "detail": "요청이 끝난 시각" },
       "request.delta": { "label": "요청 경과 시간", "detail": "프롬프트부터 이 요청까지의 시간(Δ)" },
       "request.duration": { "label": "요청 소요 시간", "detail": "API 호출에 걸린 시간" },
-      "request.input": { "label": "요청 입력", "detail": "캐시 기록 포함 입력 토큰" },
+      "request.input": { "label": "요청 입력", "detail": "캐시 쓰기 포함 입력 토큰" },
       "request.output": { "label": "요청 출력" },
       "request.cache": { "label": "요청 캐시", "detail": "캐시에서 읽은 토큰" },
       "request.ttft": { "label": "요청 TTFT", "detail": "첫 토큰까지 걸린 시간" },
@@ -587,7 +587,7 @@
   },
   "spelling.autocomplete": {
     "label": "단어 자동 완성",
-    "description": "입력 중인 줄에 단어 자동 완성 후보를 표시합니다. ⇥를 누르면 뒤에 공백을 붙여 삽입하고, →를 누르면 공백 없이 삽입합니다.",
+    "description": "입력 중인 줄에 단어 자동 완성 후보를 표시합니다. ⇥ 키를 누르면 뒤에 공백을 붙여 삽입하고, → 키를 누르면 공백 없이 삽입합니다.",
     "options": {
       "off": { "label": "끔", "detail": "단어 자동 완성 없음" },
       "auto": { "label": "자동", "detail": "다운로드 없이 N-gram 사용" },
@@ -602,7 +602,7 @@
   },
   "composer.predictionAlternatives": {
     "label": "메시지 예측 후보",
-    "description": "켜면 서로 다른 후보를 1개 대신 최대 4개 요청합니다. 초안과 맞는 가장 유력한 후보를 흐리게 표시합니다. 삽입 후 ⇥를 다시 눌러 다른 후보를 선택합니다. 요청은 한 번이며 출력 토큰만 조금 늘어납니다."
+    "description": "켜면 서로 다른 후보를 1개 대신 최대 4개 요청합니다. 초안과 맞는 가장 유력한 후보를 흐리게 표시합니다. 삽입 후 ⇥ 키를 다시 눌러 다른 후보를 선택합니다. 요청은 한 번이며 출력 토큰만 조금 늘어납니다."
   },
   "composer.predictionTimeoutMs": {
     "label": "예측 대기 시간",
@@ -861,7 +861,7 @@
       "never": { "label": "자동 제출 안 함", "detail": "편집기에 입력만, 자동 제출 없음" },
       "release": { "label": "키 놓을 때", "detail": "두 단어 이상 말하고 키를 놓으면 제출" },
       "release-complete": { "label": "문장이 끝난 후 키 놓을 때", "detail": "종결 부호(.?!)로 끝나면 키 놓을 때 제출" },
-      "say-submit": { "label": "끝 단어에 submit 포함", "detail": "끝 단어에 submit이 있으면 빼고 제출" }
+      "say-submit": { "label": "끝 단어에 submit 포함", "detail": "submit이 든 끝 단어를 통째로 빼고 제출" }
     }
   },
   "collab.relayUrl": {

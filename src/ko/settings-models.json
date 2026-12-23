@@ -85,7 +85,7 @@
   },
   "providers.maxInFlightRequests": {
     "label": "최대 동시 요청 수",
-    "description": "공급자 ID별 최대 동시 LLM 요청 수입니다. 같은 설정 경로를 쓰는 로컬 omp 프로세스가 한도를 공유합니다. 지정하지 않으면 인증 규칙의 한도(없으면 무제한)를 따릅니다. 이 한도는 낮출 수만 있습니다."
+    "description": "공급자 ID별 최대 동시 LLM 요청 수입니다. 같은 설정 경로를 쓰는 로컬 omp 프로세스가 한도를 공유합니다. 지정하지 않은 공급자는 무제한입니다."
   },
   "providers.stencilDeltaTunnel": {
     "label": "Stencil 변경분 터널",
@@ -633,7 +633,7 @@
   },
   "retry.rateLimitWalksChain": {
     "label": "요청 제한 시 대체 모델 시도",
-    "description": "요청 제한에 걸린 모델이 추론에 서명했어도 즉시 retry.fallbackChains의 대체 모델을 시도합니다. 기본값인 끔에서는 retry.maxRetries를 소진할 때까지 같은 모델로 재시도한 뒤 대체 모델로 넘어갑니다."
+    "description": "요청 제한에 걸린 모델이 해당 턴의 추론에 서명한 경우에 적용됩니다. 켜면 즉시 retry.fallbackChains의 대체 모델을 시도합니다. 끄면(기본값) retry.maxRetries를 소진할 때까지 같은 모델로 먼저 재시도합니다."
   },
   "retry.usageAwareFallback": {
     "label": "사용량에 따른 대체 선택",
@@ -685,7 +685,7 @@
   },
   "retry.fallbackChains": {
     "label": "재시도 대체 모델 순서",
-    "description": "역할·모델·공급자별 대체 순서(JSON). 모델·공급자 키는 역할 무관. p/*는 공급자만 바꾸고 p/q/*는 이름에 q/도 붙입니다(키: 접두사 일치). :low 등 접미사를 생략하거나 *를 쓰면 실패 턴의 추론 수준을 상속합니다."
+    "description": "역할·모델·공급자별 대체 순서(JSON). 모델·공급자 키는 역할 무관. p/*는 공급자만, p/q/*는 마지막 / 앞을 p/q로 교체합니다(키: 접두사 일치). :low 등 접미사가 없거나 *를 쓰면 실패 턴의 추론 수준을 상속합니다."
   },
   "retry.fallbackRevertPolicy": {
     "label": "기본 모델 복귀 정책",
@@ -956,7 +956,7 @@
   },
   "providers.openai-codex.daybreak": {
     "label": "Codex Daybreak Blue",
-    "description": "지원 대상 ChatGPT 계정에서 Daybreak Blue 사이버 보안 프로그램을 자동 신청합니다. OpenAI는 이 세션 내용을 모델 개선에 쓸 수 있습니다. 전용 모델(gpt-daybreak-blue-*)은 설정과 무관하게 Daybreak 세션일 수 있습니다."
+    "description": "지원 대상 ChatGPT 계정에서 Daybreak Blue 사이버 보안 프로그램 사용을 자동 요청합니다. OpenAI는 이 세션 내용을 모델 개선에 쓸 수 있습니다. 꺼도 전용 모델(gpt-daybreak-blue-*)은 Daybreak로 실행될 수 있습니다."
   },
   "providers.cacheRetention": {
     "label": "프롬프트 캐시 유지 기간",
@@ -968,7 +968,7 @@
       },
       "short": {
         "label": "짧게(5분)",
-        "detail": "최저 쓰기 비용·미리 갱신 시 유휴 유지"
+        "detail": "최저 쓰기 비용·유휴 중 미리 갱신 가능"
       },
       "long": {
         "label": "길게(1시간 이상)",
@@ -1718,7 +1718,7 @@
   },
   "advisor.reviewMode": {
     "label": "자문 검토 방식",
-    "description": "WATCHDOG.yml에 자문 모델 목록이 없을 때 기본 자문 주기를 지정합니다. turn은 메인 에이전트의 모든 턴을 검토하고 agent-end는 최종 응답만 검토합니다.",
+    "description": "WATCHDOG.yml에 자문 모델 목록이 없을 때 기본 자문 주기를 지정합니다. turn은 메인 에이전트의 턴마다, agent-end는 최종 응답 시에만 검토합니다.",
     "options": {
       "turn": {
         "label": "매 턴",
@@ -1726,7 +1726,7 @@
       },
       "agent-end": {
         "label": "에이전트 종료 시",
-        "detail": "최종 응답만 검토 (실행당 1회)"
+        "detail": "최종 응답 시에만 검토 (실행당 1회)"
       }
     }
   },

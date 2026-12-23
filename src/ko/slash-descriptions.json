@@ -34,7 +34,7 @@
   "Ask a side question, or browse this session's BTW history": "별도 질문을 하거나 이 세션의 BTW 기록 보기",
   "Run a full background agent on tangential work": "별도 작업을 백그라운드 에이전트에 맡기기",
   "Forge a TTSR rule from a complaint to stop a recurring behavior": "불만 사항을 바탕으로 반복 동작을 막는 TTSR 규칙 만들기",
-  "Detect and fix project diagnostics with weighted parallel subagents": "가중치를 적용한 서브에이전트를 병렬로 실행해 프로젝트 진단 문제를 찾고 수정",
+  "Detect and fix project diagnostics with weighted parallel subagents": "프로젝트 진단 문제를 찾아 가중치에 따라 서브에이전트에 배분해 병렬로 수정",
   "Retry the last failed agent turn": "마지막으로 실패한 에이전트 턴 재시도",
   "Open debug tools selector": "디버깅 도구 선택기 열기",
   "Inspect and operate memory maintenance": "메모리 유지 관리 상태 확인 및 작업 실행",
@@ -331,8 +331,8 @@
   "Sustained reasoning for long-running tasks": "장시간 작업을 위한 지속 추론",
   "Replay your year in omp, Wrapped-style": "Wrapped 스타일로 omp에서 보낸 한 해 돌아보기",
   "Reload everything that reaches the context (prompt files, rules, skills, agents, commands, MCP) and apply it now; breaks the prompt cache once": "컨텍스트에 쓰이는 프롬프트 파일·규칙·스킬·에이전트·명령·MCP를 모두 다시 불러와 즉시 적용 (프롬프트 캐시 1회 무효화)",
-  "Also reload every live subagent below this session": "활성 서브에이전트도 모두 갱신",
-  "Reload without breaking the prompt cache; changes apply at the next prompt refresh": "캐시 유지, 다음 갱신 시 적용",
+  "Also reload every live subagent below this session": "하위 활성 서브에이전트도 갱신",
+  "Reload without breaking the prompt cache; changes apply at the next prompt refresh": "캐시 유지, 프롬프트 갱신 시 적용",
   "Reload: changes held to fold; /reload applies them now": "다시 불러오기: 보류 중인 변경 사항을 /reload로 즉시 적용",
   "Reload: nothing held to fold; picks up disk edits": "다시 불러오기: 보류된 변경 없음, 파일 변경 사항 반영"
 }

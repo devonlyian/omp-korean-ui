@@ -448,7 +448,7 @@
   },
   "launch.enabled": {
     "label": "서비스",
-    "description": "프로젝트에서 공유하는 장기 실행 프로세스를 이름을 붙인 bash 서비스로 실행하고 proc://로 관리합니다."
+    "description": "프로젝트에서 공유하는 장기 실행 프로세스에 이름을 붙여 bash 서비스로 실행하고 proc://로 관리합니다."
   },
   "speechgen.enabled": {
     "label": "음성 생성",
@@ -492,7 +492,7 @@
   },
   "computer.takeover": {
     "label": "창 입력 제어권",
-    "description": "실제 포인터·키보드를 쓸 조건입니다(Escape로 중단). 호출 때만 창을 앞에 두고 포커스를 돌려줍니다(macOS는 계속 입력해도). ‘거부’는 제어권 요청·창 전면화/활성화·데스크톱 입력·macOS 메뉴도 차단.",
+    "description": "실제 포인터·키보드 사용 조건(Escape로 중단). 자동 전환 시 창을 잠시 앞에 두고 포커스를 복원합니다(macOS는 입력 중에도). ‘거부’는 제어권 요청·창 전면화/활성화·데스크톱 입력·macOS 컨텍스트 메뉴·팝업/메뉴 버튼도 차단.",
     "options": {
       "fallback": {
         "label": "백그라운드 우선",
@@ -500,7 +500,7 @@
       },
       "foreground": {
         "label": "전면 창",
-        "detail": "전면 창/백그라운드 불가(omp만 결정)"
+        "detail": "전면 창 또는 백그라운드 불가 시(omp만)"
       },
       "always": {
         "label": "항상",
@@ -641,7 +641,7 @@
   },
   "wait.idleTimeout": {
     "label": "Wait 유휴 시간 제한",
-    "description": "자체 작업·서비스에 변화가 없을 때 `wait`가 상태를 반환하기까지의 시간입니다. 단계별: 첫 5초, 연속 대기 4분씩. 지정 시간: 매번 고정. 무제한: 완료·메시지·지시·중단까지. 답장 대기는 단계별.",
+    "description": "자체 작업·서비스에 변화가 없을 때 `wait`가 상태를 반환하기까지의 시간입니다. 단계별: 첫 5초, 연속 대기 4분씩. 지정 시간: 매번 고정. 제한 없음: 완료·메시지·지시·중단까지. 답장 대기는 단계별.",
     "options": {
       "ladder": {
         "label": "단계별",
@@ -732,7 +732,7 @@
   },
   "bash.gitGuard": {
     "label": "Git 보호",
-    "description": "주 체크아웃: merge/rebase/pull/cherry-pick/revert(계속·중단 외), reset --hard/커밋 이동·checkout/switch/restore(병합·리베이스 충돌 외)·stash, --amend·clean(-n 외) 차단. 비 bare 연결 트리: 버릴 미커밋 변경 백업."
+    "description": "주 트리 차단: ① merge/rebase/pull/cherry-pick/revert(계속·중단 외) ② reset --hard/커밋 이동, checkout/switch/restore(병합·리베이스 충돌 외) ③ stash, commit --amend, clean(-n 외). 비bare 연결 트리: ②만 폐기 전 백업."
   },
   "bash.patterns": {
     "label": "Bash 승인 패턴",
@@ -883,11 +883,11 @@
   },
   "browser.tern": {
     "label": "Tern 브라우저",
-    "description": "Tern 패널 위에 웹뷰 PIP를 띄우며, 불가 시 자체 헤드리스로 엽니다. app·릴레이·CDP 우선, app \"own\"은 제외. 서브에이전트는 app: \"tern\"일 때만 씁니다. PI_BROWSER_TERN=0/1로 재정의합니다."
+    "description": "Tern 패널에 웹뷰 PIP를 띄웁니다. 불가 시 자체 헤드리스 사용. app·릴레이·CDP 우선. app: \"own\"이면 해당 탭만 Tern을 건너뜁니다. 서브에이전트는 app: \"tern\"일 때만 사용. PI_BROWSER_TERN=0/1로 재정의."
   },
   "browser.webkit": {
     "label": "WebKit 브라우저",
-    "description": "설치된 헤드리스 WebKit 사용. 브라우저가 없으면 ~/.o2/lib/abkit에 먼저 설치. 실패·뷰어 없는 창·app \"chromium\"은 Chromium 사용. app·릴레이·CDP·Tern·cmux·PI_BROWSER_WEBKIT=0/1 우선."
+    "description": "설치된 헤드리스 WebKit 사용. 브라우저가 없으면 ~/.o2/lib/abkit에 먼저 설치. 탭 시작 실패 시, 뷰어 없이 창을 열 때, app: \"chromium\" 지정 시 Chromium 사용. app·릴레이·CDP·Tern·cmux·PI_BROWSER_WEBKIT=0/1 우선."
   },
   "browser.webkitPath": {
     "label": "브라우저 WebKit 경로",
