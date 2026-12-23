@@ -591,10 +591,6 @@
     "label": "질문",
     "description": "사용자에게 대화형으로 질문하는 ask 도구를 사용합니다."
   },
-  "out.enabled": {
-    "label": "작업 중 메시지",
-    "description": "에이전트가 작업 중 out://에 메시지를 쓰면 현재 턴을 끝내지 않고 응답처럼 표시합니다. 설정하지 않으면 대화형 TUI에서 켜지고 print, RPC, ACP 모드에서 꺼집니다."
-  },
   "tools.intentTracing": {
     "label": "도구 호출 의도 설명",
     "description": "에이전트에게 각 도구 호출을 실행하기 전에 목적을 설명하도록 요청합니다. 별도로 설정하지 않으면 대화형 TUI에서 켜지고 print, RPC, ACP, SDK 세션에서 꺼집니다."
@@ -626,10 +622,6 @@
         "label": "10분"
       }
     }
-  },
-  "async.enabled": {
-    "label": "비동기 실행",
-    "description": "비동기 bash 명령과 백그라운드 작업 실행을 사용합니다."
   },
   "async.printWake": {
     "label": "print 모드에서 작업 결과 처리",
@@ -722,14 +714,6 @@
     "label": "복합 명령 승인 개별 평가",
     "description": "셸 확장·glob 패턴·cd 등이 없는 단순 명령을 &&로 이은 경우에만 각 명령을 따로 평가합니다. 일치하는 규칙이 없는 명령은 일반 bash 승인 정책과 모드를 따릅니다."
   },
-  "bash.autoBackground.enabled": {
-    "label": "Bash 자동 백그라운드 실행",
-    "description": "오래 걸리는 bash 명령을 자동으로 백그라운드에 보내고 결과를 나중에 전달합니다."
-  },
-  "bash.reapBackground": {
-    "label": "백그라운드 프로세스 정리",
-    "description": "에이전트가 멈추면 bash 호출로 남긴 백그라운드 프로세스(`cmd &`, `nohup`)를 에이전트에 알립니다. 세션 종료 시 서비스로 등록되지 않은 `&` 프로세스를 종료합니다. RPC 모드에서는 꺼집니다."
-  },
   "bash.gitGuard": {
     "label": "Git 보호",
     "description": "주 트리 차단: ① merge/rebase/pull/cherry-pick/revert(계속·중단 외) ② reset --hard/커밋 이동, checkout/switch/restore(병합·리베이스 충돌 외) ③ stash, commit --amend, clean(-n 외). 비bare 연결 트리: ②만 폐기 전 백업."
@@ -797,10 +781,6 @@
   "eval.workpool.freshAgents": {
     "label": "Workpool 항목마다 새 에이전트",
     "description": "workpool 항목마다 서브에이전트를 새로 시작합니다. 작업자를 재사용하거나 대기 항목을 묶어 처리하지 않습니다."
-  },
-  "eval.autoBackground.enabled": {
-    "label": "Eval 자동 백그라운드 실행",
-    "description": "오래 걸리는 eval 셀을 자동으로 백그라운드에 보내고 결과를 나중에 전달합니다."
   },
   "python.kernelMode": {
     "label": "Python 커널 모드",

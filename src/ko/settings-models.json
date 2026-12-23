@@ -9,10 +9,6 @@
       }
     }
   },
-  "relocateForeignReasoning": {
-    "label": "Claude에 다른 모델의 추론 전달",
-    "description": "Claude로 전환할 때 다른 모델의 추론을 그대로 버리는 대신, 추론에 담긴 코드 블록과 기술 메모를 해당 모델의 도구 결과에 남깁니다."
-  },
   "usage.refreshInterval": {
     "label": "사용량 갱신 간격",
     "description": "상태 표시줄 한도와 계정 순위에 쓰는 공급자 사용량의 조회 간격입니다. 끄면 백그라운드 조회 없이 응답 헤더, /usage, 한도 초기화로 파악합니다. 인증 브로커는 자체 주기로 조회합니다.",
@@ -86,10 +82,6 @@
   "providers.maxInFlightRequests": {
     "label": "최대 동시 요청 수",
     "description": "공급자 ID별 최대 동시 LLM 요청 수입니다. 같은 설정 경로를 쓰는 로컬 omp 프로세스가 한도를 공유합니다. 지정하지 않은 공급자는 무제한입니다."
-  },
-  "providers.stencilDeltaTunnel": {
-    "label": "Stencil 변경분 터널",
-    "description": "세션마다 WebSocket 하나로 omp pass 요청을 보내고, 직전 요청과 달라진 부분만 전송합니다. 서버가 터널을 거부하면 HTTP를 씁니다."
   },
   "images.describeForTextModels": {
     "label": "텍스트 모델에 이미지 설명 제공",
@@ -211,10 +203,6 @@
   "includeWorkspaceTree": {
     "label": "프롬프트에 작업 공간 트리 포함",
     "description": "시스템 프롬프트에 작업 공간의 디렉터리 트리를 넣습니다. 주의: 파일이 변경되면 기존 프롬프트 캐시를 다른 세션에서 재사용하지 못할 수 있습니다."
-  },
-  "encourageEdits": {
-    "label": "edit 도구 사용 요구",
-    "description": "파일을 수정할 때 edit 도구를 사용하도록 요구하고 sed/perl/python으로 수정하지 못하게 합니다."
   },
   "skillful": {
     "label": "프롬프트에 스킬 목록 포함",
@@ -1624,24 +1612,6 @@
   "claudeResets.salvageHorizonHours": {
     "label": "Claude 초기화권 만료 전 사용",
     "description": "자동 사용 시 대상 사용량이 충분하고 만료까지 이 값(시간) 이하이면 서버 지정 Cedar를 사용합니다. 0은 조기 사용을 끕니다. 만료 5분 이내 Cedar·Juniper는 사용량·보유량을 무시하되 공급자 요건은 적용합니다."
-  },
-  "provider.appendOnlyContext": {
-    "label": "추가 전용 컨텍스트",
-    "description": "시스템 프롬프트와 도구 명세를 캐시하고 메시지 기록은 추가만 해 공급자(DeepSeek, Xiaomi/SGLang, Anthropic)의 접두사 캐시 적중률을 최대화합니다. 자동은 이를 지원하는 것으로 알려진 공급자에 적용합니다.",
-    "options": {
-      "auto": {
-        "label": "자동",
-        "detail": "접두사 캐시 지원 확인 시 켬 (권장)"
-      },
-      "on": {
-        "label": "켬",
-        "detail": "항상 추가 전용 컨텍스트 사용"
-      },
-      "off": {
-        "label": "끔",
-        "detail": "추가 전용 컨텍스트 사용 안 함"
-      }
-    }
   },
   "telemetry.otlpExportEnabled": {
     "label": "OTLP 원격 측정 내보내기",
