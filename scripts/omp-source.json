@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.11",
+  "omp": "19.8.12",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -1368,7 +1368,7 @@
     },
     "edit.recoverInlineEdits": {
       "label": "Recover Inline Edit Payloads",
-      "description": "For models that write tool calls as text, run edit payloads the model writes as plain text by converting them into edit tool calls. Follows Run Tool Calls Written As Text, and shares its warning"
+      "description": "For models that write tool calls as text, run edit payloads the model writes as plain text by converting them into edit tool calls. Follows Dangerously Enable In-Band Text Tool Calls, and shares its warning"
     },
     "edit.streamingAbort": {
       "label": "Abort on Failed Preview",
@@ -2103,7 +2103,7 @@
         },
         "block-clone": {
           "label": "Block clone",
-          "description": "Windows FSCTL_DUPLICATE_EXTENTS_TO_FILE (NTFS/ReFS)"
+          "description": "Windows FSCTL_DUPLICATE_EXTENTS_TO_FILE (ReFS / Dev Drive)"
         },
         "rcopy": {
           "label": "Recursive copy",
@@ -5254,8 +5254,8 @@
       "description": "Folders where every read, write, edit, search, or command needs an explicit approval, whatever the approval mode or a remembered grant. The folder and everything under it is restricted; commands are matched by the directory they run in. A JSON list of paths, e.g. [\"~/secrets\"]."
     },
     "tools.textToolCalls": {
-      "label": "Run Tool Calls Written As Text",
-      "description": "Recover tool calls a model writes as text instead of calling the tool: DeepSeek, Kimi K2 and Qwen-on-Ollama calls, tool calling for models without tool support (see Tool Calling Mode), and edit payloads written in a reply. Warning: this recovery is not sound. A call the model repeats from a file, a web page or an image cannot always be told from one it meant, and may run. Turn it off to have such calls reported as failed instead; only the models above are affected"
+      "label": "Dangerously Enable In-Band Text Tool Calls",
+      "description": "Run tool calls a model writes as text instead of calling the tool: DeepSeek, Kimi K2 and Qwen-on-Ollama calls, tool calling for models without tool support (see Tool Calling Mode), and edit payloads written in a reply. Danger: a file, web page or image can get the model to write out a call, and omp cannot tell it from one the model meant. Off, such calls are reported as failed and the first one asks whether to enable them for that model, unless it has made a regular tool call before; set this to false yourself to never be asked. /text-tools switches the current model. A call without the intent its tool asks for is refused even if this is on. Project settings cannot set this"
     },
     "topK": {
       "label": "Top K",
@@ -5897,6 +5897,11 @@
     "/skillful on": "List skills in the prompt for this session",
     "/skillful off": "Omit the skills listing for this session",
     "/skillful status": "Show skill listing status",
+    "/text-tools": "Dangerously allow the current model to call tools by writing them as text (saved per model)",
+    "/text-tools on": "Dangerous: run calls this model writes as text, injected ones included",
+    "/text-tools off": "Refuse them without notices",
+    "/text-tools reset": "Forget what is saved for this model",
+    "/text-tools status": "Show whether they run",
     "/extended-context": "Toggle extended context windows",
     "/extended-context on": "Enable larger context windows",
     "/extended-context off": "Use default or standard-pricing context windows",

@@ -334,5 +334,10 @@
   "Also reload every live subagent below this session": "하위 활성 서브에이전트도 갱신",
   "Reload without breaking the prompt cache; changes apply at the next prompt refresh": "캐시 유지, 프롬프트 갱신 시 적용",
   "Reload: changes held to fold; /reload applies them now": "다시 불러오기: 보류 중인 변경 사항을 /reload로 즉시 적용",
-  "Reload: nothing held to fold; picks up disk edits": "다시 불러오기: 보류된 변경 없음, 파일 변경 사항 반영"
+  "Reload: nothing held to fold; picks up disk edits": "다시 불러오기: 보류된 변경 없음, 파일 변경 사항 반영",
+  "Dangerously allow the current model to call tools by writing them as text (saved per model)": "현재 모델이 텍스트로 쓴 도구 호출을 위험 허용 (모델별 저장)",
+  "Dangerous: run calls this model writes as text, injected ones included": "위험: 이 모델이 텍스트로 쓴 호출 실행 (주입된 호출 포함)",
+  "Refuse them without notices": "알림 없이 거부",
+  "Forget what is saved for this model": "이 모델에 저장된 설정 지우기",
+  "Show whether they run": "실행 여부 표시"
 }
