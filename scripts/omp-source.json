@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.12",
+  "omp": "19.8.14",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -4088,7 +4088,7 @@
     },
     "steeringTarget": {
       "label": "Steering Target",
-      "description": "What Enter does while the agent works: steer sends the message to the agent; aside answers it right away in the agent's voice, from one side conversation per run, and steers the agent only with requests it must act on"
+      "description": "What Enter does while the agent works: steer sends the message to the agent; aside answers it right away in the agent's voice, from one side conversation per run, and steers the agent only with requests it must act on (press Enter twice quickly to send straight to the agent)"
     },
     "stream.redactPatterns": {
       "label": "Extra Redaction Patterns",
@@ -5921,6 +5921,7 @@
     "/sampling temperature": "a finite non-negative number",
     "/sampling top_p": "a number from 0 to 1",
     "/sampling top_k": "a non-negative integer",
+    "/dose": "Dose the model's neurons for this session, by preset or like L43N1087+0.2",
     "/effort": "Set reasoning effort (thinking level, intelligence) for this session; ⇧⇥ cycles levels",
     "/effort off": "No reasoning",
     "/effort minimal": "Very brief reasoning (~1k tokens)",

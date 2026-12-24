@@ -339,5 +339,6 @@
   "Dangerous: run calls this model writes as text, injected ones included": "위험: 이 모델이 텍스트로 쓴 호출 실행 (주입된 호출 포함)",
   "Refuse them without notices": "알림 없이 거부",
   "Forget what is saved for this model": "이 모델에 저장된 설정 지우기",
-  "Show whether they run": "실행 여부 표시"
+  "Show whether they run": "실행 여부 표시",
+  "Dose the model's neurons for this session, by preset or like L43N1087+0.2": "이 세션에서 프리셋 또는 `L43N1087+0.2` 같은 값으로 모델 뉴런을 자극합니다."
 }
