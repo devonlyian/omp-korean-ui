@@ -446,6 +446,10 @@
     "label": "/btw 지시 전송",
     "description": "/btw에 메인 세션에 반영할 실행 요청·수정 사항·선호가 있으면 <inject> 태그로 초안을 제안합니다. 클릭하거나 Alt+I(app.btw.inject)로 전송합니다."
   },
+  "btw.ternActions": {
+    "label": "/btw·Aside Tern 작업",
+    "description": "Tern에서 요청 시 /btw·aside 답변이 새 블록·탭·세션·파일을 열 수 있게 합니다. 명령 실행이나 블록 입력·이동·닫기는 하지 않습니다."
+  },
   "tui.vimMode": {
     "label": "Vim 편집 모드",
     "description": "⎋로 Insert를 나갑니다. Normal: hjkl, 0, $, ^, w, b, e, gg, G, 횟수, x/D/C, dd/yy, p, u. 연산자에 이동·텍스트 객체를 씁니다(예: diw, ca(, dap). v/V로 Visual 선택, y로 복사, d로 삭제합니다."
