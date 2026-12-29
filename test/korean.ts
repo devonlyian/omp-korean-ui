@@ -31,16 +31,32 @@ export function smokeModel(id: string) {
   return { provider: "smoke", id, api: "openai-completions", identity: {} };
 }
 
+// Word stems that carry each state in Korean, whatever the sentence around them. They are independent of
+// the translation table the expected text comes from, so a state translated as another one still fails.
+const stateStems = [
+  ["unavailable", /불가|미지원|지원하지/u],
+  ["paused", /정지|멈|중단/u],
+  ["off", /꺼|끔|비활성|해제/u],
+  ["on", /켜|켬|활성|사용 중/u],
+] as const;
+
 /** The translated live state omp shows for a command while its interactive context holds `ctx`. */
-export function commandState(name: string, ctx: object): string {
+export function commandState(name: string, ctx: object, state?: (typeof stateStems)[number][0]): string {
   const source = builtinCommand(name).getTuiAutocompleteDescription?.({ ctx } as unknown as TuiSlashCommandRuntime);
-  return korean(source && translateSlashText(source));
+  const text = korean(source && translateSlashText(source));
+  const shown = stateStems.find(([, stem]) => stem.test(text))?.[0];
+  if (state && shown !== state) throw new Error(`/${name} is ${state} but its Korean reads ${shown}: ${text}`);
+  return text;
+}
+
+export function englishSetting(id: string) {
+  const original = lookup(id)?.ui;
+  if (!original?.description) throw new Error(`omp has no described ${id} setting`);
+  return original;
 }
 
 export function koreanSetting(id: string) {
-  const original = lookup(id)?.ui;
-  if (!original) throw new Error(`omp has no ${id} setting`);
-  const { label, description, options } = localizeSettingMetadata(id, original);
+  const { label, description, options } = localizeSettingMetadata(id, englishSetting(id));
   return {
     label: korean(label),
     /** Description rows as the 80-column settings screen wraps them. */

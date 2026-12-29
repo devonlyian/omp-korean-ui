@@ -3,8 +3,11 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { $ } from "bun";
 import { TempDir } from "@oh-my-pi/pi-utils";
+import { hotkeyGroups } from "@oh-my-pi/pi-coding-agent/ui/keys/hotkeys";
 import { SETTINGS_PAGES } from "@oh-my-pi/pi-coding-agent/ui/overlays/settings/pages";
-import { commandLead, commandState, koreanSetting, smokeModel } from "./korean";
+// The package exports only its .ts sources.
+import { GIT_SHORTCUTS } from "../node_modules/@oh-my-pi/pi-coding-agent/src/ui/apps/git/help.tsx";
+import { commandLead, commandState, englishSetting, koreanSetting, smokeModel } from "./korean";
 
 interface Element {
   text?: string;
@@ -200,6 +203,7 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
     const composer = '[data-role="omp.editor"]';
     const modelChip = (name: string) => visible(".sf-row.sf-act", node => node.text === `Smoke ${name}`, `model ${name}`);
     await visible(composer, node => node.rect[2] > 0, "startup composer");
+    const { text: placeholder } = await visible(".sf-editor", node => isEnglish(node.text), "English composer placeholder");
     await enterText("Deny 한글");
     await visible(".sf-editor", node => node.text === "Deny 한글", "unchanged draft");
     await click(await modelChip("alpha"));
@@ -216,7 +220,7 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
     await visible(".sf-editor", node => node.text === "Deny 한글", "draft after model switch");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
-    await visible(composer, node => isEnglish(node.text), "English composer placeholder");
+    await visible(".sf-editor", node => node.text === placeholder, "the same placeholder after clearing the draft");
     await visible('[data-role="omp.welcome.tip-text"]', node => isEnglish(node.text), "English welcome tip");
     const suggestions = '[data-role="omp.autocomplete"] .sf-item';
     await enterText("/models");
@@ -225,7 +229,7 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
     // The fixture provider has no service-tier family, so omp reports Fast as unavailable for it.
-    const unavailable = stateValue(commandState("fast", { viewSession: { model: smokeModel("beta") } }));
+    const unavailable = stateValue(commandState("fast", { viewSession: { model: smokeModel("beta") } }, "unavailable"));
     await enterText("/fast");
     await visible(suggestions, node => node.text?.includes("fast") === true &&
       node.text.includes(commandLead("fast")) && node.text.includes(unavailable), "translated static description and live mode state");
@@ -238,10 +242,15 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
     const looping = stateValue(commandState("loop", {
       loopModeEnabled: true, loopLimit: { kind: "iterations", initial: 3, remaining: 3 },
       loopCondition: { until: true, command: "true # ready, now" },
-    }));
+    }, "on"));
     await visible(suggestions, node => node.text?.includes(looping) === true, "localized loop count and condition");
     await ctl("key", "Enter");
     await visible(".sf-editor", node => !node.text?.includes("/loop"), "empty composer after disabling the loop");
+    const stopped = stateValue(commandState("loop", { loopModeEnabled: false }, "off"));
+    await enterText("/loop");
+    await visible(suggestions, node => node.text?.includes("loop") === true && node.text.includes(stopped), "localized disabled loop");
+    await ctl("key", selectAll);
+    await ctl("key", "BackSpace");
     await ctl("size", "780", "900", "2");
     await enterText("/session inf");
     await visible(suggestions, node => node.text?.includes("info") === true &&
@@ -288,7 +297,7 @@ test("a linked extension searches and persists the same typed preference across 
     await visible(".sf-editor", node => node.text === "Deny 한글", "draft kept through startup");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
-    await visible(editor, node => isEnglish(node.text), "English composer on first linked launch");
+    await visible(".sf-editor", node => isEnglish(node.text) && !"Deny 한글".includes(node.text!.trim()), "English placeholder on first linked launch");
     await openSettings();
     await visible(".sf-prefs", node => node.text?.includes("설정") === true && !node.text.includes(SETTINGS_PAGES.appearance.label), "Korean settings page");
     await lookup(label);
@@ -311,7 +320,7 @@ test("a linked extension searches and persists the same typed preference across 
       await Bun.sleep(25);
       result = await readMouseSetting();
     }
-    expect(result).toMatchObject({ key: "tui.mouse", type: "boolean", value: true, description: expect.not.stringMatching(/[가-힣]/u) });
+    expect(result).toMatchObject({ key: "tui.mouse", type: "boolean", value: true, description: englishSetting("tui.mouse").description });
     await click(await visible(".pf-close", node => node.rect[2] > 0, "close settings button"));
     await visible(editor, node => node.rect[2] > 0, "composer after closing settings");
     await openSettings();
@@ -359,7 +368,8 @@ test("Git and shortcuts keep English controls and their actions across pane size
     await visible(diff, node => node.text?.includes("English first change") === true, "unchanged English diff");
     await ctl("key", "?");
     const help = '[data-role="omp.overlay.hotkeys"]';
-    await visible(`${help} .sf-table`, node => isEnglish(node.text), "English Git shortcut descriptions");
+    const nextChange = GIT_SHORTCUTS.flatMap(group => group.rows).find(row => row.keys.includes("alt+down"))!.label;
+    await visible(`${help} .sf-table *`, node => node.text === nextChange, "English Git shortcut description");
     await ctl("key", "?");
     await hidden(help, "Git shortcuts after pressing ?");
     await click(await visible('[title^="Next change ("]', node => node.rect[2] > 0, "next change tooltip"));
@@ -374,7 +384,10 @@ test("Git and shortcuts keep English controls and their actions across pane size
     await click(await visible('[title^="Close ("]', node => node.rect[2] > 0, "close narrow Git button"));
     await hidden(diff, "Git after clicking Close");
     await command("/hotkeys");
-    await visible(`${help} .sf-table`, node => isEnglish(node.text) && /enter|↵|⏎/iu.test(node.text!), "English hotkeys with Enter binding");
+    const unbound = { keysFor: () => [] } as unknown as Parameters<typeof hotkeyGroups>[0];
+    const send = hotkeyGroups(unbound).flatMap(group => group.rows)
+      .find(row => row.keys.some(part => "keys" in part && part.keys.includes("enter")))!.action;
+    await visible(`${help} .sf-table *`, node => node.text?.endsWith(send) === true && /^(?:enter|↵|⏎)/iu.test(node.text), "English hotkey row with its Enter binding");
     await ctl("key", "Escape");
     await hidden(help, "hotkeys after Escape");
   });

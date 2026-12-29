@@ -13,7 +13,9 @@ const plugin = path.resolve(import.meta.dir, "..");
 const reloadOptions = builtinCommand("reload").subcommands!;
 
 test("/reload options show only the live held state", async () => {
-  for (const [headChangeHeld, state, other] of [[false, "보류 없음", "보류 중"], [true, "보류 중", "보류 없음"]] as const) {
+  // A state set apart from the sentence. Prose such as "보류 중인 변경" is not one.
+  const marker = /\(보류 (?:중|없음)\)|보류 (?:중|없음)(?: ·|$)/u;
+  for (const [headChangeHeld, state] of [[false, "보류 없음"], [true, "보류 중"]] as const) {
     const session = { headChangeHeld };
     const runtime = { ctx: { session, viewSession: session } } as unknown as TuiSlashCommandRuntime;
     const items = buildReloadArgumentCompletions(reloadOptions, runtime)("")!;
@@ -22,29 +24,28 @@ test("/reload options show only the live held state", async () => {
     } as unknown as Parameters<AutocompleteProviderFactory>[0]);
     const suggestions = await provider.getSuggestions(["/reload "], 0, "/reload ".length);
     expect(suggestions!.items).toHaveLength(reloadOptions.length);
-    for (const item of suggestions!.items) {
-      const [shown, ...rest] = item.description!.split(" · ");
-      expect(shown).toBe(state);
-      const description = korean(rest.join(" · "));
-      expect(description).not.toContain(state);
-      expect(description).not.toContain(other);
+    for (const [i, item] of suggestions!.items.entries()) {
+      const description = korean(translateSlashText(reloadOptions[i]!.description));
+      expect(item.description).toBe(`${state} · ${description}`);
+      expect(description).not.toMatch(marker);
     }
   }
 });
 
-test("different live command states never share a translation", () => {
+test("live command states keep their meaning and numbers in Korean", () => {
   const speed = (fast: boolean) => ({ viewSession: { isUltrafastModeEnabled: () => false, isFastModeEnabled: () => fast } });
-  const iterations = (remaining: number) => ({ loopModeEnabled: true, loopLimit: { kind: "iterations", initial: 3, remaining } });
-  const states = [
-    commandState("fast", { viewSession: { model: smokeModel("alpha") } }),
-    commandState("fast", speed(true)),
-    commandState("fast", speed(false)),
-    commandState("loop", { loopModeEnabled: false }),
-    commandState("loop", { loopModeEnabled: true, loopModePaused: true }),
-    commandState("loop", iterations(3)),
-    commandState("loop", iterations(1)),
-  ];
-  expect(new Set(states).size).toBe(states.length);
+  commandState("fast", { viewSession: { model: smokeModel("alpha") } }, "unavailable");
+  commandState("fast", speed(true), "on");
+  commandState("fast", speed(false), "off");
+  commandState("loop", { loopModeEnabled: false }, "off");
+  commandState("loop", { loopModeEnabled: true, loopModePaused: true }, "paused");
+  for (const remaining of [5, 2]) {
+    const text = commandState("loop", { loopModeEnabled: true, loopLimit: { kind: "iterations", initial: 7, remaining } }, "on");
+    expect(text.match(/\d+/gu)!.map(Number).sort()).toEqual([remaining, 7]);
+    // "2회 남음" or "남은 횟수 2".
+    const left = /(\d+)\D{0,3}남|남\D*(\d+)/u.exec(text)!;
+    expect(Number(left[1] ?? left[2])).toBe(remaining);
+  }
 });
 
 test("omp slash commands and Korean settings work in a plain terminal", async () => {
@@ -138,8 +139,9 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     terminal.write("\x15/memory mm");
     await waitFor(commandLead("memory", "mm list"), memory);
     terminal.write("\x15/loop 90s\r");
-    const loopOff = commandState("loop", { loopModeEnabled: false });
-    const loopOn = commandState("loop", { loopModeEnabled: true, loopLimit: { kind: "duration", durationMs: 90_000 } });
+    const loopOff = commandState("loop", { loopModeEnabled: false }, "off");
+    const loopOn = commandState("loop", { loopModeEnabled: true, loopLimit: { kind: "duration", durationMs: 90_000 } }, "on");
+    expect(loopOn).toContain("90");
     await loopChanges(loopOff, loopOn);
     terminal.write("\r");
     await loopChanges(loopOn, loopOff);
