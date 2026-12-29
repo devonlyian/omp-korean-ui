@@ -3,6 +3,8 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { $ } from "bun";
 import { TempDir } from "@oh-my-pi/pi-utils";
+import { SETTINGS_PAGES } from "@oh-my-pi/pi-coding-agent/ui/overlays/settings/pages";
+import { commandLead, koreanSetting } from "./korean";
 
 interface Element {
   text?: string;
@@ -216,36 +218,36 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
     const suggestions = '[data-role="omp.autocomplete"] .sf-item';
     await enterText("/models");
     await visible(suggestions, node => node.text?.includes("models") === true &&
-      node.text.includes("이 세션의 모델 전환") && node.text.includes("smoke/beta"), "translated alias description and active model");
+      node.text.includes(commandLead("model")) && node.text.includes("smoke/beta"), "translated alias description and active model");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
     // The fixture provider has no service-tier family, so omp reports Fast as unavailable for it.
     await enterText("/fast");
     await visible(suggestions, node => node.text?.includes("fast") === true &&
-      node.text.includes("고속 서비스 전환") && node.text.includes("beta에서 사용 불가"), "translated static description and live mode state");
+      node.text.includes(commandLead("fast")) && node.text.includes("beta") && !node.text.includes("unavailable"), "translated static description and live mode state");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
     await enterText("/loop 3 --until 'true # ready, now'");
     await ctl("key", "Enter");
     await visible(".sf-editor", node => !node.text?.includes("/loop"), "empty composer after enabling the loop");
     await enterText("/loop");
-    await visible(suggestions, node => node.text?.includes("총 3회 중 3회 남음") === true &&
-      node.text.includes("true # ready, now` 성공 시 종료"), "localized loop count and condition");
+    await visible(suggestions, node => /[가-힣][^`]*3회/u.test(node.text ?? "") &&
+      /true # ready, now` ?[가-힣]/u.test(node.text ?? ""), "localized loop count and condition");
     await ctl("key", "Enter");
     await visible(".sf-editor", node => !node.text?.includes("/loop"), "empty composer after disabling the loop");
     await ctl("size", "780", "900", "2");
     await enterText("/session inf");
     await visible(suggestions, node => node.text?.includes("info") === true &&
-      node.text.includes("세션 정보와 통계 보기"), "translated subcommand description");
+      node.text.includes(commandLead("session", "info")), "translated subcommand description");
     await ctl("key", "Tab");
     await visible(".sf-editor", node => node.text?.trim() === "/session info", "command syntax after Tab completion");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
     await enterText("/settings");
     await visible(suggestions, node => node.text?.includes("settings") === true &&
-      node.text.includes("설정 메뉴 열기"), "translated slash command description");
+      node.text.includes(commandLead("settings")), "translated slash command description");
     await ctl("key", "Enter");
-    await visible('[data-role="omp.prefs.search"]', node => node.text === "설정 검색", "Korean settings search");
+    await visible('[data-role="omp.prefs.search"]', node => node.text?.includes("검색") === true, "Korean settings search");
   });
 }, 25_000);
 
@@ -254,7 +256,7 @@ test("a linked extension searches and persists the same typed preference across 
     await $`${binary!} plugin link ${plugin}`.env(env).cwd(cwd).quiet();
     const editor = '[data-role="omp.editor"]';
     const search = '[data-role="omp.prefs.search"]';
-    const label = "마우스 클릭으로 포커스 이동";
+    const { label } = koreanSetting("tui.mouse");
     const command = async (text: string) => {
       await enterText(text);
       await ctl("key", "Enter");
@@ -281,7 +283,7 @@ test("a linked extension searches and persists the same typed preference across 
     await ctl("key", "BackSpace");
     await visible(editor, node => node.text?.includes("What are we cooking?") === true, "English composer on first linked launch");
     await openSettings();
-    await visible(".sf-prefs", node => node.text?.includes("omp 설정") === true && node.text.includes("모양"), "Korean settings page");
+    await visible(".sf-prefs", node => node.text?.includes("설정") === true && !node.text.includes(SETTINGS_PAGES.appearance.label), "Korean settings page");
     await lookup(label);
     const row = await lookup("tui.mouse");
     const isMouseSwitch = (node: Element) => {

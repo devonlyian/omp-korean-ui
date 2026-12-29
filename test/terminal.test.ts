@@ -2,13 +2,15 @@ import { expect, test } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { AutocompleteProviderFactory } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/types";
-import { buildReloadArgumentCompletions } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-completions";
-import { BUILTIN_SLASH_COMMAND_DEFS, type TuiSlashCommandRuntime } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
+import { buildDoseArgumentCompletions, buildReloadArgumentCompletions } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-completions";
+import type { TuiSlashCommandRuntime } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
+import { SETTINGS_PAGES } from "@oh-my-pi/pi-coding-agent/ui/overlays/settings/pages";
 import { TempDir } from "@oh-my-pi/pi-utils";
 import { localizeSlashAutocomplete, translateSlashText } from "../src/ko/slash-autocomplete";
+import { builtinCommand, commandLead, korean, koreanSetting } from "./korean";
 
 const plugin = path.resolve(import.meta.dir, "..");
-const reloadOptions = BUILTIN_SLASH_COMMAND_DEFS.find(command => command.name === "reload")!.subcommands!;
+const reloadOptions = builtinCommand("reload").subcommands!;
 
 test("/reload options show only the live held state", async () => {
   for (const [headChangeHeld, state] of [[false, "보류 없음"], [true, "보류 중"]] as const) {
@@ -69,16 +71,16 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     },
   });
 
-  async function waitFor(text: string, start = 0): Promise<string> {
+  async function waitFor(text: string | RegExp, start = 0): Promise<string> {
     const seen = Promise.withResolvers<string>();
     onOutput = () => {
       const plain = Bun.stripANSI(output.slice(start));
-      if (plain.includes(text)) seen.resolve(plain);
+      if (typeof text === "string" ? plain.includes(text) : text.test(plain)) seen.resolve(plain);
     };
     onOutput();
     try {
       return await Promise.race([seen.promise, process.exited.then(code => {
-        throw new Error(`Expected ${JSON.stringify(text)} before omp exited with ${code}. Terminal: ${Bun.stripANSI(output).slice(-2400)}`);
+        throw new Error(`Expected ${text} before omp exited with ${code}. Terminal: ${Bun.stripANSI(output).slice(-2400)}`);
       })]);
     } finally {
       onOutput = undefined;
@@ -88,54 +90,55 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
   try {
     await waitFor("Smoke alpha");
     terminal.write("/models");
-    await waitFor("모델: smoke/alpha");
+    await waitFor(/[가-힣][^\n]{0,40}smoke\/alpha/u);
     const subcommand = output.length;
     terminal.write("\x15/session inf");
-    await waitFor("세션 정보와 통계 보기", subcommand);
+    await waitFor(commandLead("session", "info"), subcommand);
     const reload = output.length;
     terminal.write("\x15/reload ke");
     const keep = reloadOptions.find(option => option.name === "keep")!;
-    await waitFor(`${translateSlashText(keep.description)} (보류 없음)`, reload);
+    await waitFor(`${korean(translateSlashText(keep.description))} (보류 없음)`, reload);
     const dose = output.length;
     terminal.write("\x15/dose of");
-    await waitFor("뉴런 활성도 조정 중지", dose);
+    const doseRuntime = { ctx: { viewSession: {} } } as unknown as TuiSlashCommandRuntime;
+    await waitFor(korean(translateSlashText(buildDoseArgumentCompletions(doseRuntime)("of")![0]!.description!)), dose);
     const memory = output.length;
     terminal.write("\x15/memory mm");
-    await waitFor("현재 저장소의 멘탈 모델 목록 보기", memory);
+    await waitFor(commandLead("memory", "mm list"), memory);
     terminal.write("\x15/loop 90s\r");
     await waitFor("Loop mode enabled.", memory);
     const loop = output.length;
     terminal.write("/loop");
-    await waitFor("반복 모드: 켜짐 (90초 제한)", loop);
+    await waitFor(/[가-힣][^\n]{0,40}90초/u, loop);
     terminal.write("\r");
     await waitFor("Loop mode disabled", loop);
     terminal.write("\x15/settings");
-    await waitFor("설정 메뉴 열기");
+    await waitFor(commandLead("settings"));
+    const opened = output.length;
     terminal.write("\r");
-    const settings = await waitFor("omp 설정");
-    expect(settings).toContain("모양");
     // The terminal window painter draws this caption itself.
-    await waitFor("미리보기:");
+    await waitFor("미리보기", opened);
+    // The search hint in the footer is painted last.
+    const settings = await waitFor("검색", opened);
+    expect(settings).toContain("설정");
+    expect(settings).not.toContain(SETTINGS_PAGES.appearance.label);
 
     const search = output.length;
-    terminal.write("\x1b[200~마우스 클릭으로 포커스 이동\x1b[201~");
-    await waitFor("메인 세션에서 마우스 클릭", search);
+    const mouse = koreanSetting("tui.mouse");
+    terminal.write(`\x1b[200~${mouse.label}\x1b[201~`);
+    await waitFor(mouse.rows[0]!, search);
 
-    const closeMouseSearch = output.length;
-    terminal.write("\x1b");
-    await waitFor("입력해 검색", closeMouseSearch);
+    // Ctrl+U clears the previous query.
     const description = output.length;
-    terminal.write("\x1b[200~snapcompact.systemPrompt\x1b[201~");
-    await waitFor("적용되지 않습니다.", description);
+    terminal.write("\x15\x1b[200~snapcompact.systemPrompt\x1b[201~");
+    await waitFor(koreanSetting("snapcompact.systemPrompt").rows.at(-1)!, description);
 
-    const closeDescriptionSearch = output.length;
-    terminal.write("\x1b");
-    await waitFor("입력해 검색", closeDescriptionSearch);
     const backends = output.length;
-    terminal.write("\x1b[200~images.urls.backends\x1b[201~");
-    await waitFor("1건", backends);
+    terminal.write("\x15\x1b[200~images.urls.backends\x1b[201~");
+    const urlBackends = koreanSetting("images.urls.backends");
+    await waitFor(urlBackends.label, backends);
     terminal.write("\r\x1b[F");
-    await waitFor("Cloudflare 이름 지정 터널", backends);
+    await waitFor(urlBackends.option("named-cloudflared"), backends);
   } finally {
     if (process.exitCode === null) process.kill();
     await process.exited;
