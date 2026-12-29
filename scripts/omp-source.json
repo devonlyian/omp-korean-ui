@@ -187,6 +187,10 @@
       "label": "Unpaused Providers",
       "description": "Turn providers we paused back on: login, token refresh and stored credentials work again. Each pause names the account risk you accept. Project settings cannot set this",
       "options": {
+        "inception": {
+          "label": "Inception",
+          "description": "Inception shut down the Mercury API after 2026-12-28."
+        },
         "yolo-auto": {
           "label": "Yolo-Auto",
           "description": "Yolo-Auto shut down on 2026-12-18."

@@ -6,6 +6,10 @@
       "yolo-auto": {
         "label": "Yolo-Auto",
         "detail": "2026-12-18에 서비스 종료"
+      },
+      "inception": {
+        "label": "Inception",
+        "detail": "2026-12-28 이후 Mercury API 종료"
       }
     }
   },

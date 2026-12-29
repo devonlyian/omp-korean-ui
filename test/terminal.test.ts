@@ -73,7 +73,10 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     await waitFor("세션 정보와 통계 보기", subcommand);
     const reload = output.length;
     terminal.write("\x15/reload ke");
-    await waitFor("캐시 유지, 프롬프트 갱신 시 적용 (보류 없음)", reload);
+    await waitFor("캐시 유지, 가능한 도구만 즉시 (보류 없음)", reload);
+    const dose = output.length;
+    terminal.write("\x15/dose of");
+    await waitFor("뉴런 활성도 조정 중지", dose);
     const memory = output.length;
     terminal.write("\x15/memory mm");
     await waitFor("현재 저장소의 멘탈 모델 목록 보기", memory);

@@ -444,7 +444,7 @@
   },
   "btw.inject": {
     "label": "/btw 지시 전송",
-    "description": "/btw에 메인 세션에 반영할 실행 요청·수정 사항·선호가 있으면 <inject> 태그로 초안을 제안합니다. 클릭하거나 Alt+I(app.btw.inject)로 전송합니다."
+    "description": "/btw에 작업 지시 프롬프트를 요청하면 <inject> 태그로 감싼 초안을 작성해 답변에 강조 표시합니다. Alt+I(app.btw.inject)로 메인 세션에 보냅니다."
   },
   "btw.ternActions": {
     "label": "/btw·Aside Tern 작업",
