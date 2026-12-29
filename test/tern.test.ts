@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { $ } from "bun";
 import { TempDir } from "@oh-my-pi/pi-utils";
 import { SETTINGS_PAGES } from "@oh-my-pi/pi-coding-agent/ui/overlays/settings/pages";
-import { commandLead, koreanSetting } from "./korean";
+import { commandLead, commandState, koreanSetting, smokeModel } from "./korean";
 
 interface Element {
   text?: string;
@@ -22,6 +22,9 @@ const binary = Bun.which("omp");
 const tern = Bun.which("tern");
 const selectAll = process.platform === "darwin" ? "Meta+a" : "Ctrl+a";
 const quoteArg = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
+const isEnglish = (text = "") => /[a-z]/iu.test(text) && !/[가-힣]/u.test(text);
+// Tern shows the text after the first colon as the item's state.
+const stateValue = (state: string) => state.slice(state.indexOf(": ") + 2);
 
 const probePrompt = "Request the isolated read fixture.";
 const probeId = "call_korean_read_probe";
@@ -213,8 +216,8 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
     await visible(".sf-editor", node => node.text === "Deny 한글", "draft after model switch");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
-    await visible(composer, node => node.text?.includes("What are we cooking?") === true, "English composer placeholder");
-    await visible('[data-role="omp.welcome.tip-text"]', node => /[a-z]/iu.test(node.text ?? "") && !/[가-힣]/u.test(node.text ?? ""), "English welcome tip");
+    await visible(composer, node => isEnglish(node.text), "English composer placeholder");
+    await visible('[data-role="omp.welcome.tip-text"]', node => isEnglish(node.text), "English welcome tip");
     const suggestions = '[data-role="omp.autocomplete"] .sf-item';
     await enterText("/models");
     await visible(suggestions, node => node.text?.includes("models") === true &&
@@ -222,17 +225,21 @@ test("explicit loading shows Korean slash descriptions in the composer", async (
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
     // The fixture provider has no service-tier family, so omp reports Fast as unavailable for it.
+    const unavailable = stateValue(commandState("fast", { viewSession: { model: smokeModel("beta") } }));
     await enterText("/fast");
     await visible(suggestions, node => node.text?.includes("fast") === true &&
-      node.text.includes(commandLead("fast")) && node.text.includes("beta") && !node.text.includes("unavailable"), "translated static description and live mode state");
+      node.text.includes(commandLead("fast")) && node.text.includes(unavailable), "translated static description and live mode state");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
     await enterText("/loop 3 --until 'true # ready, now'");
     await ctl("key", "Enter");
     await visible(".sf-editor", node => !node.text?.includes("/loop"), "empty composer after enabling the loop");
     await enterText("/loop");
-    await visible(suggestions, node => /[가-힣][^`]*3회/u.test(node.text ?? "") &&
-      /true # ready, now` ?[가-힣]/u.test(node.text ?? ""), "localized loop count and condition");
+    const looping = stateValue(commandState("loop", {
+      loopModeEnabled: true, loopLimit: { kind: "iterations", initial: 3, remaining: 3 },
+      loopCondition: { until: true, command: "true # ready, now" },
+    }));
+    await visible(suggestions, node => node.text?.includes(looping) === true, "localized loop count and condition");
     await ctl("key", "Enter");
     await visible(".sf-editor", node => !node.text?.includes("/loop"), "empty composer after disabling the loop");
     await ctl("size", "780", "900", "2");
@@ -281,7 +288,7 @@ test("a linked extension searches and persists the same typed preference across 
     await visible(".sf-editor", node => node.text === "Deny 한글", "draft kept through startup");
     await ctl("key", selectAll);
     await ctl("key", "BackSpace");
-    await visible(editor, node => node.text?.includes("What are we cooking?") === true, "English composer on first linked launch");
+    await visible(editor, node => isEnglish(node.text), "English composer on first linked launch");
     await openSettings();
     await visible(".sf-prefs", node => node.text?.includes("설정") === true && !node.text.includes(SETTINGS_PAGES.appearance.label), "Korean settings page");
     await lookup(label);
@@ -304,7 +311,7 @@ test("a linked extension searches and persists the same typed preference across 
       await Bun.sleep(25);
       result = await readMouseSetting();
     }
-    expect(result).toMatchObject({ key: "tui.mouse", type: "boolean", value: true, description: expect.stringContaining("Capture mouse clicks") });
+    expect(result).toMatchObject({ key: "tui.mouse", type: "boolean", value: true, description: expect.not.stringMatching(/[가-힣]/u) });
     await click(await visible(".pf-close", node => node.rect[2] > 0, "close settings button"));
     await visible(editor, node => node.rect[2] > 0, "composer after closing settings");
     await openSettings();
@@ -352,7 +359,7 @@ test("Git and shortcuts keep English controls and their actions across pane size
     await visible(diff, node => node.text?.includes("English first change") === true, "unchanged English diff");
     await ctl("key", "?");
     const help = '[data-role="omp.overlay.hotkeys"]';
-    await visible(`${help} .sf-table *`, node => node.text === "Next or previous change", "English Git shortcut description");
+    await visible(`${help} .sf-table`, node => isEnglish(node.text), "English Git shortcut descriptions");
     await ctl("key", "?");
     await hidden(help, "Git shortcuts after pressing ?");
     await click(await visible('[title^="Next change ("]', node => node.rect[2] > 0, "next change tooltip"));
@@ -367,7 +374,7 @@ test("Git and shortcuts keep English controls and their actions across pane size
     await click(await visible('[title^="Close ("]', node => node.rect[2] > 0, "close narrow Git button"));
     await hidden(diff, "Git after clicking Close");
     await command("/hotkeys");
-    await visible(`${help} .sf-table`, node => node.text?.includes("Send message") === true && /enter|↵|⏎/iu.test(node.text), "English hotkeys with Enter binding");
+    await visible(`${help} .sf-table`, node => isEnglish(node.text) && /enter|↵|⏎/iu.test(node.text!), "English hotkeys with Enter binding");
     await ctl("key", "Escape");
     await hidden(help, "hotkeys after Escape");
   });

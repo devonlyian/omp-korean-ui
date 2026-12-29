@@ -333,7 +333,7 @@
   "Reload everything that reaches the context (prompt files, rules, skills, agents, commands, MCP) and apply it now; breaks the prompt cache once": "컨텍스트에 쓰이는 프롬프트 파일·규칙·스킬·에이전트·명령·MCP를 모두 다시 불러와 즉시 적용 (프롬프트 캐시 1회 무효화)",
   "Toggle extended context windows for this session": "이 세션의 확장 컨텍스트 창 전환",
   "Reload extensions and everything that reaches the context (prompt files, rules, skills, agents, commands, MCP) and apply it now; may break the prompt cache once": "확장과 컨텍스트에 반영되는 항목(프롬프트 파일·규칙·스킬·에이전트·명령·MCP)을 다시 불러와 즉시 적용합니다. 프롬프트 캐시가 한 번 무효화될 수 있습니다.",
-  "Reload without breaking the prompt cache; tools update now where possible, the rest at the next prompt refresh": "캐시 유지·도구 외엔 다음 갱신 시",
+  "Reload without breaking the prompt cache; tools update now where possible, the rest at the next prompt refresh": "캐시 유지, 가능한 도구만 즉시 갱신, 나머지는 다음 프롬프트 갱신 시 적용",
   "Also reload every live subagent below this session": "하위 활성 서브에이전트도 갱신",
   "Reload without breaking the prompt cache; changes apply at the next prompt refresh": "캐시 유지, 프롬프트 갱신 시 적용",
   "Reload: changes held to fold; /reload applies them now": "다시 불러오기: 보류 중인 변경 사항을 /reload로 즉시 적용",

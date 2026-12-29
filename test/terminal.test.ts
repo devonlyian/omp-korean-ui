@@ -7,13 +7,13 @@ import type { TuiSlashCommandRuntime } from "@oh-my-pi/pi-coding-agent/slash-com
 import { SETTINGS_PAGES } from "@oh-my-pi/pi-coding-agent/ui/overlays/settings/pages";
 import { TempDir } from "@oh-my-pi/pi-utils";
 import { localizeSlashAutocomplete, translateSlashText } from "../src/ko/slash-autocomplete";
-import { builtinCommand, commandLead, korean, koreanSetting } from "./korean";
+import { builtinCommand, commandLead, commandState, korean, koreanSetting, smokeModel } from "./korean";
 
 const plugin = path.resolve(import.meta.dir, "..");
 const reloadOptions = builtinCommand("reload").subcommands!;
 
 test("/reload options show only the live held state", async () => {
-  for (const [headChangeHeld, state] of [[false, "보류 없음"], [true, "보류 중"]] as const) {
+  for (const [headChangeHeld, state, other] of [[false, "보류 없음", "보류 중"], [true, "보류 중", "보류 없음"]] as const) {
     const session = { headChangeHeld };
     const runtime = { ctx: { session, viewSession: session } } as unknown as TuiSlashCommandRuntime;
     const items = buildReloadArgumentCompletions(reloadOptions, runtime)("")!;
@@ -23,9 +23,28 @@ test("/reload options show only the live held state", async () => {
     const suggestions = await provider.getSuggestions(["/reload "], 0, "/reload ".length);
     expect(suggestions!.items).toHaveLength(reloadOptions.length);
     for (const item of suggestions!.items) {
-      expect(item.description).toMatch(new RegExp(`^[^()]*[가-힣][^()]* \\(${state}\\)$`, "u"));
+      const [shown, ...rest] = item.description!.split(" · ");
+      expect(shown).toBe(state);
+      const description = korean(rest.join(" · "));
+      expect(description).not.toContain(state);
+      expect(description).not.toContain(other);
     }
   }
+});
+
+test("different live command states never share a translation", () => {
+  const speed = (fast: boolean) => ({ viewSession: { isUltrafastModeEnabled: () => false, isFastModeEnabled: () => fast } });
+  const iterations = (remaining: number) => ({ loopModeEnabled: true, loopLimit: { kind: "iterations", initial: 3, remaining } });
+  const states = [
+    commandState("fast", { viewSession: { model: smokeModel("alpha") } }),
+    commandState("fast", speed(true)),
+    commandState("fast", speed(false)),
+    commandState("loop", { loopModeEnabled: false }),
+    commandState("loop", { loopModeEnabled: true, loopModePaused: true }),
+    commandState("loop", iterations(3)),
+    commandState("loop", iterations(1)),
+  ];
+  expect(new Set(states).size).toBe(states.length);
 });
 
 test("omp slash commands and Korean settings work in a plain terminal", async () => {
@@ -71,33 +90,46 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     },
   });
 
-  async function waitFor(text: string | RegExp, start = 0): Promise<string> {
+  async function waitFor(text: string | readonly string[], start = 0): Promise<string> {
+    const wanted = typeof text === "string" ? [text] : text;
     const seen = Promise.withResolvers<string>();
     onOutput = () => {
       const plain = Bun.stripANSI(output.slice(start));
-      if (typeof text === "string" ? plain.includes(text) : text.test(plain)) seen.resolve(plain);
+      if (wanted.some(text => plain.includes(text))) seen.resolve(plain);
     };
     onOutput();
     try {
       return await Promise.race([seen.promise, process.exited.then(code => {
-        throw new Error(`Expected ${text} before omp exited with ${code}. Terminal: ${Bun.stripANSI(output).slice(-2400)}`);
+        throw new Error(`Expected ${JSON.stringify(wanted)} before omp exited with ${code}. Terminal: ${Bun.stripANSI(output).slice(-2400)}`);
       })]);
     } finally {
       onOutput = undefined;
     }
   }
 
+  // The dropdown reads the state once, when it opens. Showing another command first makes it open again.
+  async function loopChanges(from: string, to: string): Promise<void> {
+    for (let shown = ""; !shown.includes(to);) {
+      const other = output.length;
+      terminal.write("\x15/session inf");
+      await waitFor(commandLead("session", "info"), other);
+      const loop = output.length;
+      terminal.write("\x15/loop");
+      shown = await waitFor([from, to], loop);
+    }
+  }
+
   try {
     await waitFor("Smoke alpha");
     terminal.write("/models");
-    await waitFor(/[가-힣][^\n]{0,40}smoke\/alpha/u);
+    await waitFor(commandState("model", { viewSession: { model: smokeModel("alpha") } }));
     const subcommand = output.length;
     terminal.write("\x15/session inf");
     await waitFor(commandLead("session", "info"), subcommand);
     const reload = output.length;
     terminal.write("\x15/reload ke");
     const keep = reloadOptions.find(option => option.name === "keep")!;
-    await waitFor(`${korean(translateSlashText(keep.description))} (보류 없음)`, reload);
+    await waitFor(`보류 없음 · ${korean(translateSlashText(keep.description)).slice(0, 12)}`, reload);
     const dose = output.length;
     terminal.write("\x15/dose of");
     const doseRuntime = { ctx: { viewSession: {} } } as unknown as TuiSlashCommandRuntime;
@@ -106,12 +138,11 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     terminal.write("\x15/memory mm");
     await waitFor(commandLead("memory", "mm list"), memory);
     terminal.write("\x15/loop 90s\r");
-    await waitFor("Loop mode enabled.", memory);
-    const loop = output.length;
-    terminal.write("/loop");
-    await waitFor(/[가-힣][^\n]{0,40}90초/u, loop);
+    const loopOff = commandState("loop", { loopModeEnabled: false });
+    const loopOn = commandState("loop", { loopModeEnabled: true, loopLimit: { kind: "duration", durationMs: 90_000 } });
+    await loopChanges(loopOff, loopOn);
     terminal.write("\r");
-    await waitFor("Loop mode disabled", loop);
+    await loopChanges(loopOn, loopOff);
     terminal.write("\x15/settings");
     await waitFor(commandLead("settings"));
     const opened = output.length;

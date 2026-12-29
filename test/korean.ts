@@ -1,7 +1,7 @@
 import { wrap } from "@oh-my-pi/pi-tui/text/width";
 import { lookup } from "@oh-my-pi/pi-coding-agent/config/registry";
 import "@oh-my-pi/pi-coding-agent/config/all-settings";
-import { BUILTIN_SLASH_COMMAND_DEFS } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
+import { BUILTIN_SLASH_COMMAND_DEFS, type TuiSlashCommandRuntime } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
 import { localizeSettingMetadata } from "../src/ko/settings";
 import { translateSlashText } from "../src/ko/slash-autocomplete";
 
@@ -24,6 +24,17 @@ export function commandLead(name: string, option?: string): string {
   const source = option === undefined ? command : command.subcommands?.find(sub => sub.name === option);
   if (!source) throw new Error(`omp has no /${name} ${option} option`);
   return korean(korean(translateSlashText(source.description)).slice(0, 12));
+}
+
+/** A model of the tests' own provider, which has no service tiers. */
+export function smokeModel(id: string) {
+  return { provider: "smoke", id, api: "openai-completions", identity: {} };
+}
+
+/** The translated live state omp shows for a command while its interactive context holds `ctx`. */
+export function commandState(name: string, ctx: object): string {
+  const source = builtinCommand(name).getTuiAutocompleteDescription?.({ ctx } as unknown as TuiSlashCommandRuntime);
+  return korean(source && translateSlashText(source));
 }
 
 export function koreanSetting(id: string) {

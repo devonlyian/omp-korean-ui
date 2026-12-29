@@ -96,8 +96,10 @@ function localize(suggestions: Suggestions | null, before: string): Suggestions 
         if (suffix) {
           const base = item.description.slice(0, suffix.index);
           if (Object.hasOwn(translations, base)) {
-            const state = suffix[1] === "current" ? "현재" : suffix[1] === "changes held to fold" ? "보류 중" : "보류 없음";
-            return { ...item, description: `${translations[base]} (${state})` };
+            if (suffix[1] === "current") return { ...item, description: `${translations[base]} (현재)` };
+            // The dropdown cuts long rows at the end, so the held state goes first.
+            const state = suffix[1] === "changes held to fold" ? "보류 중" : "보류 없음";
+            return { ...item, description: `${state} · ${translations[base]}` };
           }
         }
       }
