@@ -1,9 +1,30 @@
 import { expect, test } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
+import type { AutocompleteProviderFactory } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/types";
+import { buildReloadArgumentCompletions } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-completions";
+import { BUILTIN_SLASH_COMMAND_DEFS, type TuiSlashCommandRuntime } from "@oh-my-pi/pi-coding-agent/slash-commands/builtin-registry";
 import { TempDir } from "@oh-my-pi/pi-utils";
+import { localizeSlashAutocomplete, translateSlashText } from "../src/ko/slash-autocomplete";
 
 const plugin = path.resolve(import.meta.dir, "..");
+const reloadOptions = BUILTIN_SLASH_COMMAND_DEFS.find(command => command.name === "reload")!.subcommands!;
+
+test("/reload options show only the live held state", async () => {
+  for (const [headChangeHeld, state] of [[false, "보류 없음"], [true, "보류 중"]] as const) {
+    const session = { headChangeHeld };
+    const runtime = { ctx: { session, viewSession: session } } as unknown as TuiSlashCommandRuntime;
+    const items = buildReloadArgumentCompletions(reloadOptions, runtime)("")!;
+    const provider = localizeSlashAutocomplete({
+      getSuggestions: async () => ({ items, prefix: "" }),
+    } as unknown as Parameters<AutocompleteProviderFactory>[0]);
+    const suggestions = await provider.getSuggestions(["/reload "], 0, "/reload ".length);
+    expect(suggestions!.items).toHaveLength(reloadOptions.length);
+    for (const item of suggestions!.items) {
+      expect(item.description).toMatch(new RegExp(`^[^()]*[가-힣][^()]* \\(${state}\\)$`, "u"));
+    }
+  }
+});
 
 test("omp slash commands and Korean settings work in a plain terminal", async () => {
   const omp = Bun.which("omp");
@@ -73,7 +94,8 @@ test("omp slash commands and Korean settings work in a plain terminal", async ()
     await waitFor("세션 정보와 통계 보기", subcommand);
     const reload = output.length;
     terminal.write("\x15/reload ke");
-    await waitFor("캐시 유지, 가능한 도구만 즉시 (보류 없음)", reload);
+    const keep = reloadOptions.find(option => option.name === "keep")!;
+    await waitFor(`${translateSlashText(keep.description)} (보류 없음)`, reload);
     const dose = output.length;
     terminal.write("\x15/dose of");
     await waitFor("뉴런 활성도 조정 중지", dose);
