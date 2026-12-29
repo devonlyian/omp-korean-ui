@@ -23,6 +23,10 @@
     "label": "자동 압축",
     "description": "컨텍스트가 너무 커지면 자동으로 압축합니다."
   },
+  "compaction.snapcompactReminder": {
+    "label": "SnapCompact 복구 알림",
+    "description": "SnapCompact 후 모델에 `history://current/archive`의 이전 도구 호출과 출력을 grep하고 읽을 수 있다고 알립니다."
+  },
   "compaction.experimentalContextManagement": {
     "label": "메모 기반 컨텍스트 창(실험적)",
     "description": "컨텍스트 창이 바뀌어도 메모와 검색 가능한 원본 기록을 계속 보존합니다."

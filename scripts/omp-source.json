@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.15",
+  "omp": "19.8.16",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -721,6 +721,10 @@
     "compaction.remoteStreamingV2Enabled": {
       "label": "Remote Compaction V2",
       "description": "Use Responses streaming compaction for compatible remote compaction models"
+    },
+    "compaction.snapcompactReminder": {
+      "label": "Snapcompact Recovery Reminder",
+      "description": "After SnapCompact, remind the model that it can grep and read earlier tool calls and output at history://current/archive"
     },
     "compaction.spotlightTargetTokens": {
       "label": "Spotlight Target Tokens",
@@ -4178,7 +4182,7 @@
     },
     "task.capEffortAtParent": {
       "label": "Cap Subagent Effort at Parent",
-      "description": "Keep subagents from thinking harder than the session that spawned them: the parent's thinking level caps the child's own level, `effort` hints and later effort changes, also after a revive, and a parent thinking `off` spawns its subagents with thinking off. Disable to let each subagent think at its own configured level. A user's `^model:level` tag is never capped."
+      "description": "Keep subagents from thinking harder than the session that spawned them: the parent's thinking level caps the child's own level, `effort` hints and later agent-originated effort changes, also after a revive, and a parent thinking `off` spawns its subagents with thinking off. Disable to let each subagent think at its own configured level. Explicit user effort changes (including a `^model:level` tag) are never capped and survive a revive."
     },
     "task.completionProbe": {
       "label": "Subagent Completion Probe",
@@ -4282,7 +4286,7 @@
     },
     "task.maxEffort": {
       "label": "Maximum Per-Spawn Effort",
-      "description": "Maximum reasoning effort allowed for the task tool's per-spawn effort hint or a per-call model. An explicit `:level` is clamped to the highest supported effort at or below this ceiling, and an omitted `:level` inherits the agent's thinking level capped at this value; cold revival re-applies the cap. Unset, `:inherit` and `:off` keep their existing meaning. A per-call model must support an effort at or below this ceiling; even `max` excludes persistent mode.",
+      "description": "Maximum reasoning effort allowed for the task tool's per-spawn effort hint or a per-call model. An explicit `:level` is mapped through the model's effort aliases and clamped to the highest supported effort at or below this ceiling, and an omitted `:level` inherits the agent's thinking level capped at this value; cold revival re-applies the cap. Unset, `:inherit` and `:off` keep their existing meaning. A per-call model must support an effort at or below this ceiling; even `max` excludes persistent mode.",
       "options": {
         "minimal": {
           "label": "min",
@@ -4530,7 +4534,7 @@
     },
     "terminal.programStatus": {
       "label": "Program Status (OSC 7501)",
-      "description": "Report whether the agent is working, waiting on you, done, or failed over OSC 7501, for terminal tab indicators and agent inboxes"
+      "description": "Report over OSC 7501 whether the agent is working and on what, waiting on you, done, or failed, and which background jobs run, for terminal tab indicators and agent inboxes"
     },
     "terminal.showImages": {
       "label": "Show Inline Images",
@@ -5687,7 +5691,7 @@
     },
     "tui.titleState": {
       "label": "Terminal Title Run State",
-      "description": "Show the agent run state in the terminal title's separator — an animated spinner while working (a static ':' under WSL and VS Code), '>' when it's your turn, '!' when the agent is waiting on you"
+      "description": "Show the agent run state in the terminal title's separator — an animated spinner while working (a static ':' under WSL and VS Code), '>' when it's your turn, '!' when the agent is waiting on you. Left out in terminals that show the run state themselves over OSC 7501"
     },
     "tui.vimMode": {
       "label": "Vim Editing Mode",
