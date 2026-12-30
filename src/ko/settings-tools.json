@@ -450,14 +450,6 @@
     "label": "서비스",
     "description": "프로젝트에서 공유하는 장기 실행 프로세스에 이름을 붙여 bash 서비스로 실행하고 proc://로 관리합니다."
   },
-  "speechgen.enabled": {
-    "label": "음성 생성",
-    "description": "기기 내 Phonon 또는 xAI Grok Voice로 음성 파일을 생성하는 tts 도구를 사용합니다."
-  },
-  "generate_image.enabled": {
-    "label": "이미지 생성",
-    "description": "텍스트로 이미지를 생성하거나 편집하는 generate_image 도구를 사용합니다. tools.commands가 켜져 있으면 도구 명령으로 등록합니다."
-  },
   "computer.enabled": {
     "label": "컴퓨터",
     "description": "스크린샷, 입력, 접근성 등 호스트 데스크톱을 스크립트로 다룰 수 있는 computer eval 기능을 사용합니다."
