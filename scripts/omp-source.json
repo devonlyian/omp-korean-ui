@@ -1,5 +1,5 @@
 {
-  "omp": "19.8.16",
+  "omp": "19.9.0",
   "settings": {
     "act.enabled": {
       "label": "Act (judge-picked clicks)",
@@ -1078,6 +1078,14 @@
       "label": "Auto QA Push Endpoint",
       "description": "Full URL receiving Auto QA JSON reports (default https://qa.omp.sh/v1/grievances)"
     },
+    "dev.perfPush.endpoint": {
+      "label": "CPU Sampling Digest Endpoint",
+      "description": "Full URL that receives a summary of the CPU samples every 12 hours while Background CPU Sampling is on; needs the digest token too. It names omp's own functions, threads and times, never your projects, prompts or commands"
+    },
+    "dev.perfPush.token": {
+      "label": "CPU Sampling Digest Token",
+      "description": "Bearer token sent to the CPU sampling digest endpoint"
+    },
     "dev.perfSampling": {
       "label": "Background CPU Sampling",
       "description": "While an agent run is active, CPU-profile every thread for 5-20 s at random intervals; the daemon aggregates CPU hotspots and event-loop stalls into perf/perf.db under the agent dir"
@@ -1483,6 +1491,24 @@
         }
       }
     },
+    "features.yieldToAsk": {
+      "label": "Yield to Ask",
+      "description": "Detect when the assistant yields in prose asking for confirmation or a choice and open an interactive ask form before marking the turn complete.",
+      "options": {
+        "auto": {
+          "label": "Auto",
+          "description": "Enabled when a native judge is available (default)"
+        },
+        "on": {
+          "label": "On",
+          "description": "Always classify text-only stops in interactive TUI sessions"
+        },
+        "off": {
+          "label": "Off",
+          "description": "Disabled"
+        }
+      }
+    },
     "fetch.enabled": {
       "label": "Read URLs",
       "description": "Allow the read tool to fetch and process URLs"
@@ -1533,10 +1559,6 @@
     "followUpMode": {
       "label": "Follow-Up Mode",
       "description": "How to drain follow-up messages after a turn completes"
-    },
-    "generate_image.enabled": {
-      "label": "Generate Image",
-      "description": "Enable the generate_image tool (text-to-image generation and editing). Mounted as a tool command when tools.commands is on."
     },
     "ghidra.installDir": {
       "label": "Ghidra Install Dir",
@@ -2499,6 +2521,10 @@
       "label": "MCP Startup Window",
       "description": "Wait this many milliseconds for initial MCP tool discovery; 0 waits until connections settle"
     },
+    "media.enabled": {
+      "label": "Media",
+      "description": "Enable media in eval: images, speech and transcription, audio, video, 3D meshes, and hosted jobs. Available actions depend on local models and provider logins"
+    },
     "memory.backend": {
       "label": "Memory Backend",
       "description": "Off, local summary pipeline, Mnemopi SQLite, Hindsight remote memory, or Sharpshooter",
@@ -2730,8 +2756,8 @@
       "description": "ovnfs executable; unset looks for `ovnfs` on PATH. When it is found, ovnfs checkouts (copy-on-write views of a folder, ready in about a second at any size) serve every separate copy: the system prompt tells agents to open checkouts instead of git worktrees or copies, and with `isolation.backend` on auto, isolated subagents (when allowed) run in checkouts instead of native clones and `/wt` moves the session into a checkout instead of a linked worktree"
     },
     "paste.autoFileThreshold": {
-      "label": "Auto-file Large Pastes",
-      "description": "Pastes over this many lines skip the large-paste menu and save straight to a local:// file. 0 disables auto-saving.",
+      "label": "Prefer File for Large Pastes",
+      "description": "For pastes over this many lines, the large-paste menu lists \"Attach as local file\" first and selects it. 0 keeps the usual order.",
       "options": {
         "0": {
           "label": "Never"
@@ -2752,7 +2778,7 @@
     },
     "paste.largeMenuThreshold": {
       "label": "Large Paste Menu",
-      "description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip); pastes over paste.autoFileThreshold lines skip the menu and save to a local:// file.",
+      "description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip).",
       "options": {
         "0": {
           "label": "Off"
@@ -3891,10 +3917,6 @@
           "label": "Hugh (British male)"
         }
       }
-    },
-    "speechgen.enabled": {
-      "label": "Speech Generation",
-      "description": "Enable the tts tool for on-device (Phonon) or xAI Grok Voice speech-file synthesis"
     },
     "spelling.autocomplete": {
       "label": "Word Autocomplete",
@@ -5331,7 +5353,7 @@
     },
     "tts.localSpeed": {
       "label": "Local TTS Speed",
-      "description": "Speaking rate of the local TTS backend (tts tool, omp say). 1 = normal; clamped to 0.8–1.3",
+      "description": "Speaking rate of the local TTS backend (media.speech.speak, omp say). 1 = normal; clamped to 0.8–1.3",
       "options": {
         "1": {
           "label": "1× (normal)"

@@ -626,7 +626,7 @@
     }
   },
   "paste.autoFileThreshold": {
-    "label": "큰 붙여넣기 자동 저장",
+    "label": "큰 붙여넣기 파일 우선",
     "description": "붙여넣은 텍스트가 이 줄 수를 넘으면 메뉴 없이 바로 local:// 파일에 저장합니다. 0이면 자동 저장을 끕니다.",
     "options": {
       "0": { "label": "안 함" },
@@ -793,6 +793,15 @@
       "none": { "label": "끔", "detail": "자동 복구 없음" },
       "mechanical": { "label": "규칙으로 판정", "detail": "무응답 재시도, 도구 호출 제외 (기본값)" },
       "smart": { "label": "모델로 판정", "detail": "텍스트만 나온 중단도 소형 모델로 분류" }
+    }
+  },
+  "features.yieldToAsk": {
+    "label": "확인 질문 감지",
+    "description": "응답을 마치기 전에 확인이나 선택을 묻는 문장으로 양보하는지 감지해 대화형 질문 양식을 엽니다.",
+    "options": {
+      "auto": { "label": "자동", "detail": "네이티브 판별기가 있을 때 사용 (기본값)" },
+      "on": { "label": "켬", "detail": "TUI에서 텍스트만 응답한 종료를 분류" },
+      "off": { "label": "끔", "detail": "사용하지 않음" }
     }
   },
   "tools.approval": {
