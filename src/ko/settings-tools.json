@@ -706,6 +706,14 @@
     "label": "백그라운드 CPU 샘플링",
     "description": "에이전트 실행 중 임의 간격으로 모든 스레드의 CPU를 5~20초씩 프로파일링합니다. 데몬이 CPU 사용 집중 지점과 이벤트 루프 멈춤을 에이전트 디렉터리의 perf/perf.db에 집계합니다."
   },
+  "dev.perfPush.endpoint": {
+    "label": "CPU 샘플 요약 엔드포인트",
+    "description": "CPU 요약을 12시간마다 받는 전체 URL입니다. 백그라운드 CPU 샘플링 중 전송하며 토큰이 필요합니다. omp의 함수·스레드·시각만 포함하고 프로젝트·프롬프트·명령은 포함하지 않습니다."
+  },
+  "dev.perfPush.token": {
+    "label": "CPU 샘플 요약 토큰",
+    "description": "요약 엔드포인트에 인증용으로 전송하는 토큰입니다."
+  },
   "bash.enabled": {
     "label": "Bash",
     "description": "셸 명령을 실행하는 bash 도구를 사용합니다."
@@ -769,6 +777,10 @@
   "eval.js": {
     "label": "JavaScript Eval 백엔드",
     "description": "eval 도구가 JavaScript 셀을 같은 프로세스의 런타임에 보내 실행할 수 있게 합니다."
+  },
+  "media.enabled": {
+    "label": "미디어",
+    "description": "eval에서 이미지·음성·전사·오디오·영상·3D 메시와 호스팅 작업을 사용합니다. 실제 작업은 로컬 모델과 공급자 로그인에 따라 다릅니다."
   },
   "eval.autoProvision": {
     "label": "Eval 환경 자동 구성",
